@@ -1,0 +1,24 @@
+{
+  "version": "0.2.0",
+  "generator": "Tools/AssetBaker/main.swift (Original Aetheryon Asset Pipeline)",
+  "license": "Original © 2026 Thiago Malcher — Zero third-party assets",
+  "supportedRuntimeFormats": ["usdz", "usda", "usdc"],
+  "plannedConversionFormats": ["glb", "gltf"],
+  "pbrTextureSets": [
+    "cobblestone", "castle_stone", "plaster_timber", "slate_roof",
+    "dark_wood", "forged_steel", "banner_ether", "awning_ivory",
+    "awning_burgundy", "foliage_leaf", "river_water", "compass_rose"
+  ],
+  "usdaModels": [
+    "Models/Buildings/valdren_timber_house.usda",
+    "Models/Environment/valdren_gatehouse.usda",
+    "Models/Environment/valdren_tree.usda",
+    "Models/Props/valdren_barrel.usda",
+    "Models/Props/valdren_cart.usda",
+    "Models/Props/valdren_bench.usda",
+    "Models/Props/valdren_brazier.usda",
+    "Models/Props/valdren_ether_lantern.usda",
+    "Models/Weapons/guardian_sword.usda",
+    "Models/Weapons/guardian_shield.usda"
+  ]
+}

@@ -28,5 +28,12 @@
 
 ## ADR-005 — Cliente Web Planejado (WebGL2 + glTF/GLB)
 - **Data:** 2026-12-23
-- **Status:** Planejado (não implementado na Fase 1)
+- **Status:** Planejado (não implementado na Fase 1/2)
 - **Decisão:** Substituir PixiJS por planejamento com `Three.js` ou `Babylon.js` (WebGL2), usando `glTF/GLB` como formato de intercâmbio 3D e avaliando `Swift WebAssembly` para lógica compartilhada em etapa posterior.
+
+## ADR-006 — Pipeline Nativo OpenUSD + PBR Baker na Ausência do Blender (Fase 2)
+- **Data:** 2026-12-23
+- **Status:** Aprovado e Validado
+- **Contexto:** Blender não está instalado no macOS do ambiente e a diretriz proíbe instalações globais sem autorização explícita.
+- **Decisão:** Criar `Tools/AssetBaker/main.swift` em Swift puro (`CoreGraphics` + `ImageIO`) gerando mapas PBR de 5 canais e modelos `.usda` multiparte com `subdivisionScheme = "none"`, carregados nativamente pelo RealityKit com cache e instanciamento em `AetheryonAssetManager`.
+- **Evolução futura (Fase 2B opcional):** Caso o criador autorize a instalação do Blender, adicionar scripts Python de modelagem/skinning orgânico e conversão `GLB -> USDZ` sobre o mesmo diretório `Assets/Models/`.

@@ -17,6 +17,10 @@ let package = Package(
             targets: ["AetheryonWorld"]
         ),
         .library(
+            name: "AetheryonAnimation",
+            targets: ["AetheryonAnimation"]
+        ),
+        .library(
             name: "AetheryonRenderer",
             targets: ["AetheryonRenderer"]
         )
@@ -32,8 +36,14 @@ let package = Package(
             path: "Engine/World"
         ),
         .target(
+            name: "AetheryonAnimation",
+            dependencies: ["AetheryonCore"],
+            path: "Engine/Animation",
+            exclude: ["README.md"]
+        ),
+        .target(
             name: "AetheryonRenderer",
-            dependencies: ["AetheryonCore", "AetheryonWorld"],
+            dependencies: ["AetheryonCore", "AetheryonWorld", "AetheryonAnimation"],
             path: "Engine/Renderer"
         ),
         .testTarget(
@@ -45,6 +55,11 @@ let package = Package(
             name: "AetheryonWorldTests",
             dependencies: ["AetheryonCore", "AetheryonWorld"],
             path: "Tests/AetheryonWorldTests"
+        ),
+        .testTarget(
+            name: "AetheryonAnimationTests",
+            dependencies: ["AetheryonCore", "AetheryonAnimation"],
+            path: "Tests/AetheryonAnimationTests"
         )
     ]
 )

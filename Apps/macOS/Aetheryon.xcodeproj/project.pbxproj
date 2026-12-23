@@ -18,6 +18,7 @@
 		AE0100010001000100000010 /* AetheryonCore in Frameworks */ = {isa = PBXBuildFile; productRef = AE0900010001000100000001 /* AetheryonCore */; };
 		AE0100010001000100000011 /* AetheryonWorld in Frameworks */ = {isa = PBXBuildFile; productRef = AE0900010001000100000002 /* AetheryonWorld */; };
 		AE0100010001000100000012 /* AetheryonRenderer in Frameworks */ = {isa = PBXBuildFile; productRef = AE0900010001000100000003 /* AetheryonRenderer */; };
+		AE0100010001000100000013 /* AetheryonAnimation in Frameworks */ = {isa = PBXBuildFile; productRef = AE0900010001000100000004 /* AetheryonAnimation */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -40,6 +41,7 @@
 			files = (
 				AE0100010001000100000010 /* AetheryonCore in Frameworks */,
 				AE0100010001000100000011 /* AetheryonWorld in Frameworks */,
+				AE0100010001000100000013 /* AetheryonAnimation in Frameworks */,
 				AE0100010001000100000012 /* AetheryonRenderer in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -97,6 +99,7 @@
 				AE0600010001000100000001 /* Sources */,
 				AE0300010001000100000001 /* Frameworks */,
 				AE0600010001000100000002 /* Resources */,
+				AE0600010001000100000003 /* Copy 3D Assets */,
 			);
 			buildRules = (
 			);
@@ -106,6 +109,7 @@
 			packageProductDependencies = (
 				AE0900010001000100000001 /* AetheryonCore */,
 				AE0900010001000100000002 /* AetheryonWorld */,
+				AE0900010001000100000004 /* AetheryonAnimation */,
 				AE0900010001000100000003 /* AetheryonRenderer */,
 			);
 			productName = Aetheryon;
@@ -158,6 +162,28 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		AE0600010001000100000003 /* Copy 3D Assets */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Copy 3D Assets";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/zsh;
+			shellScript = "set -e\nDEST=\"${BUILT_PRODUCTS_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/Assets\"\nmkdir -p \"$DEST/Textures\" \"$DEST/Models\" \"$DEST/Materials\"\nrsync -a --delete \"${SRCROOT}/../../Assets/Textures/\" \"$DEST/Textures/\"\nrsync -a --delete \"${SRCROOT}/../../Assets/Models/\" \"$DEST/Models/\"\nrsync -a --delete \"${SRCROOT}/../../Assets/Materials/\" \"$DEST/Materials/\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		AE0600010001000100000001 /* Sources */ = {
@@ -224,7 +250,7 @@
 				ARCHS = x86_64;
 				CODE_SIGN_IDENTITY = "-";
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_REGION = "pt-BR";
 				ENABLE_HARDENED_RUNTIME = NO;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -233,7 +259,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 0.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.thiagomalcher.aetheryon;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -247,7 +273,7 @@
 				ARCHS = x86_64;
 				CODE_SIGN_IDENTITY = "-";
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_REGION = "pt-BR";
 				ENABLE_HARDENED_RUNTIME = NO;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -256,7 +282,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 0.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.thiagomalcher.aetheryon;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -309,6 +335,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = AE0A00010001000100000001 /* XCLocalSwiftPackageReference "../.." */;
 			productName = AetheryonRenderer;
+		};
+		AE0900010001000100000004 /* AetheryonAnimation */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AE0A00010001000100000001 /* XCLocalSwiftPackageReference "../.." */;
+			productName = AetheryonAnimation;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

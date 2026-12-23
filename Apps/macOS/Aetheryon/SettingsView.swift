@@ -1,78 +1,168 @@
 import SwiftUI
+import AetheryonCore
 import AetheryonRenderer
 
+/// Painel de Configurações Gráficas Reais (Fase 2).
+/// Todas as opções exibidas possuem efeito real no motor e são persistidas localmente.
 struct SettingsView: View {
     @ObservedObject var appState: AetheryonAppState
     let onClose: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
+        VStack(alignment: .leading, spacing: 16) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Configurações")
                         .font(AetheryonTheme.titleFont(size: 24))
                         .foregroundColor(AetheryonTheme.ivory)
-                    Text("Ajustes gráficos do motor 3D isométrico (RealityKit + Metal)")
-                        .font(AetheryonTheme.bodyFont(size: 12.5))
-                        .foregroundColor(AetheryonTheme.silver.opacity(0.8))
+                    Text("Preferências salvas automaticamente no sistema local")
+                        .font(AetheryonTheme.bodyFont(size: 12))
+                        .foregroundColor(AetheryonTheme.silver.opacity(0.75))
                 }
                 Spacer()
-                Button("Fechar") {
-                    onClose()
-                }
-                .keyboardShortcut(.escape, modifiers: [])
+                Button("Fechar") { onClose() }
+                    .keyboardShortcut(.escape, modifiers: [])
             }
 
             Divider().overlay(AetheryonTheme.silver.opacity(0.2))
 
-            VStack(alignment: .leading, spacing: 12) {
-                Toggle("Exibir diagnóstico de FPS e telemetria na cena (atalho F3)", isOn: $appState.rendererSettings.showFPSOverlay)
-                Toggle("Sombras dinâmicas direcionais em tempo real", isOn: $appState.rendererSettings.enableDynamicShadows)
-                Toggle("Transparência automática de obstáculos altos à frente do personagem", isOn: $appState.rendererSettings.enableObstacleOcclusion)
-                Toggle("Permitir rotação orbital da câmera com teclas Q / E", isOn: $appState.rendererSettings.enableCameraRotation)
-            }
-            .toggleStyle(.switch)
-            .tint(AetheryonTheme.ether)
-            .font(AetheryonTheme.bodyFont(size: 13.5))
-            .foregroundColor(AetheryonTheme.ivory)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    // Presets de Qualidade
+                    settingRow("Predefinição de Qualidade") {
+                        Picker("", selection: Binding(
+                            get: { appState.rendererSettings.qualityPreset },
+                            set: { appState.rendererSettings.applyPreset($0) }
+                        )) {
+                            ForEach(GraphicsQualityPreset.allCases) { preset in
+                                Text(preset.rawValue).tag(preset)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                        .frame(width: 280)
+                    }
 
-            Divider().overlay(AetheryonTheme.silver.opacity(0.2))
+                    // Modo de Exibição (Janela / Tela cheia)
+                    settingRow("Modo de Exibição") {
+                        Picker("", selection: $appState.rendererSettings.displayMode) {
+                            ForEach(DisplayModeOption.allCases) { mode in
+                                Text(mode.rawValue).tag(mode)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                        .frame(width: 240)
+                    }
 
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Dispositivo Gráfico Detectado")
-                    .font(AetheryonTheme.titleFont(size: 15))
-                    .foregroundColor(AetheryonTheme.goldAccent)
+                    // Limite de FPS
+                    settingRow("Limite de FPS") {
+                        Picker("", selection: $appState.rendererSettings.fpsLimit) {
+                            ForEach(FPSLimitOption.allCases) { opt in
+                                Text(opt.displayName).tag(opt)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                        .frame(width: 280)
+                    }
 
-                Text("GPU Metal: \(appState.gpuInfo.deviceName)")
-                    .font(AetheryonTheme.monoFont(size: 12))
+                    // Sincronização Vertical — informação honesta do comportamento Metal/Quartz
+                    settingRow("Sincronização Vertical (VSync)") {
+                        Text("Gerenciada pelo macOS Metal")
+                            .font(AetheryonTheme.bodyFont(size: 12, weight: .medium))
+                            .foregroundColor(AetheryonTheme.silver.opacity(0.8))
+                    }
+
+                    Divider().overlay(AetheryonTheme.silver.opacity(0.16))
+
+                    // Qualidade de Sombras
+                    settingRow("Qualidade das Sombras") {
+                        Picker("", selection: $appState.rendererSettings.shadowQuality) {
+                            ForEach(ShadowQualityOption.allCases) { q in
+                                Text(q.rawValue).tag(q)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                        .frame(width: 290)
+                    }
+
+                    // Qualidade das Partículas
+                    settingRow("Qualidade das Partículas") {
+                        Picker("", selection: $appState.rendererSettings.particleQuality) {
+                            ForEach(ParticleQualityOption.allCases) { q in
+                                Text(q.rawValue).tag(q)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                        .frame(width: 290)
+                    }
+
+                    // Escala de Renderização
+                    settingRow("Escala de Renderização") {
+                        Picker("", selection: $appState.rendererSettings.renderScale) {
+                            ForEach(RenderScaleOption.allCases) { s in
+                                Text(s.displayName).tag(s)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                        .frame(width: 210)
+                    }
+
+                    // Distância de Renderização (Culling/LOD real)
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack {
+                            Text("Distância de Renderização")
+                                .font(AetheryonTheme.bodyFont(size: 13))
+                                .foregroundColor(AetheryonTheme.ivory)
+                            Spacer()
+                            Text("\(Int(appState.rendererSettings.renderDistance)) m")
+                                .font(AetheryonTheme.monoFont(size: 12))
+                                .foregroundColor(AetheryonTheme.etherGlow)
+                        }
+                        Slider(value: $appState.rendererSettings.renderDistance, in: 24...65, step: 1)
+                            .tint(AetheryonTheme.ether)
+                    }
+
+                    // Horário do Dia (Motor de Iluminação)
+                    settingRow("Horário do Dia") {
+                        Picker("", selection: $appState.rendererSettings.timeOfDay) {
+                            ForEach(TimeOfDayPreset.allCases) { tod in
+                                Text(tod.rawValue).tag(tod)
+                            }
+                        }
+                        .pickerStyle(.menu)
+                        .frame(width: 170)
+                    }
+
+                    Divider().overlay(AetheryonTheme.silver.opacity(0.16))
+
+                    VStack(alignment: .leading, spacing: 10) {
+                        Toggle("Oclusão seletiva de paredes, telhados e árvores", isOn: $appState.rendererSettings.enableObstacleOcclusion)
+                        Toggle("Rotação orbital opcional da câmera (Q / E)", isOn: $appState.rendererSettings.enableCameraRotation)
+                        Toggle("Exibir painel técnico de diagnóstico e FPS (atalho F3)", isOn: $appState.rendererSettings.showFPSOverlay)
+                    }
+                    .toggleStyle(.switch)
+                    .tint(AetheryonTheme.ether)
+                    .font(AetheryonTheme.bodyFont(size: 13))
                     .foregroundColor(AetheryonTheme.ivory)
 
-                HStack(spacing: 16) {
-                    Label("Metal 3: \(appState.gpuInfo.supportsMetal3 ? "Sim" : "Não")", systemImage: "cpu")
-                    Label("Família Mac2: \(appState.gpuInfo.supportsMac2 ? "Sim" : "Não")", systemImage: "desktopcomputer")
-                    Label("Raytracing HW: \(appState.gpuInfo.supportsRaytracing ? "Sim" : "Não")", systemImage: "sparkles")
+                    Divider().overlay(AetheryonTheme.silver.opacity(0.16))
+
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Atalhos de Controle")
+                            .font(AetheryonTheme.titleFont(size: 14))
+                            .foregroundColor(AetheryonTheme.goldAccent)
+                        Text("• Mover (8 direções): WASD ou Setas  •  Correr: segurar Shift")
+                        Text("• Ataque (Demo): Espaço  •  Interagir: F  •  Dano (Demo): H  •  Inventário: I")
+                        Text("• Zoom: Scroll / + / -  •  Girar câmera: Q / E  •  Resetar câmera: R  •  FPS: F3  •  Pausa: Esc")
+                    }
+                    .font(AetheryonTheme.bodyFont(size: 11.8))
+                    .foregroundColor(AetheryonTheme.silver.opacity(0.88))
                 }
-                .font(AetheryonTheme.bodyFont(size: 12))
-                .foregroundColor(AetheryonTheme.silver)
+                .padding(.trailing, 8)
             }
-
-            Divider().overlay(AetheryonTheme.silver.opacity(0.2))
-
-            VStack(alignment: .leading, spacing: 5) {
-                Text("Controles do Protótipo (Fase 1)")
-                    .font(AetheryonTheme.titleFont(size: 15))
-                    .foregroundColor(AetheryonTheme.goldAccent)
-
-                Text("• Movimentação (8 direções): W, A, S, D ou Setas direcionais")
-                Text("• Zoom isométrico limitado: Roda do mouse / trackpad ou teclas + e -")
-                Text("• Rotação opcional da câmera: Q e E  |  Restaurar câmera: R")
-                Text("• Diagnóstico FPS: F3  |  Pausa / Menu: Esc")
-            }
-            .font(AetheryonTheme.bodyFont(size: 12.5))
-            .foregroundColor(AetheryonTheme.silver)
+            .frame(maxHeight: 460)
         }
-        .padding(26)
-        .frame(width: 590)
+        .padding(24)
+        .frame(width: 640)
         .background(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .fill(AetheryonTheme.graphite)
@@ -81,6 +171,17 @@ struct SettingsView: View {
                         .strokeBorder(AetheryonTheme.ether.opacity(0.55), lineWidth: 1.2)
                 )
         )
-        .shadow(color: .black.opacity(0.55), radius: 28, y: 10)
+        .shadow(color: .black.opacity(0.6), radius: 30, y: 12)
+    }
+
+    @ViewBuilder
+    private func settingRow<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+        HStack {
+            Text(title)
+                .font(AetheryonTheme.bodyFont(size: 13))
+                .foregroundColor(AetheryonTheme.ivory)
+            Spacer()
+            content()
+        }
     }
 }

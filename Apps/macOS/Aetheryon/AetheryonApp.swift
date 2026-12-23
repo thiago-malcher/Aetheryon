@@ -6,7 +6,6 @@ struct AetheryonApp: App {
     @StateObject private var appState = AetheryonAppState()
 
     init() {
-        // Garante ativação correta da janela ao iniciar pelo Terminal ou Finder
         NSApplication.shared.setActivationPolicy(.regular)
     }
 
@@ -16,12 +15,14 @@ struct AetheryonApp: App {
                 switch appState.screen {
                 case .mainMenu:
                     MainMenuView(appState: appState)
+                        .transition(.opacity)
                 case .localGameplay:
                     GamePlayView(appState: appState)
+                        .transition(.opacity)
                 }
 
-                if appState.activeModal != .none {
-                    Color.black.opacity(0.62)
+                if appState.activeModal == .settings || appState.activeModal == .about {
+                    Color.black.opacity(0.64)
                         .ignoresSafeArea()
                         .onTapGesture {
                             appState.activeModal = .none
@@ -33,10 +34,10 @@ struct AetheryonApp: App {
                             appState.activeModal = .none
                         }
                     case .about:
-                        AboutView {
+                        AboutView(gpuInfo: appState.gpuInfo) {
                             appState.activeModal = .none
                         }
-                    case .none:
+                    default:
                         EmptyView()
                     }
                 }
@@ -45,8 +46,41 @@ struct AetheryonApp: App {
             .preferredColorScheme(.dark)
             .onAppear {
                 NSApp.activate(ignoringOtherApps: true)
+                if let menuSnapPath = appState.verifyMenuSnapshotPath {
+                    captureMainMenuSnapshot(to: menuSnapPath)
+                }
             }
         }
-        .defaultSize(width: 1280, height: 780)
+        .defaultSize(width: 1920, height: 1080)
+    }
+
+    /// Captura real da janela do Menu Principal para verificação visual (quando invocado com `--verify-menu <path>`).
+    @MainActor
+    private func captureMainMenuSnapshot(to path: String) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.1) {
+            guard let window = NSApp.windows.first,
+                  let contentView = window.contentView else {
+                print("MENU_VERIFY_FAILED: no window")
+                NSApp.terminate(nil)
+                return
+            }
+            let bounds = contentView.bounds
+            guard let rep = contentView.bitmapImageRepForCachingDisplay(in: bounds) else {
+                print("MENU_VERIFY_FAILED: bitmap rep")
+                NSApp.terminate(nil)
+                return
+            }
+            contentView.cacheDisplay(in: bounds, to: rep)
+            if let png = rep.representation(using: .png, properties: [:]) {
+                do {
+                    try png.write(to: URL(fileURLWithPath: path))
+                    print("MENU_VERIFY_OK: path=\(path) size=\(Int(bounds.width))x\(Int(bounds.height)) bytes=\(png.count)")
+                } catch {
+                    print("MENU_VERIFY_WRITE_ERR: \(error)")
+                }
+            }
+            fflush(stdout)
+            NSApp.terminate(nil)
+        }
     }
 }

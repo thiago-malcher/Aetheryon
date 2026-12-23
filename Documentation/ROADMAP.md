@@ -13,11 +13,16 @@
 - [x] Build `x86_64` via Xcode, execução de testes, validação real do `.app` e registro de evidências em `PROGRESS.md`.
 - **Gate de validação:** Aguardar aprovação do criador antes de avançar para a Fase 2.
 
-## Fase 2 — Pipeline de Assets 3D, Mundo Modular e Persistência Offline (v0.2.0) — *Planejado*
-- Pipeline validado de importação de modelos 3D (`glTF/GLB` -> `.usdz`/RealityKit) e texturas PBR originais/licenciadas.
-- Animações esqueléticas reais de personagem (idle, caminhada, corrida) e múltiplos andares/terrenos com altura variável.
-- Persistência offline local com SQLite (`Engine/Persistence`) para criação de personagem, posição e configurações.
-- Primeiros NPCs estáticos/diálogo e sistema básico de áudio ambiente (`Engine/Audio`).
+## Fase 2 — Evolução Gráfica Profissional 3D, Guardião Animado, HUD e Menu Comercial (v0.2.0) — *Concluída (Aguardando Validação)*
+- [x] Checkpoint Git local da Fase 1 (`v0.1.0-phase1`).
+- [x] Pipeline modular de recursos 3D (`AetheryonAssetManager` + `Tools/AssetBaker`) com 60 mapas PBR de 5 canais e 10 modelos `.usda` originais com cache/instanciamento.
+- [x] Reconstrução do Pátio de Valdren com casas em enxaimel, portão monumental, mercado, carroça, barris, bancos, árvores, vegetação, estandartes, braseiros, lanternas de Éter, rio e ponte.
+- [x] Personagem jogável articulado da classe Guardião (espada e escudo separáveis em USD) com 7 animações suaves e sincronização de passada contra deslizamento dos pés (`AetheryonAnimation`).
+- [x] Motor de iluminação por horário do dia, sombras configuráveis e partículas ambientais (`ParticleEmitterComponent`).
+- [x] Novo Menu Principal comercial, HUD original com minimapa real e configurações gráficas efetivas persistidas localmente.
+- [x] 12/12 testes automatizados aprovados, build Release Intel `x86_64`, benchmark real `1920×1080` (`83.2 FPS` na RX 6650 XT) e capturas reais verificadas.
+- **Marco 2B opcional (se Blender for autorizado):** Escultura orgânica e `SkinnedMesh` esquelético contínuo via scripts Python no Blender + pipeline `GLB -> USDZ`.
+- **Gate de validação:** Aguardar aprovação do criador antes de avançar para a Fase 3.
 
 ## Fase 3 — Combate, Classes, Inventário e Progressão Local (v0.3.0) — *Planejado*
 - Sistema de combate tático isométrico (`Engine/Combat`), habilidades iniciais das classes, atributos e criaturas (`Engine/AI`).

@@ -1,7 +1,7 @@
 import Foundation
 import AetheryonCore
 
-/// Paleta cromática lógica (independente de AppKit/SwiftUI) para materiais provisórios.
+/// Paleta cromática / conjunto de materiais PBR (independente de AppKit/SwiftUI).
 public enum WorldMaterialTag: String, Sendable, Equatable, Codable {
     case cobblestonePlaza
     case darkStoneWall
@@ -16,18 +16,22 @@ public enum WorldMaterialTag: String, Sendable, Equatable, Codable {
     case ironGate
     case woodCrate
     case foliageGreen
+    case flowerPurple
     case riverWater
     case etherCrystalEmissive
     case brazierFireEmissive
 }
 
-/// Categoria semântica de um módulo 3D provisório da cena.
+/// Categoria semântica de um módulo 3D da cena (suporta modelos USD externos e módulos compostos).
 public enum PropShapeKind: String, Sendable, Equatable, Codable {
     case box
     case cylinder
     case sphere
     case cone
     case roofPrism
+    case usdModel
+    case marketStall
+    case foliageCluster
 }
 
 /// Elemento visual modular da cena 3D (descrição puramente de dados, renderizada pelo motor).
@@ -35,6 +39,8 @@ public struct WorldPropDescriptor: Sendable, Equatable, Identifiable {
     public let id: String
     public let name: String
     public let shape: PropShapeKind
+    /// Caminho relativo dentro de `Assets/` quando `shape == .usdModel` (ex.: `Models/Buildings/valdren_timber_house.usda`).
+    public let modelRelativePath: String?
     public let position: Vec3
     public let size: Vec3
     public let rotationYRadians: Double
@@ -42,30 +48,36 @@ public struct WorldPropDescriptor: Sendable, Equatable, Identifiable {
     public let castsShadow: Bool
     /// Indica se este elemento pode ficar semitransparente quando obstruir a câmera do personagem.
     public let occludesPlayer: Bool
-    /// Marca explícita de ativo provisório (protótipo geométrico da Fase 1).
+    /// Indica se este objeto é decorativo e pode ser ocultado em distâncias maiores / qualidade baixa (LOD/culling).
+    public let isDetailProp: Bool
+    /// Marca explícita caso o recurso ainda seja provisório (na Fase 2, modelos USD + PBR completos têm `false`).
     public let isProvisionalPrototype: Bool
 
     public init(
         id: String,
         name: String,
         shape: PropShapeKind = .box,
+        modelRelativePath: String? = nil,
         position: Vec3,
         size: Vec3,
         rotationYRadians: Double = 0,
         material: WorldMaterialTag,
         castsShadow: Bool = true,
         occludesPlayer: Bool = false,
-        isProvisionalPrototype: Bool = true
+        isDetailProp: Bool = false,
+        isProvisionalPrototype: Bool = false
     ) {
         self.id = id
         self.name = name
         self.shape = shape
+        self.modelRelativePath = modelRelativePath
         self.position = position
         self.size = size
         self.rotationYRadians = rotationYRadians
         self.material = material
         self.castsShadow = castsShadow
         self.occludesPlayer = occludesPlayer
+        self.isDetailProp = isDetailProp
         self.isProvisionalPrototype = isProvisionalPrototype
     }
 }
@@ -75,6 +87,7 @@ public struct WorldPointLightDescriptor: Sendable, Equatable, Identifiable {
     public enum Kind: String, Sendable, Equatable {
         case brazierFire
         case etherLantern
+        case windowWarm
     }
 
     public let id: String
@@ -92,6 +105,28 @@ public struct WorldPointLightDescriptor: Sendable, Equatable, Identifiable {
     }
 }
 
+/// Região semântica para o minimapa real (rio, ponte, praça).
+public struct MinimapRegionDescriptor: Sendable, Equatable, Identifiable {
+    public enum Kind: String, Sendable, Equatable {
+        case plaza
+        case river
+        case bridge
+        case gate
+        case building
+        case market
+    }
+
+    public let id: String
+    public let kind: Kind
+    public let bounds: AABB2D
+
+    public init(id: String, kind: Kind, bounds: AABB2D) {
+        self.id = id
+        self.kind = kind
+        self.bounds = bounds
+    }
+}
+
 /// Descrição completa de uma zona jogável independente de motor gráfico.
 public struct WorldZoneDefinition: Sendable, Equatable {
     public let id: String
@@ -103,6 +138,7 @@ public struct WorldZoneDefinition: Sendable, Equatable {
     public let colliders: [SolidCollider]
     public let props: [WorldPropDescriptor]
     public let pointLights: [WorldPointLightDescriptor]
+    public let minimapRegions: [MinimapRegionDescriptor]
 
     public var collisionWorld: CollisionWorld {
         CollisionWorld(playableBounds: playableBounds, colliders: colliders)
@@ -117,7 +153,8 @@ public struct WorldZoneDefinition: Sendable, Equatable {
         playableBounds: AABB2D,
         colliders: [SolidCollider],
         props: [WorldPropDescriptor],
-        pointLights: [WorldPointLightDescriptor]
+        pointLights: [WorldPointLightDescriptor],
+        minimapRegions: [MinimapRegionDescriptor] = []
     ) {
         self.id = id
         self.displayName = displayName
@@ -128,5 +165,6 @@ public struct WorldZoneDefinition: Sendable, Equatable {
         self.colliders = colliders
         self.props = props
         self.pointLights = pointLights
+        self.minimapRegions = minimapRegions
     }
 }

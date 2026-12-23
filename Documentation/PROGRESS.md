@@ -1,50 +1,31 @@
-# PROGRESS.md — Registro Real de Execução, Build e Validação
+# PROGRESS.md — Registro Real de Execução, Build, Desempenho e Validação
 
 **Projeto:** Aetheryon — Crônicas dos Reinos Perdidos  
 **Criador e Diretor:** Thiago Malcher  
 **Última atualização:** 2026-12-23  
-**Marco atual:** **Fase 1 Revisada (v0.1.0 — 3D Isométrico) — Concluída e aguardando validação do criador**
+**Marco atual:** **Fase 2 — Evolução Gráfica Profissional (v0.2.0) — Concluída e aguardando validação do criador**
 
 ---
 
-## 1. Ambiente Real Verificado
-- **Sistema:** macOS `26.7.4` (Build `25G429`), Darwin `25.6.0`, arquitetura `x86_64` (`Mac-Pro-de-Thiago.local`)
-- **Swift:** Apple Swift `6.3.2` (`swiftlang-6.3.2.1.108`), target `x86_64-apple-macosx26.0`
-- **Xcode:** Xcode `26.5` (Build `17F42`) em `/Applications/Xcode.app/Contents/Developer`
-- **GPU Metal detectada em execução real:** `AMD Radeon HD GFX10 Family Unknown Prototype` (Radeon RX 6650 XT)
-  - `supportsFamily(.mac2) = true`
-  - `supportsFamily(.metal3) = true`
-  - `supportsRaytracing = true`
-  - `hasUnifiedMemory = false` (GPU dedicada discreta)
+## 1. Checkpoint Git Local Preservado
+- **Checkpoint Fase 1 (`v0.1.0`):** Commit `6e3e321` + tag anotada `v0.1.0-phase1` (`Checkpoint Fase 1 (v0.1.0): fundacao 3D isometrica validada em RealityKit + Metal`).
+- **Integridade:** Nenhum arquivo externo a `/Volumes/Apps/Aetheryon` foi modificado. Nenhuma ferramenta global foi instalada sem autorização.
 
 ---
 
-## 2. Validação Prévia Obrigatória: RealityKit + Metal no Intel x86_64 + RX 6650 XT
-Antes de implementar o aplicativo definitivo, foi compilado e executado o teste mínimo `Tools/RealityKitProbe/main.swift` (com câmera elevada FOV 26°, materiais PBR, 25+ malhas 3D, iluminação direcional com sombras reais e personagem em movimento).
-
-### Comando Reproduzível
-```zsh
-./Scripts/verify_realitykit_probe.sh
-```
-*(Ou manualmente: `swiftc -target x86_64-apple-macosx14.0 -framework AppKit -framework Metal -framework RealityKit -framework QuartzCore Tools/RealityKitProbe/main.swift -o build/rk_probe && ./build/rk_probe`)*
-
-### Log Real Obtido (1280×720, após aquecimento inicial do cache de shaders)
-```text
-=== METAL DEVICES (1) ===
-[0] name=AMD Radeon HD GFX10 Family Unknown Prototype mac2=true metal3=true raytracing=true
-FIRST_FRAME_AT: 0.033s
-SEC_1: frames=165 fps=164.7
-SEC_2: frames=181 fps=179.9
-SEC_3: frames=180 fps=180.0
-SEC_4: frames=181 fps=180.1
-SUMMARY: total_frames=795 total_elapsed=4.507s steady_frames=791 steady_elapsed=4.402s steady_fps=179.7
-```
-- **Veredicto:** **APROVADO.** RealityKit + Metal funciona nativamente e com excelente desempenho (~180 FPS estáveis) no Mac Intel `x86_64` + Radeon RX 6650 XT.
+## 2. Verificação de Ferramentas e Pipeline 3D
+- **Blender:** **Não encontrado** na máquina (`which blender` e `/Applications/Blender.app` ausentes). Conforme a diretriz de não instalar ferramentas sem autorização, o Blender não foi instalado.
+- **Solução nativa implementada na Fase 2 (`Tools/AssetBaker/main.swift`):**
+  - Baker nativo em Swift (`CoreGraphics` + `ImageIO` + OpenUSD ASCII `.usda`) sem dependências externas, gerando em ~2.11s:
+    - **12 conjuntos de texturas PBR de 5 canais** (60 arquivos PNG reais em `Assets/Textures/`: `_albedo`, `_normal`, `_roughness`, `_metallic`, `_ao`), incluindo medalhão `compass_rose` em 1024×1024.
+    - **10 modelos 3D originais multiparte em `.usda`** (`uniform token subdivisionScheme = "none"`) em `Assets/Models/`.
+- **Validação de formatos no RealityKit (macOS 26.7.4 Intel):**
+  - **Suporte nativo validado em runtime:** `.usdz`, `.usda`, `.usdc` (`Entity.load(contentsOf:)` validado com 10 templates carregados e 23 instâncias clonadas).
+  - **Formatos preparados para conversão prévia:** `.glb` e `.gltf` (reconhecidos em `SupportedModelFormat` com `isNativelySupportedByRealityKit = false`, aguardando pipeline de conversão caso modelos externos ou Blender sejam adotados).
 
 ---
 
-## 3. Testes Automatizados da Lógica Independente (`AetheryonCore` + `AetheryonWorld`)
-Os módulos `Engine/Core` e `Engine/World` não possuem dependências de `SwiftUI`, `AppKit`, `RealityKit` ou `Metal`.
+## 3. Testes Automatizados (Fase 2 — 12/12 Aprovados)
 
 ### Comando Reproduzível
 ```zsh
@@ -53,74 +34,64 @@ Os módulos `Engine/Core` e `Engine/World` não possuem dependências de `SwiftU
 swift test --package-path /Volumes/Apps/Aetheryon
 ```
 
-### Resultado Real Obtido
-- **Compilação (`x86_64-apple-macos14.0`):** Sucesso (0 erros, 0 warnings)
-- **`MovementAndCollisionTests` (`AetheryonCoreTests`):** 5/5 aprovados (0.003s)
-  - `testEightDirectionalInputHasConsistentSpeedIncludingDiagonals` — PASS
-  - `testDiagonalMovementCoversSameDistanceAsCardinalMovement` — PASS
-  - `testCollisionPreventsPenetrationAndAllowsSmoothSliding` — PASS
-  - `testPlayableBoundsClampCharacter` — PASS
-  - `testIsometricCameraZoomClampingAndFollow` — PASS
-- **`ValdrenCourtyardTests` (`AetheryonWorldTests`):** 3/3 aprovados (0.003s)
-  - `testValdrenCourtyardSpawnIsSafeAndMarkedProvisional` — PASS
-  - `testBridgeIsWalkableAndRiverBlocksPassage` — PASS
-  - `testCharacterCanWalkFromCenterOntoBridgeWithoutGettingStuck` — PASS
-- **Total:** **8/8 testes aprovados, 0 falhas.**
+### Resultado Real Obtido (`x86_64-apple-macos14.0`)
+- **`AetheryonCoreTests` (`MovementAndCollisionTests`):** 5/5 aprovados (0.003s)
+- **`AetheryonWorldTests` (`ValdrenCourtyardTests`):** 3/3 aprovados (0.003s) — valida modelos USD, minimapa real, spawn seguro, travessia da ponte e bloqueio do rio correndo/caminhando
+- **`AetheryonAnimationTests` (`CharacterAnimationTests`):** 4/4 aprovados (0.004s) — valida máquina de estados (`Parado`, `Caminhando`, `Correndo`, `Rotação`, `Ataque`, `Dano`, `Interação`), sincronização de passada contra deslizamento dos pés e persistência `LocalJourneySave`
+- **Total:** **12/12 aprovados, 0 falhas, 0 warnings.**
 
 ---
 
-## 4. Build Nativo macOS Intel (`x86_64`) e Caminho Exato do `.app`
+## 4. Build Nativo macOS Intel Release (`v0.2.0`)
 
 ### Comando Reproduzível
 ```zsh
 ./Scripts/build_macos.sh
-# ou:
-xcodebuild -project /Volumes/Apps/Aetheryon/Apps/macOS/Aetheryon.xcodeproj \
-  -scheme Aetheryon \
-  -configuration Release \
-  -arch x86_64 \
-  -derivedDataPath /Volumes/Apps/Aetheryon/build/DerivedData \
-  build
 ```
 
-### Resultado Real do Build
-- **Status:** `** BUILD SUCCEEDED **` (Release, `x86_64`, assinatura local `"Sign to Run Locally"`)
-- **Caminho exato do `.app` gerado:**
+### Resultado Real
+- **Status:** `** BUILD SUCCEEDED **` (`Release`, arquitetura `x86_64`, versão `0.2.0`, build `2`)
+- **Caminho exato do `.app`:**
   `/Volumes/Apps/Aetheryon/build/DerivedData/Build/Products/Release/Aetheryon.app`
-- **Verificação do binário (`file`):**
-  `Mach-O 64-bit executable x86_64`
-- **Recursos embarcados:** `Contents/Resources/Aetheryon_Logo.png` (1.670.784 bytes — logotipo oficial preservado)
+- **Recursos embarcados no bundle (`Contents/Resources/`):**
+  - `Aetheryon_Logo.png` (logotipo oficial preservado)
+  - `Assets/Textures/` (60 mapas PBR PNG)
+  - `Assets/Models/` (10 modelos `.usda` originais)
+  - `Assets/Materials/pbr_catalog.json`
 
 ---
 
-## 5. Verificação Real de Execução do `Aetheryon.app` Compilado
-O aplicativo compilado foi executado diretamente no macOS com acesso real à GPU AMD Radeon RX 6650 XT no modo de verificação de cena (`--verify-scene`), entrando na cena 3D **Pátio de Valdren**, executando movimentação do personagem, acompanhamento de câmera isométrica, iluminação/sombras e salvando captura real do framebuffer.
+## 5. Relatório Real de Desempenho (Antes vs Depois — Radeon RX 6650 XT)
 
-### Logs Reais de Execução
-- **Execução de aquecimento/verificação (zoom 22.0m):**
-  ```text
-  APP_VERIFY_RESULT: fps=161.8 frame_ms=6.18 pos=(3.38,-8.88) zoom=22.0 yaw=45.0 gpu=AMD Radeon HD GFX10 Family Unknown Prototype snapshot_saved=true
-  ```
-- **Execução final pós-ajuste de enquadramento isométrico (zoom 29.0m + oclusão em todas as edificações):**
-  ```text
-  APP_VERIFY_RESULT: fps=102.2 frame_ms=9.78 pos=(4.31,-3.76) zoom=29.0 yaw=45.0 gpu=AMD Radeon HD GFX10 Family Unknown Prototype snapshot_saved=true
-  ```
-- **Inspeção visual do framebuffer:** Confirmados ao vivo o calçamento modular com rosa-dos-ventos de Éter, personagem adulto proporcional com armadura prata/capa Éter e anel de seleção no solo, portão norte com grade, estandartes e braseiros acesos, casa em enxaimel com telhado inclinado e sombras diagonais dinâmicas, tenda de mercado, rio turquesa de Éter e ponte com lanternas cristalinas.
+| Métrica | Fase 1 (`v0.1.0` — Protótipo Geométrico) | Fase 2 (`v0.2.0` — USD + 60 Mapas PBR + Partículas + Guardião) |
+| :--- | :--- | :--- |
+| **GPU Metal Ativa** | `AMD Radeon HD GFX10 Family Unknown Prototype` | `AMD Radeon HD GFX10 Family Unknown Prototype` |
+| **Resolução de Teste** | `1280×720` | **`1920×1080`** (janela padrão Full HD) |
+| **FPS Estável Medido** | `102.2 – 161.8 FPS` (176 FPS reportado pelo usuário) | **`83.2 FPS`** (`12.01 ms/frame` em Qualidade Alta, pós-aquecimento) |
+| **Meta de Desempenho (60+ FPS @ 1080p)** | — | **ATINGIDA (+38% acima da meta de 60 FPS)** |
+| **Memória Residente (RAM)** | Não instrumentado | **`192.5 MB`** |
+| **Recursos em Cache (`AssetManager`)** | Nenhum (materiais simples) | **60 texturas PBR, 10 templates USD, 23 instâncias clonadas** |
+| **Objetos 3D Visíveis (Culling)** | — | **`41 / 41`** dentro da distância de renderização (`52m`) |
 
-### O que ainda requer validação manual interativa do criador
-- Abrir `/Volumes/Apps/Aetheryon/build/DerivedData/Build/Products/Release/Aetheryon.app` pelo Finder ou Terminal (`open /Volumes/Apps/Aetheryon/build/DerivedData/Build/Products/Release/Aetheryon.app`) e testar pessoalmente:
-  - Navegação completa pelo Menu Inicial (`Jogar localmente`, botão `Jogar online` desabilitado/planejado, `Configurações`, `Sobre`, `Sair`).
-  - Sensação tátil de controle em 8 direções (`WASD`/Setas), deslizamento em colisões, scroll de zoom (`+`/`-`), rotação orbital (`Q`/`E`), reset (`R`), alternância de sombras/oclusão/FPS (`F3`) e redimensionamento de janela.
-
----
-
-## 6. Limitações Explícitas da Fase 1 (v0.1.0)
-1. **Geometrias Provisórias:** Todos os modelos 3D da cena **Pátio de Valdren** são protótipos procedurais em código (`RealityKit.MeshResource`) — não representam a arte 3D final modelada de `Assets/Branding/Aetheryon_Conceito_3D.png`.
-2. **Animação Procedural Simples:** O personagem possui balanço procedural de pernas/capa/respiração; animações esqueléticas reais virão com o pipeline `glTF/GLB` -> `.usdz` na Fase 2.
-3. **Sistemas Ainda Não Implementados (Planejados):** Combate, classes jogáveis, habilidades, inventário, NPCs, missões, persistência SQLite offline, áudio, servidor autoritativo (Swift/Vapor/PostgreSQL/WebSockets), cliente WebGL2 e instalador DMG.
-4. **Arquitetura Compilada Nesta Fase:** Binário compilado e validado para `x86_64` (Intel); compilação Universal (`x86_64` + `arm64`) permanece planejada.
+### Log Real da Verificação Final (v0.2.0)
+```text
+MENU_VERIFY_OK: path=/Volumes/Apps/Aetheryon/Documentation/Captures/menu_v0.2.0.png size=1920x993 bytes=1335500
+APP_VERIFY_V2: fps=83.2 frame_ms=12.01 pos=(4.69,-3.67) anim=Parado mem_mb=192.5 vis_props=41/41 cache_tex=60 cache_mdl=10 clones=23 gpu=AMD Radeon HD GFX10 Family Unknown Prototype snapshot_saved=true
+```
 
 ---
 
-## 7. Próximo Marco (Aguardando Aprovação para Avançar)
-**Fase 2 (v0.2.0):** Pipeline validado de importação de modelos 3D (`glTF/GLB` -> formato nativo RealityKit) com texturas PBR, animações esqueléticas, terrenos com múltiplos níveis/andares e persistência local offline com SQLite em `Engine/Persistence`.
+## 6. Capturas Reais Verificadas e Correções Visuais Aplicadas
+- **Menu Principal Comercial:** `Documentation/Captures/menu_v0.2.0.png` — logotipo oficial, fundo atmosférico cinematográfico de Valdren, botões com hover/pressionamento, sem textos técnicos na área principal, rodapé discreto `© 2026 Thiago Malcher`.
+- **Cena 3D Reconstruída (Pátio de Valdren + Guardião):** `Documentation/Captures/gameplay_v0.2.0.png`.
+- **Correções feitas após inspeção visual real:**
+  1. Na primeira captura da Fase 2, modelos `.usda` sofreram arredondamento por subdivisão Catmull-Clark padrão do OpenUSD. Corrigido com `uniform token subdivisionScheme = "none"` e `doubleSided = 1` em `Tools/AssetBaker/main.swift`, restaurando arquitetura medieval nítida e fiel.
+  2. Pedras das margens do rio foram ajustadas de padrão de blocos para material de rocha escura fosca orgânica.
+
+---
+
+## 7. Limitações Reais e Próximos Marcos Sugeridos
+1. **Escultura orgânica avançada / Blender (Marco 2B opcional):** Como o **Blender** não está instalado na máquina, os modelos `.usda` e o esqueleto do Guardião foram gerados por geometria poligonal paramétrica em Swift (`Tools/AssetBaker`). Caso Thiago autorize a instalação do **Blender** (gratuito, open-source), poderemos criar scripts Python no Blender para esculpir personagens orgânicos com skinning de malha contínua (`SkinnedMesh`), folhagens orgânicas de alta densidade e conversão automatizada `GLB -> USDZ`.
+2. **Sistemas de Gameplay Futuros (Fase 3):** Combate completo com dano/inimigos/IA, inventário completo com itens/saques, NPCs com diálogos e persistência SQLite robusta permanecem planejados — nenhum botão simula funcionalidade inexistente.
+3. **VSync no macOS:** No RealityKit/AppKit macOS, a sincronização vertical é gerenciada pelo compositor Metal/Quartz do sistema; portanto a tela de Configurações informa isso de forma transparente em vez de oferecer uma chave sem efeito.
+4. **Validação manual do criador:** Abrir `/Volumes/Apps/Aetheryon/build/DerivedData/Build/Products/Release/Aetheryon.app` e testar interativamente o novo Menu, HUD, Minimapa, Guardião (`WASD`, `Shift` correr, `Espaço` ataque demo, `F` interagir, `H` dano demo, `I` equipamento), seletor de horário do dia, configurações gráficas e botão `Continuar jornada` após salvar.

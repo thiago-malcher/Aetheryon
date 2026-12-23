@@ -56,27 +56,34 @@ public struct CharacterState: Sendable, Equatable {
     public var position: Vec2
     public var elevationY: Double
     public var facingRadians: Double
+    public var angularVelocityRadiansPerSec: Double
     public var velocity: Vec2
     public var isMoving: Bool
+    public var isRunning: Bool
     public var walkCycleTime: Double
     public let colliderRadius: Double
     public let moveSpeed: Double
+    public let runSpeedMultiplier: Double
 
     public init(
         position: Vec2,
         elevationY: Double = 0,
         facingRadians: Double = 0,
         colliderRadius: Double = 0.42,
-        moveSpeed: Double = 5.4
+        moveSpeed: Double = 4.6,
+        runSpeedMultiplier: Double = 1.58
     ) {
         self.position = position
         self.elevationY = elevationY
         self.facingRadians = facingRadians
+        self.angularVelocityRadiansPerSec = 0
         self.velocity = .zero
         self.isMoving = false
+        self.isRunning = false
         self.walkCycleTime = 0
         self.colliderRadius = colliderRadius
         self.moveSpeed = moveSpeed
+        self.runSpeedMultiplier = runSpeedMultiplier
     }
 }
 
@@ -205,6 +212,7 @@ public struct CharacterMovementSimulator: Sendable {
     public func step(
         state: inout CharacterState,
         input: DirectionalInput,
+        isRunning: Bool = false,
         cameraYawRadians: Double,
         collisionWorld: CollisionWorld,
         deltaTime: Double
@@ -213,8 +221,9 @@ public struct CharacterMovementSimulator: Sendable {
         guard clampedDT > 0 else { return }
 
         let dir = input.worldDirection(cameraYawRadians: cameraYawRadians)
+        let activeSpeed = isRunning ? (state.moveSpeed * state.runSpeedMultiplier) : state.moveSpeed
         if dir.lengthSquared > 1e-9 {
-            let desiredDisplacement = dir * (state.moveSpeed * clampedDT)
+            let desiredDisplacement = dir * (activeSpeed * clampedDT)
             let newPosition = collisionWorld.resolveMovement(
                 from: state.position,
                 displacement: desiredDisplacement,
@@ -224,13 +233,26 @@ public struct CharacterMovementSimulator: Sendable {
             state.position = newPosition
             state.velocity = actualDisplacement * (1.0 / clampedDT)
             state.isMoving = actualDisplacement.length > 1e-5
-            state.facingRadians = atan2(dir.x, dir.z)
+            state.isRunning = state.isMoving && isRunning
+
+            // Rotação suave do personagem em direção ao movimento (evita giros instantâneos rígidos)
+            let targetFacing = atan2(dir.x, dir.z)
+            var angleDiff = targetFacing - state.facingRadians
+            while angleDiff > .pi { angleDiff -= 2.0 * .pi }
+            while angleDiff < -.pi { angleDiff += 2.0 * .pi }
+            let turnBlend = 1.0 - exp(-14.0 * clampedDT)
+            let appliedDelta = angleDiff * turnBlend
+            state.facingRadians += appliedDelta
+            state.angularVelocityRadiansPerSec = appliedDelta / clampedDT
+
             if state.isMoving {
-                state.walkCycleTime += clampedDT * (actualDisplacement.length / (state.moveSpeed * clampedDT))
+                state.walkCycleTime += clampedDT * (actualDisplacement.length / max(activeSpeed * clampedDT, 1e-6))
             }
         } else {
             state.velocity = .zero
             state.isMoving = false
+            state.isRunning = false
+            state.angularVelocityRadiansPerSec = 0
         }
     }
 }
