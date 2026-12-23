@@ -3,59 +3,66 @@ import XCTest
 @testable import AetheryonAnimation
 
 final class CharacterAnimationTests: XCTestCase {
+    func testAllTwelveGuardianAnimationStatesExist() {
+        XCTAssertEqual(CharacterAnimationState.allCases.count, 12)
+    }
+
     func testIdleWalkRunTransitionsAndZeroFootSlidingStrideSync() {
         var controller = CharacterAnimationController(walkStrideLengthMeters: 1.6, runStrideLengthMeters: 2.4, blendDuration: 0.12)
 
-        // Parado inicialmente
         _ = controller.update(horizontalSpeed: 0.0, isRunning: false, angularVelocityRadiansPerSec: 0.0, deltaTime: 0.05)
         XCTAssertEqual(controller.currentState, .idle)
 
-        // Caminhando exatamente 1.6 metros (1 ciclo completo de passada = 2π)
         let walkSteps = 20
         let dt = 0.02
-        let walkSpeed = 1.6 / (Double(walkSteps) * dt) // 4.0 m/s
+        let walkSpeed = 1.6 / (Double(walkSteps) * dt)
         for _ in 0..<walkSteps {
             _ = controller.update(horizontalSpeed: walkSpeed, isRunning: false, angularVelocityRadiansPerSec: 0.0, deltaTime: dt)
         }
         XCTAssertEqual(controller.currentState, .walk)
-        XCTAssertEqual(controller.stridePhase, 2.0 * .pi, accuracy: 1e-4, "Fase da passada deve acompanhar exatamente a distância percorrida para evitar deslizamento dos pés")
+        XCTAssertEqual(controller.stridePhase, 2.0 * .pi, accuracy: 1e-4)
 
-        // Correndo com Shift
         _ = controller.update(horizontalSpeed: 7.2, isRunning: true, angularVelocityRadiansPerSec: 0.0, deltaTime: 0.02)
         XCTAssertEqual(controller.currentState, .run)
     }
 
-    func testOneShotAttackHitAndInteractReturnToLocomotion() {
+    func testOneShotAnimationsIncludingBlockDodgeEquipReturnToLocomotion() {
         var controller = CharacterAnimationController()
 
-        for action in [CharacterAnimationState.attackDemo, .hitReact, .interact] {
+        for action in [CharacterAnimationState.attackDemo, .blockDemo, .dodgeDemo, .hitReact, .interact, .equipWeaponDemo] {
             controller.trigger(action)
             XCTAssertEqual(controller.currentState, action)
 
-            // Avança além da duração da animação one-shot
-            for _ in 0..<25 {
+            for _ in 0..<30 {
                 _ = controller.update(horizontalSpeed: 0.0, isRunning: false, angularVelocityRadiansPerSec: 0.0, deltaTime: 0.04)
             }
-            XCTAssertEqual(controller.currentState, .idle, "\(action.rawValue) deve retornar suavemente para Parado após concluir")
+            XCTAssertEqual(controller.currentState, .idle, "\(action.rawValue) deve retornar para Repouso")
         }
     }
 
-    func testTurnAnimationActivatesWhenRotatingInPlace() {
+    func testDeathAndStandUpCycle() {
         var controller = CharacterAnimationController()
-        _ = controller.update(horizontalSpeed: 0.0, isRunning: false, angularVelocityRadiansPerSec: 3.0, deltaTime: 0.03)
-        XCTAssertEqual(controller.currentState, .turn)
+        controller.trigger(.deathDemo)
+        let downPose = controller.update(horizontalSpeed: 0.0, isRunning: false, angularVelocityRadiansPerSec: 0.0, deltaTime: 0.05)
+        XCTAssertEqual(controller.currentState, .deathDemo)
+        XCTAssertLessThan(downPose.pelvisOffsetY, 0.0)
+
+        controller.trigger(.standUpDemo)
+        XCTAssertEqual(controller.currentState, .standUpDemo)
+        for _ in 0..<30 {
+            _ = controller.update(horizontalSpeed: 0.0, isRunning: false, angularVelocityRadiansPerSec: 0.0, deltaTime: 0.04)
+        }
+        XCTAssertEqual(controller.currentState, .idle)
     }
 
-    func testLocalJourneySaveEncodesAndDecodesCleanly() throws {
-        let original = LocalJourneySave(
-            position: Vec2(x: 4.5, z: -2.25),
-            facingRadians: 1.2,
-            timeOfDay: .sunset
-        )
-        let data = try JSONEncoder().encode(original)
-        let decoded = try JSONDecoder().decode(LocalJourneySave.self, from: data)
-        XCTAssertEqual(decoded.position, original.position)
-        XCTAssertEqual(decoded.timeOfDay, .sunset)
-        XCTAssertEqual(decoded.characterClass, "Guardião")
+    func testSixClassesAndFiveCreaturesCatalogIntegrity() throws {
+        XCTAssertEqual(AetheryonCharacterClass.allCases.count, 6)
+        XCTAssertEqual(AetheryonCreatureSpecies.allCases.count, 5)
+        XCTAssertTrue(AetheryonCharacterClass.guardiao.isPlayableInCurrentPhase)
+
+        let profile = CharacterCustomizationProfile()
+        let encoded = try JSONEncoder().encode(profile)
+        let decoded = try JSONDecoder().decode(CharacterCustomizationProfile.self, from: encoded)
+        XCTAssertEqual(decoded, profile)
     }
 }

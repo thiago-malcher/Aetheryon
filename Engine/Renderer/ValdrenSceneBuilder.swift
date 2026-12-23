@@ -3,7 +3,44 @@ import RealityKit
 import AetheryonCore
 import AetheryonWorld
 
-/// Referência aos elementos da cena 3D de Valdren para iluminação dinâmica, partículas, oclusão e LOD/culling.
+/// Instância de prop gerenciada com suporte a LOD0/LOD1, culling e vento ambiental.
+@MainActor
+public final class ManagedSceneProp {
+    public let container: Entity
+    public let lod0Entity: Entity
+    public var lod1Entity: Entity?
+    public let lod1ModelRelativePath: String?
+    public let position: Vec2
+    public let baseRotationY: Float
+    public let isDetailProp: Bool
+    public let swaysInWind: Bool
+    public let windPhase: Float
+    public var usingLOD1: Bool = false
+
+    init(
+        container: Entity,
+        lod0Entity: Entity,
+        lod1Entity: Entity?,
+        lod1ModelRelativePath: String?,
+        position: Vec2,
+        baseRotationY: Float,
+        isDetailProp: Bool,
+        swaysInWind: Bool,
+        windPhase: Float
+    ) {
+        self.container = container
+        self.lod0Entity = lod0Entity
+        self.lod1Entity = lod1Entity
+        self.lod1ModelRelativePath = lod1ModelRelativePath
+        self.position = position
+        self.baseRotationY = baseRotationY
+        self.isDetailProp = isDetailProp
+        self.swaysInWind = swaysInWind
+        self.windPhase = windPhase
+    }
+}
+
+/// Referência aos elementos da cena 3D de Valdren para iluminação, ciclo dia/noite, partículas, LOD e oclusão.
 @MainActor
 public final class ValdrenBuiltScene {
     public let rootAnchor: AnchorEntity
@@ -13,7 +50,7 @@ public final class ValdrenBuiltScene {
     public let guardianRig: GuardianCharacterRig
     public let animatedLights: [(light: PointLight, kind: WorldPointLightDescriptor.Kind, baseIntensity: Float, phase: Float)]
     public let occludableItems: [(entity: Entity, position: Vec2, radius: Double)]
-    public let cullableProps: [(entity: Entity, position: Vec2, isDetailProp: Bool)]
+    public let managedProps: [ManagedSceneProp]
     public let particleEmitters: [(entity: Entity, baseBirthRate: Float)]
     public let riverWaterEntity: ModelEntity?
 
@@ -25,7 +62,7 @@ public final class ValdrenBuiltScene {
         guardianRig: GuardianCharacterRig,
         animatedLights: [(light: PointLight, kind: WorldPointLightDescriptor.Kind, baseIntensity: Float, phase: Float)],
         occludableItems: [(entity: Entity, position: Vec2, radius: Double)],
-        cullableProps: [(entity: Entity, position: Vec2, isDetailProp: Bool)],
+        managedProps: [ManagedSceneProp],
         particleEmitters: [(entity: Entity, baseBirthRate: Float)],
         riverWaterEntity: ModelEntity?
     ) {
@@ -36,15 +73,13 @@ public final class ValdrenBuiltScene {
         self.guardianRig = guardianRig
         self.animatedLights = animatedLights
         self.occludableItems = occludableItems
-        self.cullableProps = cullableProps
+        self.managedProps = managedProps
         self.particleEmitters = particleEmitters
         self.riverWaterEntity = riverWaterEntity
     }
 }
 
-/// Construtor profissional da região jogável **Pátio de Valdren** (Fase 2).
-/// Combina modelos USD em cache (`AetheryonAssetManager`), texturas PBR de 5 canais,
-/// iluminação por horário do dia, partículas ambientais RealityKit e personagem Guardião articulado.
+/// Construtor artístico da região jogável **Pátio de Valdren** (Fase 2B — v0.2.1).
 @MainActor
 public enum ValdrenSceneBuilder {
 
@@ -55,41 +90,74 @@ public enum ValdrenSceneBuilder {
     ) -> ValdrenBuiltScene {
         let rootAnchor = AnchorEntity(world: .zero)
 
-        // 1. Terreno PBR de paralelepípedos, rosa-dos-ventos 1024x1024, margens naturais, rio e ponte
-        let riverWaterEntity = buildTerrainRiverAndBridge(into: rootAnchor, assetManager: assetManager)
+        // 1. Terreno PBR 2K de paralelepípedos, rosa-dos-ventos, margens do rio e água animada
+        let riverWaterEntity = buildTerrainAndRiver(into: rootAnchor, assetManager: assetManager)
 
-        // 2. Modelos USD modulares e props detalhados definidos em AetheryonWorld
+        // 2. Modelos USDZ produzidos no Blender 4.5 LTS com LOD0 + LOD1
         var occludableItems: [(entity: Entity, position: Vec2, radius: Double)] = []
-        var cullableProps: [(entity: Entity, position: Vec2, isDetailProp: Bool)] = []
+        var managedProps: [ManagedSceneProp] = []
 
-        for prop in zone.props {
-            let entity = buildPropEntity(prop: prop, assetManager: assetManager)
-            rootAnchor.addChild(entity)
-            cullableProps.append((entity: entity, position: prop.position.xz, isDetailProp: prop.isDetailProp))
+        for (idx, prop) in zone.props.enumerated() {
+            let container = Entity()
+            container.name = prop.id
+            container.position = SIMD3(Float(prop.position.x), Float(prop.position.y), Float(prop.position.z))
+            container.scale = SIMD3(Float(prop.size.x), Float(prop.size.y), Float(prop.size.z))
+            if abs(prop.rotationYRadians) > 1e-5 {
+                container.orientation = simd_quatf(angle: Float(prop.rotationYRadians), axis: [0, 1, 0])
+            }
+
+            let lod0: Entity
+            if let relPath = prop.modelRelativePath,
+               let loaded = assetManager.instantiateModel(relativePath: relPath) {
+                lod0 = loaded
+            } else {
+                let fallbackMat = assetManager.material(for: prop.material)
+                lod0 = ModelEntity(mesh: .generateBox(width: 1, height: 1, depth: 1), materials: [fallbackMat])
+            }
+            container.addChild(lod0)
+
+            // Carregamento progressivo de LOD1 sob demanda (evita dobrar consumo de RAM e tempo de boot)
+            rootAnchor.addChild(container)
+            managedProps.append(
+                ManagedSceneProp(
+                    container: container,
+                    lod0Entity: lod0,
+                    lod1Entity: nil,
+                    lod1ModelRelativePath: prop.lod1ModelRelativePath,
+                    position: prop.position.xz,
+                    baseRotationY: Float(prop.rotationYRadians),
+                    isDetailProp: prop.isDetailProp,
+                    swaysInWind: prop.swaysInWind,
+                    windPhase: Float(idx) * 0.83
+                )
+            )
 
             if prop.occludesPlayer {
-                let rad = max(max(prop.size.x, prop.size.z) * 0.55, 2.4)
-                occludableItems.append((entity: entity, position: prop.position.xz, radius: rad))
+                let rad = max(max(prop.size.x, prop.size.z) * 2.2, 2.8)
+                occludableItems.append((entity: container, position: prop.position.xz, radius: rad))
             }
         }
 
-        // 3. Motor de Iluminação (Sol direcional com sombras configuráveis + luz ambiente + luzes locais)
+        // 3. Iluminação solar, preenchimento ambiente e luzes locais (braseiros, Éter, janelas e forja)
         let sunLight = DirectionalLight()
         rootAnchor.addChild(sunLight)
 
         let skyFillLight = DirectionalLight()
         rootAnchor.addChild(skyFillLight)
 
+        // Orçamento otimizado de luzes pontuais dinâmicas (máximo 4 luzes ativas para manter 60+ FPS em 1080p;
+        // demais lanternas e janelas usam materiais emissivos PBR com custo zero de iluminação por pixel)
         var animatedLights: [(light: PointLight, kind: WorldPointLightDescriptor.Kind, baseIntensity: Float, phase: Float)] = []
-        for (idx, desc) in zone.pointLights.enumerated() {
+        let prioritizedLights = Array(zone.pointLights.prefix(4))
+        for (idx, desc) in prioritizedLights.enumerated() {
             let pt = PointLight()
             switch desc.kind {
-            case .brazierFire:
-                pt.light.color = NSColor(red: 1.0, green: 0.56, blue: 0.18, alpha: 1.0)
+            case .brazierFire, .forgeGlow:
+                pt.light.color = NSColor(red: 1.0, green: 0.54, blue: 0.16, alpha: 1.0)
             case .etherLantern:
                 pt.light.color = NSColor(red: 0.06, green: 0.82, blue: 0.88, alpha: 1.0)
             case .windowWarm:
-                pt.light.color = NSColor(red: 1.0, green: 0.75, blue: 0.36, alpha: 1.0)
+                pt.light.color = NSColor(red: 1.0, green: 0.76, blue: 0.36, alpha: 1.0)
             }
             pt.light.intensity = Float(desc.intensity)
             pt.light.attenuationRadius = Float(desc.attenuationRadius)
@@ -98,18 +166,18 @@ public enum ValdrenSceneBuilder {
             animatedLights.append((pt, desc.kind, Float(desc.intensity), Float(idx) * 1.37))
         }
 
-        // 4. Partículas Ambientais RealityKit (brasas nos braseiros, motas de Éter, névoa do rio)
+        // 4. Partículas Ambientais (motas de Éter, brasas, fumaça de chaminé/forja e névoa da cachoeira)
         let particleEmitters = buildAtmosphericParticles(into: rootAnchor, zone: zone, particleQuality: settings.particleQuality)
 
-        // 5. Personagem Principal Articulado — Guardião de Valdren
+        // 5. Guardião Articulado
         let guardianRig = GuardianCharacterRig(at: zone.spawnPoint, assetManager: assetManager)
         rootAnchor.addChild(guardianRig.root)
 
-        // 6. Câmera Isométrica Elevada (FOV reduzido 25° para excelente leitura tática e estética)
+        // 6. Câmera Isométrica Elevada (FOV reduzido 25°)
         let camera = PerspectiveCamera()
         camera.camera.fieldOfViewInDegrees = 25
         camera.camera.near = 0.5
-        camera.camera.far = 170
+        camera.camera.far = 190
         rootAnchor.addChild(camera)
 
         let built = ValdrenBuiltScene(
@@ -120,7 +188,7 @@ public enum ValdrenSceneBuilder {
             guardianRig: guardianRig,
             animatedLights: animatedLights,
             occludableItems: occludableItems,
-            cullableProps: cullableProps,
+            managedProps: managedProps,
             particleEmitters: particleEmitters,
             riverWaterEntity: riverWaterEntity
         )
@@ -129,7 +197,7 @@ public enum ValdrenSceneBuilder {
         return built
     }
 
-    // MARK: - Motor de Iluminação por Horário do Dia
+    // MARK: - Iluminação por Horário do Dia e Ciclo Dinâmico Contínuo
 
     public static func applyLightingPreset(
         _ timeOfDay: TimeOfDayPreset,
@@ -137,57 +205,69 @@ public enum ValdrenSceneBuilder {
         to built: ValdrenBuiltScene,
         on arView: ARView?
     ) {
+        let phase: Float
+        switch timeOfDay {
+        case .dawn: phase = 0.15
+        case .noon: phase = 0.45
+        case .sunset: phase = 0.75
+        case .etherNight: phase = 0.96
+        }
+        applyDayNightPhase(phase, shadowQuality: shadowQuality, to: built, on: arView)
+    }
+
+    /// Aplica iluminação solar, ambiente e atmosfera para uma fase contínua do dia `0...1` (0=amanhecer, 0.45=meio-dia, 0.75=entardecer, 0.95=noite).
+    public static func applyDayNightPhase(
+        _ rawPhase: Float,
+        shadowQuality: ShadowQualityOption,
+        to built: ValdrenBuiltScene,
+        on arView: ARView?
+    ) {
+        let phase = rawPhase.truncatingRemainder(dividingBy: 1.0)
+        let sunArc = phase * .pi * 2.0
+        let elevation = max(0.18, sin(phase * .pi) * 0.95)
+        let sunX = -cos(sunArc) * 24.0
+        let sunY = 9.0 + elevation * 20.0
+        let sunZ = -12.0 + sin(sunArc * 0.5) * 14.0
+
+        let isNight = phase > 0.84 || phase < 0.06
+        let isWarm = (phase >= 0.06 && phase < 0.25) || (phase >= 0.65 && phase <= 0.84)
+
         let sunColor: NSColor
         let sunIntensity: Float
-        let sunFrom: SIMD3<Float>
         let fillColor: NSColor
         let fillIntensity: Float
         let fogBackdrop: NSColor
 
-        switch timeOfDay {
-        case .dawn:
-            sunColor = NSColor(red: 1.0, green: 0.78, blue: 0.62, alpha: 1.0)
-            sunIntensity = 2400
-            sunFrom = [-22, 14, -14]
-            fillColor = NSColor(red: 0.56, green: 0.68, blue: 0.86, alpha: 1.0)
-            fillIntensity = 620
-            fogBackdrop = NSColor(red: 0.12, green: 0.14, blue: 0.20, alpha: 1.0)
-
-        case .noon:
-            sunColor = NSColor(red: 1.0, green: 0.94, blue: 0.84, alpha: 1.0)
-            sunIntensity = 3100
-            sunFrom = [-16, 26, -11]
-            fillColor = NSColor(red: 0.68, green: 0.82, blue: 0.94, alpha: 1.0)
-            fillIntensity = 680
-            fogBackdrop = NSColor(red: 0.08, green: 0.12, blue: 0.16, alpha: 1.0)
-
-        case .sunset:
-            sunColor = NSColor(red: 1.0, green: 0.64, blue: 0.36, alpha: 1.0)
-            sunIntensity = 2650
-            sunFrom = [-24, 12, 8]
-            fillColor = NSColor(red: 0.48, green: 0.50, blue: 0.72, alpha: 1.0)
-            fillIntensity = 520
-            fogBackdrop = NSColor(red: 0.14, green: 0.11, blue: 0.15, alpha: 1.0)
-
-        case .etherNight:
-            sunColor = NSColor(red: 0.45, green: 0.72, blue: 0.88, alpha: 1.0)
-            sunIntensity = 1050
-            sunFrom = [14, 22, -16]
-            fillColor = NSColor(red: 0.12, green: 0.32, blue: 0.40, alpha: 1.0)
+        if isNight {
+            sunColor = NSColor(red: 0.46, green: 0.72, blue: 0.88, alpha: 1.0)
+            sunIntensity = 1150
+            fillColor = NSColor(red: 0.12, green: 0.34, blue: 0.42, alpha: 1.0)
             fillIntensity = 480
-            fogBackdrop = NSColor(red: 0.04, green: 0.07, blue: 0.10, alpha: 1.0)
+            fogBackdrop = NSColor(red: 0.04, green: 0.07, blue: 0.11, alpha: 1.0)
+        } else if isWarm {
+            sunColor = NSColor(red: 1.0, green: 0.68, blue: 0.42, alpha: 1.0)
+            sunIntensity = 2550
+            fillColor = NSColor(red: 0.50, green: 0.54, blue: 0.76, alpha: 1.0)
+            fillIntensity = 560
+            fogBackdrop = NSColor(red: 0.13, green: 0.11, blue: 0.16, alpha: 1.0)
+        } else {
+            sunColor = NSColor(red: 1.0, green: 0.94, blue: 0.84, alpha: 1.0)
+            sunIntensity = 3150
+            fillColor = NSColor(red: 0.68, green: 0.82, blue: 0.94, alpha: 1.0)
+            fillIntensity = 700
+            fogBackdrop = NSColor(red: 0.08, green: 0.12, blue: 0.17, alpha: 1.0)
         }
 
         built.sunLight.light.color = sunColor
         built.sunLight.light.intensity = sunIntensity
-        built.sunLight.look(at: [0, 0, 0], from: sunFrom, relativeTo: nil)
+        built.sunLight.look(at: [0, 0, 0], from: [sunX, sunY, sunZ], relativeTo: nil)
 
         if shadowQuality == .off {
             built.sunLight.shadow = nil
         } else {
             built.sunLight.shadow = DirectionalLightComponent.Shadow(
                 maximumDistance: shadowQuality.maxShadowDistance,
-                depthBias: shadowQuality == .high ? 1.0 : 1.5
+                depthBias: shadowQuality == .high ? 0.9 : 1.4
             )
         }
 
@@ -198,250 +278,69 @@ public enum ValdrenSceneBuilder {
         arView?.environment.background = .color(fogBackdrop)
     }
 
-    // MARK: - Terreno PBR, Rosa-dos-Ventos, Margens Naturais, Rio e Ponte de Pedra
+    // MARK: - Terreno PBR 2K, Rosa-dos-Ventos, Parapeitos e Rio de Éter
 
-    private static func buildTerrainRiverAndBridge(into root: AnchorEntity, assetManager: AetheryonAssetManager) -> ModelEntity {
-        // 1. Sub-base sólida da praça + grade modular de lajes com textura PBR cobblestone (UVs bem dimensionados)
+    private static func buildTerrainAndRiver(into root: AnchorEntity, assetManager: AetheryonAssetManager) -> ModelEntity {
         let darkStone = assetManager.material(for: .darkStoneWall, uvScale: [6, 6])
-        let plazaBase = ModelEntity(mesh: .generateBox(width: 26.0, height: 1.8, depth: 27.6), materials: [darkStone])
-        plazaBase.position = [-2.8, -0.92, 0]
+        let plazaBase = ModelEntity(mesh: .generateBox(width: 27.0, height: 1.8, depth: 28.5), materials: [darkStone])
+        plazaBase.position = [-3.2, -0.92, 0]
         root.addChild(plazaBase)
 
         let cobbleTileMat = assetManager.material(for: .cobblestonePlaza, uvScale: [2.0, 2.0])
         let cobbleTileAlt = assetManager.material(for: .cobblestonePlaza, uvScale: [2.2, 2.2])
-        let tileMesh = MeshResource.generateBox(width: 4.95, height: 0.04, depth: 4.95)
-        for gx in -2...2 {
+        let tileMesh = MeshResource.generateBox(width: 4.96, height: 0.04, depth: 4.96)
+        for gx in -3...2 {
             for gz in -2...2 {
-                let xCenter = Float(gx) * 5.0 - 2.4
+                let xCenter = Float(gx) * 5.0 - 0.2
                 let zCenter = Float(gz) * 5.0
-                if xCenter > 7.8 { continue }
+                if xCenter > 7.6 || xCenter < -15.5 { continue }
                 let tile = ModelEntity(mesh: tileMesh, materials: [(gx + gz).isMultiple(of: 2) ? cobbleTileMat : cobbleTileAlt])
                 tile.position = [xCenter, -0.015, zCenter]
                 root.addChild(tile)
             }
         }
 
-        // Borda chanfrada da calçada ao longo da margem do rio
-        let trimMat = assetManager.material(for: .lightStoneTrim, uvScale: [1, 8])
-        let embankmentCap = ModelEntity(mesh: .generateBox(width: 1.2, height: 0.14, depth: 26.8), materials: [trimMat])
-        embankmentCap.position = [9.6, -0.04, 0]
-        root.addChild(embankmentCap)
+        // Parapeitos de pedra chanfrados na margem leste do pátio
+        let trimMat = assetManager.material(for: .lightStoneTrim, uvScale: [1, 7])
+        let parapetN = ModelEntity(mesh: .generateBox(width: 0.95, height: 1.15, depth: 10.6, cornerRadius: 0.04), materials: [trimMat])
+        parapetN.position = [9.5, 0.56, -7.7]
+        root.addChild(parapetN)
+        let parapetS = ModelEntity(mesh: .generateBox(width: 0.95, height: 1.15, depth: 10.6, cornerRadius: 0.04), materials: [trimMat])
+        parapetS.position = [9.5, 0.56, 7.7]
+        root.addChild(parapetS)
 
-        // 2. Medalhão Monumental da Rosa-dos-Ventos de Valdren (textura 1024x1024 PBR)
+        // Medalhão Monumental da Rosa-dos-Ventos de Valdren
         let compassMat = assetManager.pbrMaterial(
             textureSet: "compass_rose",
             fallbackTint: NSColor(red: 0.78, green: 0.66, blue: 0.32, alpha: 1),
-            roughnessScalar: 0.45,
-            metallicScalar: 0.55,
+            roughnessScalar: 0.42,
+            metallicScalar: 0.58,
             emissiveColor: NSColor(red: 0.04, green: 0.28, blue: 0.30, alpha: 1),
-            emissiveIntensity: 0.25
+            emissiveIntensity: 0.28
         )
         let compassSlab = ModelEntity(mesh: .generateBox(width: 4.6, height: 0.025, depth: 4.6, cornerRadius: 0.01), materials: [compassMat])
         compassSlab.position = [0, 0.012, 0]
         root.addChild(compassSlab)
 
-        // 3. Leito do rio, margens rochosas naturais e superfície de água PBR
-        let riverBed = ModelEntity(mesh: .generateBox(width: 16.0, height: 0.5, depth: 29.0), materials: [darkStone])
-        riverBed.position = [16.5, -2.5, 0]
+        // Leito do rio, água PBR e margem leste natural além da ponte
+        let mossyMat = assetManager.pbrMaterial(textureSet: "mossy_rock", fallbackTint: NSColor(red: 0.22, green: 0.26, blue: 0.24, alpha: 1), roughnessScalar: 0.88, uvScale: [4, 6])
+        let riverBed = ModelEntity(mesh: .generateBox(width: 16.5, height: 0.5, depth: 34.0), materials: [mossyMat])
+        riverBed.position = [16.5, -2.5, -2.0]
         root.addChild(riverBed)
 
-        let waterMat = assetManager.material(for: .riverWater, uvScale: [3.0, 6.0])
-        let riverWater = ModelEntity(mesh: .generateBox(width: 14.4, height: 0.14, depth: 28.5), materials: [waterMat])
-        riverWater.position = [16.4, -1.42, 0]
+        let waterMat = assetManager.material(for: .riverWater, uvScale: [3.2, 6.5])
+        let riverWater = ModelEntity(mesh: .generateBox(width: 14.8, height: 0.14, depth: 32.0), materials: [waterMat])
+        riverWater.position = [16.4, -1.42, -1.5]
         root.addChild(riverWater)
 
-        // Rochas naturais irregulares de leito de rio (sem padrão de tijolos)
-        var rockMat = PhysicallyBasedMaterial()
-        rockMat.baseColor = .init(tint: NSColor(red: 0.23, green: 0.26, blue: 0.27, alpha: 1))
-        rockMat.roughness = .init(floatLiteral: 0.90)
-        rockMat.metallic = .init(floatLiteral: 0.02)
-        let rockCoords: [(Float, Float, Float, Float)] = [
-            (10.5, -1.25, -9.8, 1.3), (10.7, -1.30, -6.2, 1.1), (10.4, -1.28, -3.5, 0.9),
-            (10.6, -1.25,  3.8, 1.2), (10.5, -1.32,  7.4, 1.4), (10.8, -1.28, 10.6, 1.1),
-            (19.6, -1.25, -8.5, 1.5), (19.5, -1.28, -4.4, 1.2), (19.7, -1.25,  5.2, 1.3),
-            (19.5, -1.30,  9.4, 1.4)
-        ]
-        for (rx, ry, rz, rs) in rockCoords {
-            let rock = ModelEntity(mesh: .generateSphere(radius: 0.55), materials: [rockMat])
-            rock.scale = [rs * 1.1, rs * 0.65, rs * 1.3]
-            rock.position = [rx, ry, rz]
-            root.addChild(rock)
-        }
-
-        // Margem leste além da ponte com vegetação de encosta
-        let eastBank = ModelEntity(mesh: .generateBox(width: 7.5, height: 1.8, depth: 27.6), materials: [cobbleTileMat])
-        eastBank.position = [23.6, -0.90, 0]
+        let eastBank = ModelEntity(mesh: .generateBox(width: 9.0, height: 1.8, depth: 30.0), materials: [mossyMat])
+        eastBank.position = [24.2, -0.90, 0]
         root.addChild(eastBank)
-
-        // 4. Ponte de Pedra Arqueada sobre o Rio de Éter
-        let bridgeDeckMat = assetManager.material(for: .cobblestonePlaza, uvScale: [3.2, 1.5])
-        let bridgeDeck = ModelEntity(mesh: .generateBox(width: 11.2, height: 0.44, depth: 5.2), materials: [bridgeDeckMat])
-        bridgeDeck.position = [15.0, -0.20, 0]
-        root.addChild(bridgeDeck)
-
-        // Pilares de pedra mergulhando no rio + ressaltos em arco sob a ponte
-        let stoneArchMat = assetManager.material(for: .lightStoneTrim, uvScale: [1.2, 1.2])
-        for pierX in [11.3, 15.0, 18.7] as [Float] {
-            let pier = ModelEntity(mesh: .generateBox(width: 1.15, height: 2.35, depth: 5.25, cornerRadius: 0.08), materials: [stoneArchMat])
-            pier.position = [pierX, -1.32, 0]
-            root.addChild(pier)
-            // Quebra-mar triangular na base do pilar
-            let cutwater = ModelEntity(mesh: .generateBox(width: 0.85, height: 1.2, depth: 0.85), materials: [stoneArchMat])
-            cutwater.position = [pierX, -1.42, 2.65]
-            cutwater.orientation = simd_quatf(angle: .pi / 4.0, axis: [0, 1, 0])
-            root.addChild(cutwater)
-        }
-
-        // Bordas de pedra em arco na lateral da ponte
-        for spanX in [13.15, 16.85] as [Float] {
-            let archKeystone = ModelEntity(mesh: .generateBox(width: 0.42, height: 0.56, depth: 5.45), materials: [stoneArchMat])
-            archKeystone.position = [spanX, -0.30, 0]
-            root.addChild(archKeystone)
-        }
 
         return riverWater
     }
 
-    // MARK: - Construção de Entidades Modulares (USD + Compostos)
-
-    private static func buildPropEntity(prop: WorldPropDescriptor, assetManager: AetheryonAssetManager) -> Entity {
-        if prop.shape == .usdModel, let relPath = prop.modelRelativePath,
-           let loaded = assetManager.instantiateModel(relativePath: relPath) {
-            loaded.name = prop.id
-            loaded.position = SIMD3(Float(prop.position.x), Float(prop.position.y), Float(prop.position.z))
-            loaded.scale = SIMD3(Float(prop.size.x), Float(prop.size.y), Float(prop.size.z))
-            if abs(prop.rotationYRadians) > 1e-5 {
-                loaded.orientation = simd_quatf(angle: Float(prop.rotationYRadians), axis: [0, 1, 0])
-            }
-            return loaded
-        }
-
-        if prop.shape == .marketStall {
-            return buildMarketStall(prop: prop, assetManager: assetManager)
-        }
-
-        if prop.shape == .foliageCluster {
-            return buildFoliageCluster(prop: prop, assetManager: assetManager)
-        }
-
-        // Fallback geométrico texturizado com PBR (ex.: muralha estendida, parapeitos, estandartes)
-        let sx = Float(prop.size.x), sy = Float(prop.size.y), sz = Float(prop.size.z)
-        let uvScale: SIMD2<Float> = prop.material == .bannerEther
-            ? [1, 1]
-            : [max(1.0, sx * 0.45), max(1.0, max(sy, sz) * 0.45)]
-        let mat = assetManager.material(for: prop.material, uvScale: uvScale)
-
-        let mesh: MeshResource
-        switch prop.shape {
-        case .cylinder:
-            if #available(macOS 15.0, *) {
-                mesh = .generateCylinder(height: sy, radius: max(sx, sz) * 0.5)
-            } else {
-                mesh = .generateBox(width: sx, height: sy, depth: sz, cornerRadius: min(sx, sz) * 0.4)
-            }
-        case .sphere:
-            mesh = .generateSphere(radius: 0.5)
-        default:
-            mesh = .generateBox(width: sx, height: sy, depth: sz, cornerRadius: min(sx, sy, sz) * 0.03)
-        }
-
-        let entity = ModelEntity(mesh: mesh, materials: [mat])
-        entity.name = prop.id
-        if prop.shape == .sphere { entity.scale = [sx, sy, sz] }
-        entity.position = SIMD3(Float(prop.position.x), Float(prop.position.y), Float(prop.position.z))
-        if abs(prop.rotationYRadians) > 1e-5 {
-            entity.orientation = simd_quatf(angle: Float(prop.rotationYRadians), axis: [0, 1, 0])
-        }
-        return entity
-    }
-
-    /// Banca de mercado medieval detalhada: 4 postes de carvalho, balcão de madeira,
-    /// frascos alquímicos de Éter/poções e toldo inclinado de tecido listrado.
-    private static func buildMarketStall(prop: WorldPropDescriptor, assetManager: AetheryonAssetManager) -> Entity {
-        let group = Entity()
-        group.name = prop.id
-        group.position = SIMD3(Float(prop.position.x), Float(prop.position.y), Float(prop.position.z))
-        group.orientation = simd_quatf(angle: Float(prop.rotationYRadians), axis: [0, 1, 0])
-
-        let woodMat = assetManager.material(for: .timberDark, uvScale: [1.5, 1.5])
-        let awningMat = assetManager.material(for: prop.material, uvScale: [1.0, 1.0])
-        let etherBottleMat = assetManager.material(for: .etherCrystalEmissive)
-        let goldMat = assetManager.material(for: .goldAccent)
-
-        let w = Float(prop.size.x), d = Float(prop.size.z)
-        // 4 postes de madeira
-        for sx in [-w * 0.44, w * 0.44] as [Float] {
-            for sz in [-d * 0.42, d * 0.42] as [Float] {
-                let h: Float = sz < 0 ? 2.75 : 2.35
-                let post = ModelEntity(mesh: .generateBox(width: 0.14, height: h, depth: 0.14), materials: [woodMat])
-                post.position = [sx, h * 0.5, sz]
-                group.addChild(post)
-            }
-        }
-        // Balcão frontal e prateleira
-        let counter = ModelEntity(mesh: .generateBox(width: w * 0.92, height: 0.95, depth: d * 0.52, cornerRadius: 0.03), materials: [woodMat])
-        counter.position = [0, 0.48, d * 0.12]
-        group.addChild(counter)
-
-        let tableTop = ModelEntity(mesh: .generateBox(width: w * 0.98, height: 0.10, depth: d * 0.62, cornerRadius: 0.02), materials: [woodMat])
-        tableTop.position = [0, 0.98, d * 0.12]
-        group.addChild(tableTop)
-
-        // Frascos alquímicos / mercadorias sobre o balcão
-        for i in 0..<4 {
-            let fx = -w * 0.30 + Float(i) * (w * 0.20)
-            let bottle = ModelEntity(
-                mesh: .generateSphere(radius: 0.11),
-                materials: [i.isMultiple(of: 2) ? etherBottleMat : goldMat]
-            )
-            bottle.scale = [0.85, 1.35, 0.85]
-            bottle.position = [fx, 1.16, d * 0.18]
-            group.addChild(bottle)
-        }
-
-        // Toldo inclinado de tecido listrado
-        let canopy = ModelEntity(mesh: .generateBox(width: w * 1.12, height: 0.12, depth: d * 1.18, cornerRadius: 0.03), materials: [awningMat])
-        canopy.position = [0, 2.58, 0]
-        canopy.orientation = simd_quatf(angle: 0.16, axis: [1, 0, 0])
-        group.addChild(canopy)
-
-        return group
-    }
-
-    /// Arbustos, tufos de grama e flores silvestres em camadas orgânicas.
-    private static func buildFoliageCluster(prop: WorldPropDescriptor, assetManager: AetheryonAssetManager) -> Entity {
-        let group = Entity()
-        group.name = prop.id
-        group.position = SIMD3(Float(prop.position.x), Float(prop.position.y), Float(prop.position.z))
-        let sc = Float(prop.size.x)
-
-        let leafMat = assetManager.material(for: .foliageGreen, uvScale: [1.5, 1.5])
-        let offsets: [(SIMD3<Float>, Float)] = [
-            ([0, 0.32, 0], 0.56),
-            ([0.42, 0.24, 0.22], 0.42),
-            ([-0.38, 0.22, -0.18], 0.44),
-            ([0.15, 0.20, -0.38], 0.36)
-        ]
-        for (off, rad) in offsets {
-            let clump = ModelEntity(mesh: .generateSphere(radius: rad * sc), materials: [leafMat])
-            clump.scale = [1.15, 0.78, 1.10]
-            clump.position = off * sc
-            group.addChild(clump)
-        }
-
-        if prop.material == .flowerPurple {
-            let flowerMat = assetManager.material(for: .flowerPurple)
-            for i in 0..<6 {
-                let a = Float(i) * (.pi / 3.0)
-                let blossom = ModelEntity(mesh: .generateSphere(radius: 0.11 * sc), materials: [flowerMat])
-                blossom.position = [cos(a) * 0.42 * sc, 0.52 * sc, sin(a) * 0.42 * sc]
-                group.addChild(blossom)
-            }
-        }
-        return group
-    }
-
-    // MARK: - Partículas Ambientais RealityKit (Brasas, Motas de Éter e Névoa do Rio)
+    // MARK: - Partículas Ambientais (Éter, Brasas, Fumaça de Chaminé/Forja e Névoa da Cachoeira)
 
     private static func buildAtmosphericParticles(
         into root: AnchorEntity,
@@ -452,68 +351,60 @@ public enum ValdrenSceneBuilder {
         guard #available(macOS 15.0, *) else { return emitters }
         let mult = particleQuality.rateMultiplier
 
-        // 1. Motas etéreas suaves flutuando sobre o Pátio de Valdren
-        do {
-            let moteEntity = Entity()
-            moteEntity.position = [0, 1.8, 0]
+        func addEmitter(pos: SIMD3<Float>, shape: ParticleEmitterComponent.EmitterShape, shapeSize: SIMD3<Float>, baseRate: Float, life: Double, size: Float, speed: Float, accel: SIMD3<Float>, startColor: NSColor, endColor: NSColor) {
+            let entity = Entity()
+            entity.position = pos
             var comp = ParticleEmitterComponent()
-            comp.emitterShape = .box
-            comp.emitterShapeSize = [22, 3.2, 20]
-            comp.speed = 0.25
-            comp.mainEmitter.birthRate = 22.0 * mult
-            comp.mainEmitter.lifeSpan = 5.5
-            comp.mainEmitter.size = 0.065
-            comp.mainEmitter.acceleration = [0.04, 0.08, 0.02]
-            comp.mainEmitter.color = .evolving(
-                start: .single(NSColor(red: 0.15, green: 0.88, blue: 0.92, alpha: 0.75)),
-                end: .single(NSColor(red: 0.92, green: 0.82, blue: 0.45, alpha: 0.0))
-            )
-            moteEntity.components.set(comp)
-            root.addChild(moteEntity)
-            emitters.append((moteEntity, 22.0))
+            comp.emitterShape = shape
+            comp.emitterShapeSize = shapeSize
+            comp.speed = speed
+            comp.mainEmitter.birthRate = baseRate * mult
+            comp.mainEmitter.lifeSpan = life
+            comp.mainEmitter.size = size
+            comp.mainEmitter.acceleration = accel
+            comp.mainEmitter.color = .evolving(start: .single(startColor), end: .single(endColor))
+            entity.components.set(comp)
+            entity.isEnabled = mult > 0.01
+            root.addChild(entity)
+            emitters.append((entity, baseRate))
         }
 
-        // 2. Brasas quentes subindo dos braseiros do portão norte
-        for light in zone.pointLights where light.kind == .brazierFire {
-            let emberEntity = Entity()
-            emberEntity.position = [Float(light.position.x), Float(light.position.y) - 0.55, Float(light.position.z)]
-            var comp = ParticleEmitterComponent()
-            comp.emitterShape = .sphere
-            comp.emitterShapeSize = [0.45, 0.25, 0.45]
-            comp.speed = 0.85
-            comp.mainEmitter.birthRate = 28.0 * mult
-            comp.mainEmitter.lifeSpan = 1.8
-            comp.mainEmitter.size = 0.075
-            comp.mainEmitter.acceleration = [0.12, 0.75, 0.06]
-            comp.mainEmitter.color = .evolving(
-                start: .single(NSColor(red: 1.0, green: 0.72, blue: 0.22, alpha: 0.95)),
-                end: .single(NSColor(red: 0.85, green: 0.22, blue: 0.05, alpha: 0.0))
+        // 1. Motas de Éter no Pátio de Valdren
+        addEmitter(
+            pos: [0, 1.9, 0], shape: .box, shapeSize: [24, 3.6, 22],
+            baseRate: 22.0, life: 5.5, size: 0.065, speed: 0.24, accel: [0.04, 0.08, 0.02],
+            startColor: NSColor(red: 0.14, green: 0.88, blue: 0.92, alpha: 0.72),
+            endColor: NSColor(red: 0.92, green: 0.80, blue: 0.44, alpha: 0.0)
+        )
+
+        // 2. Brasas quentes nos braseiros e na forja da Ferraria
+        for light in zone.pointLights where light.kind == .brazierFire || light.kind == .forgeGlow {
+            addEmitter(
+                pos: [Float(light.position.x), Float(light.position.y) - 0.55, Float(light.position.z)],
+                shape: .sphere, shapeSize: [0.45, 0.25, 0.45],
+                baseRate: 26.0, life: 1.8, size: 0.075, speed: 0.85, accel: [0.12, 0.78, 0.05],
+                startColor: NSColor(red: 1.0, green: 0.72, blue: 0.22, alpha: 0.95),
+                endColor: NSColor(red: 0.85, green: 0.20, blue: 0.04, alpha: 0.0)
             )
-            emberEntity.components.set(comp)
-            root.addChild(emberEntity)
-            emitters.append((emberEntity, 28.0))
         }
 
-        // 3. Névoa leve e cintilações sobre o Rio de Éter
-        do {
-            let mistEntity = Entity()
-            mistEntity.position = [15.5, -0.8, 0]
-            var comp = ParticleEmitterComponent()
-            comp.emitterShape = .box
-            comp.emitterShapeSize = [8.5, 0.7, 22.0]
-            comp.speed = 0.18
-            comp.mainEmitter.birthRate = 18.0 * mult
-            comp.mainEmitter.lifeSpan = 4.5
-            comp.mainEmitter.size = 0.42
-            comp.mainEmitter.acceleration = [0.0, 0.06, 0.14]
-            comp.mainEmitter.color = .evolving(
-                start: .single(NSColor(red: 0.28, green: 0.76, blue: 0.82, alpha: 0.22)),
-                end: .single(NSColor(red: 0.55, green: 0.88, blue: 0.92, alpha: 0.0))
+        // 3. Fumaça leve subindo da chaminé da Taverna e da Ferraria
+        for smokePos in [SIMD3<Float>(4.4, 7.6, -6.3), SIMD3<Float>(-4.7, 6.2, 8.6)] {
+            addEmitter(
+                pos: smokePos, shape: .sphere, shapeSize: [0.45, 0.25, 0.45],
+                baseRate: 9.0, life: 4.2, size: 0.46, speed: 0.42, accel: [0.22, 0.35, 0.08],
+                startColor: NSColor(red: 0.62, green: 0.64, blue: 0.68, alpha: 0.26),
+                endColor: NSColor(red: 0.72, green: 0.74, blue: 0.78, alpha: 0.0)
             )
-            mistEntity.components.set(comp)
-            root.addChild(mistEntity)
-            emitters.append((mistEntity, 18.0))
         }
+
+        // 4. Névoa e espuma na base da Cachoeira e ao longo do Rio de Éter
+        addEmitter(
+            pos: [16.2, -0.7, -12.6], shape: .box, shapeSize: [3.2, 0.9, 2.2],
+            baseRate: 24.0, life: 2.8, size: 0.58, speed: 0.38, accel: [0.0, 0.24, 0.35],
+            startColor: NSColor(red: 0.72, green: 0.92, blue: 0.95, alpha: 0.30),
+            endColor: NSColor(red: 0.85, green: 0.96, blue: 0.98, alpha: 0.0)
+        )
 
         return emitters
     }

@@ -22,7 +22,7 @@ public enum WorldMaterialTag: String, Sendable, Equatable, Codable {
     case brazierFireEmissive
 }
 
-/// Categoria semântica de um módulo 3D da cena (suporta modelos USD externos e módulos compostos).
+/// Categoria semântica de um módulo 3D da cena.
 public enum PropShapeKind: String, Sendable, Equatable, Codable {
     case box
     case cylinder
@@ -34,23 +34,24 @@ public enum PropShapeKind: String, Sendable, Equatable, Codable {
     case foliageCluster
 }
 
-/// Elemento visual modular da cena 3D (descrição puramente de dados, renderizada pelo motor).
+/// Elemento visual modular da cena 3D com suporte a LOD0/LOD1, oclusão seletiva e animação de vento.
 public struct WorldPropDescriptor: Sendable, Equatable, Identifiable {
     public let id: String
     public let name: String
     public let shape: PropShapeKind
-    /// Caminho relativo dentro de `Assets/` quando `shape == .usdModel` (ex.: `Models/Buildings/valdren_timber_house.usda`).
+    /// Caminho relativo em `Assets/` do modelo LOD0 (`.usdz` / `.usda`).
     public let modelRelativePath: String?
+    /// Caminho opcional do modelo simplificado LOD1 (`_lod1.usdz`) gerado via Decimate no Blender.
+    public let lod1ModelRelativePath: String?
     public let position: Vec3
     public let size: Vec3
     public let rotationYRadians: Double
     public let material: WorldMaterialTag
     public let castsShadow: Bool
-    /// Indica se este elemento pode ficar semitransparente quando obstruir a câmera do personagem.
     public let occludesPlayer: Bool
-    /// Indica se este objeto é decorativo e pode ser ocultado em distâncias maiores / qualidade baixa (LOD/culling).
     public let isDetailProp: Bool
-    /// Marca explícita caso o recurso ainda seja provisório (na Fase 2, modelos USD + PBR completos têm `false`).
+    /// Indica se o objeto responde suavemente ao vento ambiental (árvores, arbustos, estandartes).
+    public let swaysInWind: Bool
     public let isProvisionalPrototype: Bool
 
     public init(
@@ -58,6 +59,7 @@ public struct WorldPropDescriptor: Sendable, Equatable, Identifiable {
         name: String,
         shape: PropShapeKind = .box,
         modelRelativePath: String? = nil,
+        lod1ModelRelativePath: String? = nil,
         position: Vec3,
         size: Vec3,
         rotationYRadians: Double = 0,
@@ -65,12 +67,14 @@ public struct WorldPropDescriptor: Sendable, Equatable, Identifiable {
         castsShadow: Bool = true,
         occludesPlayer: Bool = false,
         isDetailProp: Bool = false,
+        swaysInWind: Bool = false,
         isProvisionalPrototype: Bool = false
     ) {
         self.id = id
         self.name = name
         self.shape = shape
         self.modelRelativePath = modelRelativePath
+        self.lod1ModelRelativePath = lod1ModelRelativePath
         self.position = position
         self.size = size
         self.rotationYRadians = rotationYRadians
@@ -78,16 +82,18 @@ public struct WorldPropDescriptor: Sendable, Equatable, Identifiable {
         self.castsShadow = castsShadow
         self.occludesPlayer = occludesPlayer
         self.isDetailProp = isDetailProp
+        self.swaysInWind = swaysInWind
         self.isProvisionalPrototype = isProvisionalPrototype
     }
 }
 
-/// Fonte de luz pontual local (braseiros de fogo ou lanternas de cristal de Éter).
+/// Fonte de luz pontual local (braseiros, lanternas de Éter, janelas e forja).
 public struct WorldPointLightDescriptor: Sendable, Equatable, Identifiable {
     public enum Kind: String, Sendable, Equatable {
         case brazierFire
         case etherLantern
         case windowWarm
+        case forgeGlow
     }
 
     public let id: String
@@ -105,7 +111,7 @@ public struct WorldPointLightDescriptor: Sendable, Equatable, Identifiable {
     }
 }
 
-/// Região semântica para o minimapa real (rio, ponte, praça).
+/// Região semântica para o minimapa real.
 public struct MinimapRegionDescriptor: Sendable, Equatable, Identifiable {
     public enum Kind: String, Sendable, Equatable {
         case plaza

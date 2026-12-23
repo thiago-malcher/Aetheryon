@@ -1,6 +1,6 @@
-# ASSET_MANIFEST.md — Inventário e Procedência de Assets (v0.2.0)
+# ASSET_MANIFEST.md — Inventário e Procedência de Assets (v0.2.1)
 
-Todos os recursos utilizados no projeto possuem origem 100% original documentada. Nenhum modelo, textura ou recurso proprietário de terceiros é utilizado.
+Todos os recursos utilizados no projeto possuem origem 100% original documentada. Nenhum modelo, textura, criatura ou ativo proprietário de terceiros é utilizado.
 
 ## 1. Branding e Arte Conceitual Oficial (Preservados)
 | Arquivo | Tipo | Procedência / Licença | Uso |
@@ -9,36 +9,27 @@ Todos os recursos utilizados no projeto possuem origem 100% original documentada
 | `Assets/Branding/Aetheryon_Conceito_3D.png` | Arte conceitual 3D | Original (Thiago Malcher, © 2026) | **Somente referência artística oficial** |
 | `Assets/Branding/Aetheryon_Conceito_Gameplay.png` | Arte conceitual histórica | Original (Thiago Malcher, © 2026) | Registro histórico preservado |
 
-## 2. Conjuntos de Texturas PBR Originais (`Assets/Textures/`)
-Gerados de forma determinística e reproduzível por `Tools/AssetBaker/main.swift` (Original © 2026 Thiago Malcher). Cada conjunto contém 5 mapas PNG: `_albedo`, `_normal`, `_roughness`, `_metallic`, `_ao` (60 arquivos no total).
+## 2. Texturas PBR Originais (`Assets/Textures/` — 80 mapas PNG)
+Geradas por `Tools/AssetBaker/main.swift` (Original © 2026 Thiago Malcher), com 5 canais (`_albedo`, `_normal`, `_roughness`, `_metallic`, `_ao`):
+- **2048×2048 (construções/terreno/personagem principais):** `cobblestone`, `castle_stone`, `plaster_timber`, `forged_steel`
+- **1024×1024 (objetos médios e superfícies naturais):** `slate_roof`, `dark_wood`, `banner_ether`, `compass_rose`, `river_water`, `foliage_leaf`, `mossy_rock`
+- **512×512 (objetos pequenos e tecidos):** `awning_ivory`, `awning_burgundy`, `bark_oak`, `leather_brown`, `pine_needle`
 
-| Conjunto | Resolução | Aplicação |
-| :--- | :--- | :--- |
-| `cobblestone` | 512×512 (seamless) | Calçamento de paralelepípedos do Pátio de Valdren e ponte |
-| `castle_stone` | 512×512 (seamless) | Muralhas, torres, portão, fundações e parapeitos |
-| `plaster_timber` | 512×512 (seamless) | Fachadas em enxaimel das casas medievais |
-| `slate_roof` | 512×512 (seamless) | Telhados inclinados com telhas de ardósia |
-| `dark_wood` | 512×512 (seamless) | Vigas, portas, bancadas, barris, bancos, carroça e troncos |
-| `forged_steel` | 512×512 (seamless) | Armadura medieval do Guardião, lâmina da espada e borda do escudo |
-| `banner_ether` | 512×512 | Estandartes oficiais de Valdren (azul-petróleo `#087D83` + estrela dourada) |
-| `awning_ivory` | 512×512 (seamless) | Toldo listrado da Banca de Alquimia |
-| `awning_burgundy` | 512×512 (seamless) | Toldo listrado da Banca de Suprimentos |
-| `foliage_leaf` | 512×512 (seamless) | Copas de árvores, arbustos e folhagem |
-| `river_water` | 512×512 (seamless) | Superfície de água do Rio de Éter com ondas e espuma |
-| `compass_rose` | 1024×1024 | Medalhão monumental da rosa-dos-ventos no centro da praça |
+## 3. Modelos 3D Originais Produzidos no Blender 4.5.18 LTS (`Assets/Models/`)
+Todos os modelos abaixo possuem arquivo-fonte editável em `Assets/Models/Blend/*.blend`, exportação validada para RealityKit em `Assets/Models/<Categoria>/*.usdz` (com `_lod1.usdz` onde aplicável) e intercâmbio WebGL2 em `Assets/Models/WebGLB/*.glb`.
 
-## 3. Modelos 3D Originais em OpenUSD (`Assets/Models/`)
-Gerados em `.usda` (`subdivisionScheme = "none"`, UVs e materiais PBR integrados) por `Tools/AssetBaker/main.swift`, carregados em cache e instanciados via `AetheryonAssetManager`:
+### Arquitetura e Props de Valdren (`Tools/Blender/generate_valdren_architecture.py`)
+- `Buildings/`: `valdren_tavern`, `valdren_timber_house`, `valdren_smithy`, `valdren_castle_tower` (+ LOD1)
+- `Environment/`: `valdren_gatehouse`, `valdren_stone_wall`, `valdren_stone_bridge`, `valdren_staircase` (+ LOD1)
+- `Props/`: `valdren_statue`, `valdren_fountain`, `valdren_market_stall_ivory`, `valdren_market_stall_burgundy`, `valdren_cart`, `valdren_barrel`, `valdren_crate`, `valdren_bench`, `valdren_brazier`, `valdren_ether_lantern`, `valdren_ether_crystal_cluster`, `valdren_banner`
 
-| Arquivo | Categoria | Descrição |
-| :--- | :--- | :--- |
-| `Assets/Models/Buildings/valdren_timber_house.usda` | Edificação | Casa medieval em pedra/enxaimel com chaminé, vigas, porta, janelas iluminadas e telhado de telhas |
-| `Assets/Models/Environment/valdren_gatehouse.usda` | Arquitetura | Portão fortificado de Valdren com duas torres, ameias, arco e grade de ferro |
-| `Assets/Models/Environment/valdren_tree.usda` | Vegetação | Carvalho medieval com tronco afunilado, galhos e copa em múltiplos clusters |
-| `Assets/Models/Props/valdren_barrel.usda` | Prop | Barril cooperado de carvalho com aros de ferro |
-| `Assets/Models/Props/valdren_cart.usda` | Prop | Carroça medieval de madeira com rodas raiadas e varais |
-| `Assets/Models/Props/valdren_bench.usda` | Prop | Banco medieval de madeira com suportes de ferro |
-| `Assets/Models/Props/valdren_brazier.usda` | Prop | Braseiro forjado em ferro com brasas emissivas |
-| `Assets/Models/Props/valdren_ether_lantern.usda` | Prop | Pedestal de pedra com gaiola de ferro e cristal octaédrico de Éter |
-| `Assets/Models/Weapons/guardian_sword.usda` | Equipamento separável | Espada longa de aço forjado com guarda dourada e empunhadura de couro |
-| `Assets/Models/Weapons/guardian_shield.usda` | Equipamento separável | Escudo medieval de Valdren em aço, face Éter e emblema dourado |
+### Ambientes Naturais (`Tools/Blender/generate_nature_and_creatures.py`)
+- `Environment/`: `valdren_oak_tree`, `valdren_tall_oak`, `valdren_pine_tree`, `valdren_bush`, `valdren_grass_tuft`, `valdren_wildflowers`, `valdren_boulder`, `valdren_mountain_ridge`, `valdren_waterfall_cliff` (+ LOD1 nas árvores/rochas/penhasco/montanhas)
+
+### Guardião, Armas Separadas e 5 Classes Futuras (`Tools/Blender/generate_guardian_and_classes.py`)
+- `Characters/`: `guardian_hero` (rigged com Armature + pesos de deformação)
+- `Weapons/`: `guardian_sword`, `guardian_shield` (separáveis)
+- `Characters/Classes/`: `arcanista_base`, `sentinela_base`, `xama_base`, `espectro_base`, `forjarruna_base`
+
+### 5 Criaturas Originais Rigged (`Tools/Blender/generate_nature_and_creatures.py`)
+- `Creatures/` (com Armature e animações base de Repouso, Locomoção, Ataque e Morte): `lobo_cinzento_valdren`, `golem_de_eter`, `aranha_das_ruinas`, `saqueador_das_fronteiras`, `guardiao_corrompido`

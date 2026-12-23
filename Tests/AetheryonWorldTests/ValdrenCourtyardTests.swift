@@ -3,18 +3,23 @@ import XCTest
 @testable import AetheryonWorld
 
 final class ValdrenCourtyardTests: XCTestCase {
-    func testValdrenCourtyardHasDetailedUSDModelsAndSafeSpawn() {
+    func testValdrenCourtyardUsesBlenderUSDZModelsWithLODsAndSafeSpawn() {
         let zone = ValdrenCourtyardBuilder.build()
 
         XCTAssertEqual(zone.id, "valdren_courtyard")
         XCTAssertFalse(zone.props.isEmpty)
         XCTAssertFalse(zone.colliders.isEmpty)
         XCTAssertFalse(zone.pointLights.isEmpty)
-        XCTAssertFalse(zone.minimapRegions.isEmpty, "Minimapa deve ser alimentado pelas regiões reais da zona")
+        XCTAssertFalse(zone.minimapRegions.isEmpty)
 
-        let usdModels = zone.props.filter { $0.shape == .usdModel }
-        XCTAssertGreaterThanOrEqual(usdModels.count, 10, "Pátio de Valdren Fase 2 deve utilizar modelos 3D USD modulares")
-        XCTAssertTrue(usdModels.allSatisfy { ($0.modelRelativePath ?? "").hasSuffix(".usda") })
+        let usdzModels = zone.props.filter { ($0.modelRelativePath ?? "").hasSuffix(".usdz") }
+        XCTAssertGreaterThanOrEqual(usdzModels.count, 30, "Pátio de Valdren Fase 2B deve usar modelos USDZ exportados do Blender")
+
+        let withLod1 = zone.props.filter { ($0.lod1ModelRelativePath ?? "").hasSuffix("_lod1.usdz") }
+        XCTAssertGreaterThanOrEqual(withLod1.count, 10, "Estruturas e árvores devem possuir LOD1 configurado")
+
+        let windProps = zone.props.filter { $0.swaysInWind }
+        XCTAssertGreaterThanOrEqual(windProps.count, 10, "Vegetação e estandartes devem responder ao vento")
 
         let collisionWorld = zone.collisionWorld
         XCTAssertFalse(
@@ -28,18 +33,9 @@ final class ValdrenCourtyardTests: XCTestCase {
         let collisionWorld = zone.collisionWorld
         let radius = 0.42
 
-        XCTAssertFalse(
-            collisionWorld.hasCollision(at: Vec2(x: 14.0, z: 0.0), radius: radius),
-            "Ponte leste de Valdren deve permitir travessia"
-        )
-        XCTAssertTrue(
-            collisionWorld.hasCollision(at: Vec2(x: 14.0, z: -6.0), radius: radius),
-            "Canal do rio ao norte da ponte deve impedir passagem"
-        )
-        XCTAssertTrue(
-            collisionWorld.hasCollision(at: Vec2(x: 14.0, z: 6.0), radius: radius),
-            "Canal do rio ao sul da ponte deve impedir passagem"
-        )
+        XCTAssertFalse(collisionWorld.hasCollision(at: Vec2(x: 14.0, z: 0.0), radius: radius))
+        XCTAssertTrue(collisionWorld.hasCollision(at: Vec2(x: 14.0, z: -6.0), radius: radius))
+        XCTAssertTrue(collisionWorld.hasCollision(at: Vec2(x: 14.0, z: 6.0), radius: radius))
     }
 
     func testCharacterCanWalkAndRunOntoBridgeWithoutGettingStuck() {
@@ -59,7 +55,7 @@ final class ValdrenCourtyardTests: XCTestCase {
             )
         }
 
-        XCTAssertGreaterThan(player.position.x, 12.0, "Guardião deve conseguir atravessar a praça correndo até a ponte leste")
+        XCTAssertGreaterThan(player.position.x, 12.0)
         XCTAssertFalse(collisionWorld.hasCollision(at: player.position, radius: player.colliderRadius))
     }
 }

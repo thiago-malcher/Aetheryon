@@ -13,7 +13,7 @@ public enum SupportedModelFormat: String, CaseIterable, Sendable {
     case glb
     case gltf
 
-    /// Formatos carregados diretamente pelo RealityKit no macOS sem conversão externa.
+    /// Formatos carregados nativamente pelo RealityKit no macOS sem conversão em runtime.
     public var isNativelySupportedByRealityKit: Bool {
         switch self {
         case .usdz, .usda, .usdc: return true
@@ -22,7 +22,7 @@ public enum SupportedModelFormat: String, CaseIterable, Sendable {
     }
 }
 
-/// Métricas reais do cache de recursos (exibidas no diagnóstico F3).
+/// Métricas reais do cache de recursos e LOD (exibidas no diagnóstico F3).
 public struct AssetCacheStats: Sendable, Equatable {
     public var cachedTextures: Int
     public var cachedMaterials: Int
@@ -32,8 +32,8 @@ public struct AssetCacheStats: Sendable, Equatable {
     public static let empty = AssetCacheStats(cachedTextures: 0, cachedMaterials: 0, cachedModelTemplates: 0, instancedClonesCreated: 0)
 }
 
-/// Gerenciador modular de recursos 3D e materiais PBR com cache de texturas, materiais e templates USD.
-/// Reutiliza modelos carregados via `clone(recursive: true)` para evitar leituras redundantes de disco.
+/// Gerenciador modular de recursos 3D (.usdz/.usda) e texturas PBR com cache e instanciamento.
+/// Preserva integralmente os materiais PBR embutidos nos modelos exportados pelo Blender 4.5 LTS.
 @MainActor
 public final class AetheryonAssetManager {
     public static let shared = AetheryonAssetManager()
@@ -43,7 +43,6 @@ public final class AetheryonAssetManager {
     private var modelTemplateCache: [String: Entity] = [:]
     private var totalInstancedClones: Int = 0
 
-    /// Raiz onde os diretórios `Assets/Textures` e `Assets/Models` residem (bundle do app ou pasta do projeto).
     public let assetsRootURL: URL
 
     public init(assetsRootURL: URL? = nil) {
@@ -66,17 +65,11 @@ public final class AetheryonAssetManager {
         )
     }
 
-    // MARK: - Carregamento de Texturas PBR com Cache
-
     public func texture(named fileName: String, semantic: TextureResource.Semantic) -> TextureResource? {
         let key = "\(fileName)::\(semantic)"
-        if let cached = textureCache[key] {
-            return cached
-        }
+        if let cached = textureCache[key] { return cached }
         let url = assetsRootURL.appendingPathComponent("Textures").appendingPathComponent(fileName)
-        guard FileManager.default.fileExists(atPath: url.path) else {
-            return nil
-        }
+        guard FileManager.default.fileExists(atPath: url.path) else { return nil }
         do {
             let loaded = try TextureResource.load(contentsOf: url, options: .init(semantic: semantic))
             textureCache[key] = loaded
@@ -85,8 +78,6 @@ public final class AetheryonAssetManager {
             return nil
         }
     }
-
-    // MARK: - Materiais PBR Completos (Albedo, Normal, Roughness, Metallic, AO)
 
     public func pbrMaterial(
         textureSet: String,
@@ -99,9 +90,7 @@ public final class AetheryonAssetManager {
         opacity: Float = 1.0
     ) -> PhysicallyBasedMaterial {
         let key = "\(textureSet)_\(uvScale.x)x\(uvScale.y)_op\(Int(opacity * 100))_em\(Int(emissiveIntensity * 10))"
-        if let cached = materialCache[key] {
-            return cached
-        }
+        if let cached = materialCache[key] { return cached }
 
         var mat = PhysicallyBasedMaterial()
         mat.textureCoordinateTransform = .init(scale: uvScale)
@@ -123,28 +112,23 @@ public final class AetheryonAssetManager {
         if let normal = texture(named: "\(textureSet)_normal.png", semantic: .normal) {
             mat.normal = .init(texture: .init(normal, sampler: repeatSampler))
         }
-
         if let rough = texture(named: "\(textureSet)_roughness.png", semantic: .raw) {
             mat.roughness = .init(texture: .init(rough, sampler: repeatSampler))
         } else {
             mat.roughness = .init(floatLiteral: roughnessScalar)
         }
-
         if let metal = texture(named: "\(textureSet)_metallic.png", semantic: .raw) {
             mat.metallic = .init(texture: .init(metal, sampler: repeatSampler))
         } else {
             mat.metallic = .init(floatLiteral: metallicScalar)
         }
-
         if let ao = texture(named: "\(textureSet)_ao.png", semantic: .raw) {
             mat.ambientOcclusion = .init(texture: .init(ao, sampler: repeatSampler))
         }
-
         if let em = emissiveColor, emissiveIntensity > 0 {
             mat.emissiveColor = .init(color: em)
             mat.emissiveIntensity = emissiveIntensity
         }
-
         if opacity < 0.99 {
             mat.blending = .transparent(opacity: .init(floatLiteral: opacity))
         }
@@ -174,7 +158,7 @@ public final class AetheryonAssetManager {
         case .bannerEther:
             return pbrMaterial(textureSet: "banner_ether", fallbackTint: NSColor(red: 0.03, green: 0.44, blue: 0.47, alpha: 1), roughnessScalar: 0.76, uvScale: uvScale, opacity: opacity)
         case .goldAccent:
-            return makeFlatPBR(key: "gold_\(Int(opacity * 100))", tint: NSColor(red: 0.82, green: 0.67, blue: 0.31, alpha: 1), roughness: 0.28, metallic: 0.84, opacity: opacity)
+            return makeFlatPBR(key: "gold_\(Int(opacity * 100))", tint: NSColor(red: 0.82, green: 0.67, blue: 0.31, alpha: 1), roughness: 0.28, metallic: 0.86, opacity: opacity)
         case .ironGate:
             return pbrMaterial(textureSet: "forged_steel", fallbackTint: NSColor(red: 0.18, green: 0.20, blue: 0.23, alpha: 1), roughnessScalar: 0.40, metallicScalar: 0.85, uvScale: uvScale, opacity: opacity)
         case .foliageGreen:
@@ -185,33 +169,17 @@ public final class AetheryonAssetManager {
             return pbrMaterial(
                 textureSet: "river_water",
                 fallbackTint: NSColor(red: 0.04, green: 0.42, blue: 0.48, alpha: 1),
-                roughnessScalar: 0.09,
+                roughnessScalar: 0.08,
                 metallicScalar: 0.16,
-                emissiveColor: NSColor(red: 0.02, green: 0.18, blue: 0.22, alpha: 1),
-                emissiveIntensity: 0.42,
+                emissiveColor: NSColor(red: 0.02, green: 0.20, blue: 0.24, alpha: 1),
+                emissiveIntensity: 0.45,
                 uvScale: uvScale,
                 opacity: opacity
             )
         case .etherCrystalEmissive:
-            return makeFlatPBR(
-                key: "ether_crystal_\(Int(opacity * 100))",
-                tint: NSColor(red: 0.06, green: 0.78, blue: 0.84, alpha: 1),
-                roughness: 0.14,
-                metallic: 0.10,
-                emissive: NSColor(red: 0.08, green: 0.88, blue: 0.94, alpha: 1),
-                emissiveIntensity: 2.8,
-                opacity: opacity
-            )
+            return makeFlatPBR(key: "ether_crystal_\(Int(opacity * 100))", tint: NSColor(red: 0.06, green: 0.78, blue: 0.84, alpha: 1), roughness: 0.14, metallic: 0.10, emissive: NSColor(red: 0.08, green: 0.88, blue: 0.94, alpha: 1), emissiveIntensity: 2.8, opacity: opacity)
         case .brazierFireEmissive:
-            return makeFlatPBR(
-                key: "brazier_fire_\(Int(opacity * 100))",
-                tint: NSColor(red: 1.0, green: 0.58, blue: 0.16, alpha: 1),
-                roughness: 0.22,
-                metallic: 0.0,
-                emissive: NSColor(red: 1.0, green: 0.48, blue: 0.08, alpha: 1),
-                emissiveIntensity: 3.2,
-                opacity: opacity
-            )
+            return makeFlatPBR(key: "brazier_fire_\(Int(opacity * 100))", tint: NSColor(red: 1.0, green: 0.58, blue: 0.16, alpha: 1), roughness: 0.22, metallic: 0.0, emissive: NSColor(red: 1.0, green: 0.48, blue: 0.08, alpha: 1), emissiveIntensity: 3.2, opacity: opacity)
         }
     }
 
@@ -240,14 +208,11 @@ public final class AetheryonAssetManager {
         return mat
     }
 
-    // MARK: - Carregamento e Instanciamento em Cache de Modelos USD
-
-    /// Carrega um modelo USD (`.usdz`, `.usda`, `.usdc`) com cache e retorna uma instância clonada
-    /// já revestida com os mapas PBR completos do projeto.
+    /// Carrega um modelo USDZ/USDA/USDC em cache (preservando os materiais PBR do Blender em .usdz)
+    /// e retorna uma instância clonada para reutilização de memória e draw calls.
     public func instantiateModel(relativePath: String) -> Entity? {
         let ext = URL(fileURLWithPath: relativePath).pathExtension.lowercased()
         guard let format = SupportedModelFormat(rawValue: ext), format.isNativelySupportedByRealityKit else {
-            // Formatos GLB/glTF exigem conversão prévia para USDZ/USDA antes do runtime RealityKit.
             return nil
         }
 
@@ -263,7 +228,6 @@ public final class AetheryonAssetManager {
 
         do {
             let loaded = try Entity.load(contentsOf: fullURL)
-            applyPBRTexturesRecursively(to: loaded, opacity: 1.0)
             modelTemplateCache[relativePath] = loaded
             totalInstancedClones += 1
             return loaded.clone(recursive: true)
@@ -272,61 +236,16 @@ public final class AetheryonAssetManager {
         }
     }
 
-    /// Aplica materiais PBR texturizados sobre todas as submalhas de uma entidade USD carregada,
-    /// podendo gerar versão opaca ou semitransparente para oclusão de câmera.
-    public func applyPBRTexturesRecursively(to entity: Entity, opacity: Float) {
-        if let modelEntity = entity as? ModelEntity {
-            let mat = resolveMaterialForSubmeshName(modelEntity.name, opacity: opacity)
-            modelEntity.model?.materials = [mat]
+    /// Aplica transparência seletiva em tempo real (para oclusão de construções/árvores) preservando materiais PBR embutidos.
+    public func setEntityOcclusionOpacity(_ entity: Entity, occluded: Bool) {
+        if #available(macOS 15.0, *) {
+            if occluded {
+                entity.components.set(OpacityComponent(opacity: 0.30))
+            } else {
+                entity.components.remove(OpacityComponent.self)
+            }
+        } else {
+            entity.isEnabled = !occluded
         }
-        for child in entity.children {
-            applyPBRTexturesRecursively(to: child, opacity: opacity)
-        }
-    }
-
-    private func resolveMaterialForSubmeshName(_ name: String, opacity: Float) -> PhysicallyBasedMaterial {
-        let n = name.lowercased()
-        if n.contains("window") {
-            return makeFlatPBR(
-                key: "win_glow_\(Int(opacity * 100))",
-                tint: NSColor(red: 1.0, green: 0.80, blue: 0.44, alpha: 1),
-                roughness: 0.18,
-                metallic: 0.0,
-                emissive: NSColor(red: 1.0, green: 0.68, blue: 0.24, alpha: 1),
-                emissiveIntensity: 1.65,
-                opacity: opacity
-            )
-        }
-        if n.contains("roof") {
-            return material(for: .slateRoof, uvScale: [2.0, 2.0], opacity: opacity)
-        }
-        if n.contains("plaster") {
-            return material(for: .plasterWarm, uvScale: [1.5, 1.0], opacity: opacity)
-        }
-        if n.contains("stone") || n.contains("masonry") || n.contains("pedestal") {
-            return material(for: .darkStoneWall, uvScale: [1.5, 1.5], opacity: opacity)
-        }
-        if n.contains("canopy") || n.contains("foliage") {
-            return material(for: .foliageGreen, uvScale: [2.0, 2.0], opacity: opacity)
-        }
-        if n.contains("crystal") {
-            return material(for: .etherCrystalEmissive, opacity: opacity)
-        }
-        if n.contains("ember") || n.contains("fire") {
-            return material(for: .brazierFireEmissive, opacity: opacity)
-        }
-        if n.contains("blade") || n.contains("rim") {
-            return pbrMaterial(textureSet: "forged_steel", fallbackTint: NSColor(red: 0.78, green: 0.81, blue: 0.85, alpha: 1), roughnessScalar: 0.24, metallicScalar: 0.90, opacity: opacity)
-        }
-        if n.contains("hilt") || n.contains("emblem") {
-            return material(for: .goldAccent, opacity: opacity)
-        }
-        if n.contains("face") {
-            return material(for: .bannerEther, opacity: opacity)
-        }
-        if n.contains("iron") || n.contains("hoop") || n.contains("cage") || n.contains("wheel") || n.contains("brazier") || n.contains("leg") {
-            return makeFlatPBR(key: "forged_dark_iron_\(Int(opacity * 100))", tint: NSColor(red: 0.17, green: 0.19, blue: 0.22, alpha: 1), roughness: 0.42, metallic: 0.84, opacity: opacity)
-        }
-        return material(for: .timberDark, uvScale: [1.2, 1.2], opacity: opacity)
     }
 }

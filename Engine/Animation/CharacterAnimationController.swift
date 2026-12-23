@@ -1,21 +1,27 @@
 import Foundation
 import AetheryonCore
 
-/// Estados oficiais de animação do personagem Guardião (Fase 2).
+/// Todas as 12 animações oficiais do personagem Guardião (Fase 2B).
+/// Animações sem sistema completo de combate/morte ativo são identificadas como demonstrações técnicas.
 public enum CharacterAnimationState: String, Sendable, Equatable, CaseIterable {
-    case idle = "Parado"
-    case walk = "Caminhando"
-    case run = "Correndo"
+    case idle = "Repouso"
+    case walk = "Caminhada"
+    case run = "Corrida"
     case turn = "Rotação"
     case attackDemo = "Ataque (Demo)"
+    case blockDemo = "Defesa (Demo)"
+    case dodgeDemo = "Esquiva (Demo)"
     case hitReact = "Dano (Demo)"
     case interact = "Interação"
+    case deathDemo = "Morte (Demo)"
+    case standUpDemo = "Levantar (Demo)"
+    case equipWeaponDemo = "Equipar Arma"
 
     public var isOneShot: Bool {
         switch self {
-        case .attackDemo, .hitReact, .interact:
+        case .attackDemo, .blockDemo, .dodgeDemo, .hitReact, .interact, .standUpDemo, .equipWeaponDemo:
             return true
-        case .idle, .walk, .run, .turn:
+        case .idle, .walk, .run, .turn, .deathDemo:
             return false
         }
     }
@@ -23,17 +29,22 @@ public enum CharacterAnimationState: String, Sendable, Equatable, CaseIterable {
     public var oneShotDuration: Double {
         switch self {
         case .attackDemo: return 0.56
+        case .blockDemo: return 0.72
+        case .dodgeDemo: return 0.52
         case .hitReact: return 0.42
         case .interact: return 0.65
+        case .standUpDemo: return 0.78
+        case .equipWeaponDemo: return 0.58
         default: return 0.0
         }
     }
 }
 
 /// Pose articular calculada pela máquina de estados e aplicada ao esqueleto 3D do Guardião.
-/// Todos os ângulos estão em radianos.
 public struct GuardianSkeletonPose: Sendable, Equatable {
     public var pelvisOffsetY: Double = 0
+    public var pelvisPitch: Double = 0
+    public var pelvisRoll: Double = 0
     public var spinePitch: Double = 0
     public var spineYaw: Double = 0
     public var headYaw: Double = 0
@@ -50,8 +61,10 @@ public struct GuardianSkeletonPose: Sendable, Equatable {
     public var capeUpperPitch: Double = 0.08
     public var capeLowerPitch: Double = 0.06
     public var weaponSwingIntensity: Double = 0
+    public var blockAuraIntensity: Double = 0
     public var hitFlashIntensity: Double = 0
     public var interactGlowIntensity: Double = 0
+    public var weaponEquipped: Bool = true
 
     public init() {}
 
@@ -60,6 +73,8 @@ public struct GuardianSkeletonPose: Sendable, Equatable {
         func mix(_ x: Double, _ y: Double) -> Double { x + (y - x) * k }
         var out = GuardianSkeletonPose()
         out.pelvisOffsetY = mix(a.pelvisOffsetY, b.pelvisOffsetY)
+        out.pelvisPitch = mix(a.pelvisPitch, b.pelvisPitch)
+        out.pelvisRoll = mix(a.pelvisRoll, b.pelvisRoll)
         out.spinePitch = mix(a.spinePitch, b.spinePitch)
         out.spineYaw = mix(a.spineYaw, b.spineYaw)
         out.headYaw = mix(a.headYaw, b.headYaw)
@@ -76,14 +91,15 @@ public struct GuardianSkeletonPose: Sendable, Equatable {
         out.capeUpperPitch = mix(a.capeUpperPitch, b.capeUpperPitch)
         out.capeLowerPitch = mix(a.capeLowerPitch, b.capeLowerPitch)
         out.weaponSwingIntensity = mix(a.weaponSwingIntensity, b.weaponSwingIntensity)
+        out.blockAuraIntensity = mix(a.blockAuraIntensity, b.blockAuraIntensity)
         out.hitFlashIntensity = mix(a.hitFlashIntensity, b.hitFlashIntensity)
         out.interactGlowIntensity = mix(a.interactGlowIntensity, b.interactGlowIntensity)
+        out.weaponEquipped = b.weaponEquipped
         return out
     }
 }
 
-/// Controlador puro de animações com transição suave (crossfade) e sincronização real de passada
-/// para evitar deslizamento dos pés no solo.
+/// Controlador puro de animações (12 estados) com crossfade suave e sincronização real de passada.
 public struct CharacterAnimationController: Sendable {
     public private(set) var currentState: CharacterAnimationState = .idle
     public private(set) var previousState: CharacterAnimationState = .idle
@@ -91,8 +107,8 @@ public struct CharacterAnimationController: Sendable {
     public private(set) var stateElapsed: Double = 0.0
     public private(set) var stridePhase: Double = 0.0
     public private(set) var idleClock: Double = 0.0
+    public private(set) var isWeaponDrawn: Bool = true
 
-    /// Comprimento de um ciclo completo de 2 passos (metros percorridos por 2π radianos de fase).
     public let walkStrideLengthMeters: Double
     public let runStrideLengthMeters: Double
     public let blendDuration: Double
@@ -109,14 +125,28 @@ public struct CharacterAnimationController: Sendable {
         self.blendDuration = blendDuration
     }
 
-    /// Dispara uma animação pontual (ataque demo, dano demo ou interação).
     public mutating func trigger(_ action: CharacterAnimationState) {
+        if action == .equipWeaponDemo {
+            isWeaponDrawn.toggle()
+            transition(to: .equipWeaponDemo)
+            return
+        }
+        if action == .deathDemo {
+            transition(to: .deathDemo)
+            return
+        }
+        if action == .standUpDemo {
+            transition(to: .standUpDemo)
+            return
+        }
         guard action.isOneShot else { return }
+        if currentState == .deathDemo {
+            transition(to: .standUpDemo)
+            return
+        }
         transition(to: action)
     }
 
-    /// Atualiza máquina de estados, avança fase de passada proporcional à velocidade real
-    /// (zero deslizamento dos pés) e retorna a pose articular interpolada.
     public mutating func update(
         horizontalSpeed: Double,
         isRunning: Bool,
@@ -131,8 +161,13 @@ public struct CharacterAnimationController: Sendable {
             blendProgress = min(1.0, blendProgress + dt / max(blendDuration, 0.01))
         }
 
-        // Sincronização exata da passada com a distância percorrida real (d = v * dt)
-        if horizontalSpeed > 0.08 {
+        // Se estava em estado Morte (Demo) e o jogador se move, levanta automaticamente
+        if currentState == .deathDemo && horizontalSpeed > 0.25 {
+            transition(to: .standUpDemo)
+        }
+
+        // Sincronização exata de passada para zero deslizamento dos pés
+        if horizontalSpeed > 0.08 && currentState != .deathDemo {
             let strideLen = isRunning ? runStrideLengthMeters : walkStrideLengthMeters
             let cycles = (horizontalSpeed * dt) / max(strideLen, 0.25)
             stridePhase += cycles * (2.0 * .pi)
@@ -141,7 +176,6 @@ public struct CharacterAnimationController: Sendable {
             }
         }
 
-        // Gerenciamento de término de animações one-shot vs locomoção
         if currentState.isOneShot {
             if stateElapsed >= currentState.oneShotDuration {
                 let nextLocomotion = desiredLocomotionState(
@@ -151,7 +185,7 @@ public struct CharacterAnimationController: Sendable {
                 )
                 transition(to: nextLocomotion)
             }
-        } else {
+        } else if currentState != .deathDemo {
             let desired = desiredLocomotionState(
                 speed: horizontalSpeed,
                 isRunning: isRunning,
@@ -195,6 +229,7 @@ public struct CharacterAnimationController: Sendable {
         angularVel: Double
     ) -> GuardianSkeletonPose {
         var p = GuardianSkeletonPose()
+        p.weaponEquipped = isWeaponDrawn
 
         switch state {
         case .idle:
@@ -202,7 +237,6 @@ public struct CharacterAnimationController: Sendable {
             p.pelvisOffsetY = breathe * 0.014
             p.spinePitch = 0.03 + breathe * 0.015
             p.headYaw = sin(idleClock * 0.7) * 0.08
-            // Postura de guarda firme com escudo na esquerda e espada na direita
             p.leftShoulderPitch = -0.22
             p.leftShoulderRoll = -0.14
             p.leftElbowPitch = -0.45
@@ -268,7 +302,6 @@ public struct CharacterAnimationController: Sendable {
         case .attackDemo:
             let t = min(1.0, stateElapsed / max(state.oneShotDuration, 0.01))
             if t < 0.30 {
-                // Preparação: ergue espada e gira ombro direito para trás
                 let k = t / 0.30
                 p.spineYaw = -0.48 * k
                 p.spinePitch = -0.06 * k
@@ -279,7 +312,6 @@ public struct CharacterAnimationController: Sendable {
                 p.leftElbowPitch = -0.75
                 p.capeUpperPitch = 0.28 * k
             } else if t < 0.65 {
-                // Corte diagonal rápido com avanço de tronco
                 let k = (t - 0.30) / 0.35
                 p.spineYaw = -0.48 + 1.08 * k
                 p.spinePitch = 0.20 * k
@@ -295,7 +327,6 @@ public struct CharacterAnimationController: Sendable {
                 p.capeLowerPitch = 0.34
                 p.weaponSwingIntensity = sin(k * .pi)
             } else {
-                // Recuperação para postura de guarda
                 let k = (t - 0.65) / 0.35
                 p.spineYaw = 0.60 * (1.0 - k)
                 p.spinePitch = 0.20 * (1.0 - k)
@@ -306,13 +337,42 @@ public struct CharacterAnimationController: Sendable {
                 p.capeUpperPitch = 0.42 * (1.0 - k) + 0.08 * k
             }
 
+        case .blockDemo:
+            let t = min(1.0, stateElapsed / max(state.oneShotDuration, 0.01))
+            let hold = sin(min(1.0, t * 1.4) * .pi * 0.5) * (t > 0.75 ? (1.0 - (t - 0.75) / 0.25) : 1.0)
+            p.pelvisOffsetY = -0.09 * hold
+            p.spinePitch = 0.14 * hold
+            p.spineYaw = 0.28 * hold
+            p.leftHipPitch = 0.26 * hold
+            p.leftKneePitch = 0.35 * hold
+            p.rightHipPitch = -0.22 * hold
+            p.leftShoulderPitch = -1.10 * hold
+            p.leftShoulderRoll = 0.45 * hold
+            p.leftElbowPitch = -1.15 * hold
+            p.rightShoulderPitch = 0.25 * hold
+            p.rightElbowPitch = -0.55 * hold
+            p.blockAuraIntensity = hold
+
+        case .dodgeDemo:
+            let t = min(1.0, stateElapsed / max(state.oneShotDuration, 0.01))
+            let arc = sin(t * .pi)
+            p.pelvisOffsetY = -0.26 * arc
+            p.pelvisRoll = 0.45 * arc
+            p.spinePitch = 0.52 * arc
+            p.leftHipPitch = 0.65 * arc
+            p.leftKneePitch = 0.85 * arc
+            p.rightHipPitch = -0.45 * arc
+            p.rightKneePitch = 0.55 * arc
+            p.capeUpperPitch = 0.55 * arc
+            p.capeLowerPitch = 0.45 * arc
+
         case .hitReact:
             let t = min(1.0, stateElapsed / max(state.oneShotDuration, 0.01))
             let recoil = sin(t * .pi)
             p.pelvisOffsetY = -0.06 * recoil
             p.spinePitch = -0.34 * recoil
             p.spineYaw = -0.22 * recoil
-            p.leftShoulderPitch = -0.85 * recoil // Ergue o escudo instintivamente
+            p.leftShoulderPitch = -0.85 * recoil
             p.leftShoulderRoll = 0.22 * recoil
             p.leftElbowPitch = -0.95
             p.rightShoulderPitch = 0.35 * recoil
@@ -331,6 +391,38 @@ public struct CharacterAnimationController: Sendable {
             p.leftElbowPitch = -0.52
             p.capeUpperPitch = 0.18 * reach
             p.interactGlowIntensity = reach
+
+        case .deathDemo:
+            let fall = min(1.0, stateElapsed / 0.65)
+            let eased = fall * fall * (3.0 - 2.0 * fall)
+            p.pelvisOffsetY = -0.74 * eased
+            p.pelvisPitch = -1.42 * eased
+            p.pelvisRoll = 0.28 * eased
+            p.spinePitch = -0.22 * eased
+            p.leftShoulderPitch = -0.55 * eased
+            p.rightShoulderPitch = -0.35 * eased
+            p.leftKneePitch = 0.32 * eased
+            p.capeUpperPitch = 0.12
+
+        case .standUpDemo:
+            let t = min(1.0, stateElapsed / max(state.oneShotDuration, 0.01))
+            let inv = 1.0 - (t * t * (3.0 - 2.0 * t))
+            p.pelvisOffsetY = -0.74 * inv
+            p.pelvisPitch = -1.42 * inv
+            p.pelvisRoll = 0.28 * inv
+            p.spinePitch = 0.32 * sin(t * .pi)
+            p.leftKneePitch = 0.72 * sin(t * .pi)
+            p.rightKneePitch = 0.55 * sin(t * .pi)
+
+        case .equipWeaponDemo:
+            let t = min(1.0, stateElapsed / max(state.oneShotDuration, 0.01))
+            let reach = sin(t * .pi)
+            p.spineYaw = -0.32 * reach
+            p.rightShoulderPitch = -1.35 * reach
+            p.rightShoulderRoll = -0.45 * reach
+            p.rightElbowPitch = -1.05 * reach
+            p.leftShoulderPitch = -0.45 * reach
+            p.leftElbowPitch = -0.65 * reach
         }
 
         return p

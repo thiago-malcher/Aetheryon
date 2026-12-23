@@ -38,7 +38,7 @@ final class AetheryonAppState: ObservableObject {
 
     let valdrenZone: WorldZoneDefinition = ValdrenCourtyardBuilder.build()
     let gpuInfo: MetalGPUInfo = MetalGPUInfo.detect()
-    let verifySnapshotPath: String?
+    let verifyMode: AutomatedVerifyMode?
     let verifyMenuSnapshotPath: String?
 
     private let saveFileURL: URL
@@ -66,15 +66,19 @@ final class AetheryonAppState: ObservableObject {
 
         // Suporte a captura automatizada de validação visual/desempenho
         if let idx = arguments.firstIndex(of: "--verify-scene"), idx + 1 < arguments.count {
-            self.verifySnapshotPath = arguments[idx + 1]
+            self.verifyMode = .fullScene1080p(outputPath: arguments[idx + 1])
+            self.verifyMenuSnapshotPath = nil
+            self.screen = .localGameplay
+        } else if let idx = arguments.firstIndex(of: "--verify-guardian"), idx + 1 < arguments.count {
+            self.verifyMode = .guardianCloseUp(outputPath: arguments[idx + 1])
             self.verifyMenuSnapshotPath = nil
             self.screen = .localGameplay
         } else if let idx = arguments.firstIndex(of: "--verify-menu"), idx + 1 < arguments.count {
             self.verifyMenuSnapshotPath = arguments[idx + 1]
-            self.verifySnapshotPath = nil
+            self.verifyMode = nil
             self.screen = .mainMenu
         } else {
-            self.verifySnapshotPath = nil
+            self.verifyMode = nil
             self.verifyMenuSnapshotPath = nil
         }
     }

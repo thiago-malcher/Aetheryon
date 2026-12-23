@@ -175,10 +175,16 @@ func bakePBRSet(
 }
 
 func bakeAllTextures(into texDir: URL) throws {
-    let size = 512
+    // Resoluções conforme Diretriz Fase 2B:
+    // - 512x512 para objetos pequenos e tecidos simples
+    // - 1024x1024 para objetos médios e superfícies naturais
+    // - 2048x2048 para personagens e construções/terrenos principais
+    let heroSize = 2048
+    let medSize = 1024
+    let smallSize = 512
 
-    // 1. Paralelepípedos medievais de Valdren (cobblestone)
-    try bakePBRSet(name: "cobblestone", size: size, outDir: texDir, normalStrength: 5.5) { u, v in
+    // 1. Paralelepípedos medievais de Valdren (cobblestone - 2048x2048)
+    try bakePBRSet(name: "cobblestone", size: heroSize, outDir: texDir, normalStrength: 6.0) { u, v in
         let rows: Float = 8.0
         let cols: Float = 6.0
         let rowIdx = floor(v * rows)
@@ -209,8 +215,8 @@ func bakeAllTextures(into texDir: URL) throws {
         return (RGBA(r: r, g: g, b: b), h, rough, 0.03, ao)
     }
 
-    // 2. Cantaria medieval de muralhas e torres (castle_stone)
-    try bakePBRSet(name: "castle_stone", size: size, outDir: texDir, normalStrength: 6.0) { u, v in
+    // 2. Cantaria medieval de muralhas e torres (castle_stone - 2048x2048)
+    try bakePBRSet(name: "castle_stone", size: heroSize, outDir: texDir, normalStrength: 6.5) { u, v in
         let rows: Float = 6.0
         let cols: Float = 3.0
         let rowIdx = floor(v * rows)
@@ -237,8 +243,8 @@ func bakeAllTextures(into texDir: URL) throws {
         return (RGBA(r: r, g: g, b: b), h, min(1.0, rough), 0.02, 0.45 + bevel * 0.55)
     }
 
-    // 3. Reboco e enxaimel medieval (plaster_timber)
-    try bakePBRSet(name: "plaster_timber", size: size, outDir: texDir, normalStrength: 4.5) { u, v in
+    // 3. Reboco e enxaimel medieval (plaster_timber - 2048x2048)
+    try bakePBRSet(name: "plaster_timber", size: heroSize, outDir: texDir, normalStrength: 5.0) { u, v in
         let beamEdge: Float = 0.085
         let isHorizontalBeam = v < beamEdge || v > (1.0 - beamEdge) || abs(v - 0.5) < 0.045
         let isVerticalBeam = u < beamEdge || u > (1.0 - beamEdge) || abs(u - 0.5) < 0.045
@@ -264,8 +270,8 @@ func bakeAllTextures(into texDir: URL) throws {
         }
     }
 
-    // 4. Telhas de ardósia / cerâmica escura medieval (slate_roof)
-    try bakePBRSet(name: "slate_roof", size: size, outDir: texDir, normalStrength: 6.5) { u, v in
+    // 4. Telhas de ardósia / cerâmica escura medieval (slate_roof - 1024x1024)
+    try bakePBRSet(name: "slate_roof", size: medSize, outDir: texDir, normalStrength: 7.0) { u, v in
         let rows: Float = 10.0
         let cols: Float = 8.0
         let rowIdx = floor(v * rows)
@@ -288,8 +294,8 @@ func bakeAllTextures(into texDir: URL) throws {
         return (RGBA(r: baseR, g: baseG, b: baseB), h, 0.64 + grit * 0.22, 0.06, 0.45 + overlapShade * 0.55)
     }
 
-    // 5. Madeira medieval escura em tábuas (dark_wood)
-    try bakePBRSet(name: "dark_wood", size: size, outDir: texDir, normalStrength: 4.5) { u, v in
+    // 5. Madeira medieval escura em tábuas (dark_wood - 1024x1024)
+    try bakePBRSet(name: "dark_wood", size: medSize, outDir: texDir, normalStrength: 5.0) { u, v in
         let planks: Float = 5.0
         let gv = v * planks
         let plankIdx = floor(gv)
@@ -306,8 +312,8 @@ func bakeAllTextures(into texDir: URL) throws {
         return (RGBA(r: r, g: g, b: b), h, 0.74 + fine * 0.18, 0.02, 0.55 + groove * 0.45)
     }
 
-    // 6. Aço medieval forjado da armadura do Guardião (forged_steel)
-    try bakePBRSet(name: "forged_steel", size: size, outDir: texDir, normalStrength: 3.0) { u, v in
+    // 6. Aço medieval forjado da armadura do Guardião (forged_steel - 2048x2048)
+    try bakePBRSet(name: "forged_steel", size: heroSize, outDir: texDir, normalStrength: 3.4) { u, v in
         let brush = TileNoise.fbm(u: u * 4.0, v: v, basePeriod: 12, octaves: 4, seed: 501)
         let micro = TileNoise.fbm(u: u, v: v, basePeriod: 24, octaves: 3, seed: 523)
         let lum = 0.68 + (brush - 0.5) * 0.14 + (micro - 0.5) * 0.08
@@ -320,8 +326,8 @@ func bakeAllTextures(into texDir: URL) throws {
         )
     }
 
-    // 7. Estandarte oficial de Valdren em tecido Éter com bordado dourado (banner_ether)
-    try bakePBRSet(name: "banner_ether", size: size, outDir: texDir, normalStrength: 3.2) { u, v in
+    // 7. Estandarte oficial de Valdren em tecido Éter com bordado dourado (banner_ether - 1024x1024)
+    try bakePBRSet(name: "banner_ether", size: medSize, outDir: texDir, normalStrength: 3.4) { u, v in
         let weave = sin(u * 220) * sin(v * 220) * 0.04
         let folds = sin(u * Float.pi * 6.0) * 0.06
         let cx = u - 0.5
@@ -357,7 +363,7 @@ func bakeAllTextures(into texDir: URL) throws {
         ("awning_ivory", SIMD3<Float>(0.85, 0.80, 0.68), SIMD3<Float>(0.73, 0.66, 0.53)),
         ("awning_burgundy", SIMD3<Float>(0.54, 0.15, 0.15), SIMD3<Float>(0.42, 0.11, 0.12))
     ] {
-        try bakePBRSet(name: name, size: size, outDir: texDir, normalStrength: 3.0) { u, v in
+        try bakePBRSet(name: name, size: smallSize, outDir: texDir, normalStrength: 3.0) { u, v in
             let stripe = Int(floor(u * 10.0)) % 2 == 0
             let weave = TileNoise.fbm(u: u, v: v, basePeriod: 28, octaves: 3, seed: 610)
             let sag = sin(u * Float.pi * 5.0) * 0.04
@@ -366,8 +372,8 @@ func bakeAllTextures(into texDir: URL) throws {
         }
     }
 
-    // 9. Folhagem densa medieval (foliage_leaf)
-    try bakePBRSet(name: "foliage_leaf", size: size, outDir: texDir, normalStrength: 5.0) { u, v in
+    // 9. Folhagem densa medieval (foliage_leaf - 1024x1024)
+    try bakePBRSet(name: "foliage_leaf", size: medSize, outDir: texDir, normalStrength: 5.5) { u, v in
         let n1 = TileNoise.fbm(u: u, v: v, basePeriod: 12, octaves: 4, seed: 707)
         let n2 = TileNoise.fbm(u: u, v: v, basePeriod: 24, octaves: 3, seed: 733)
         let r = 0.14 + n1 * 0.16 + n2 * 0.06
@@ -376,8 +382,8 @@ func bakeAllTextures(into texDir: URL) throws {
         return (RGBA(r: r, g: g, b: b), n1 * 0.65 + n2 * 0.35, 0.78 + n2 * 0.16, 0.0, 0.55 + n1 * 0.45)
     }
 
-    // 10. Água de Éter com ondas suaves (river_water)
-    try bakePBRSet(name: "river_water", size: size, outDir: texDir, normalStrength: 4.0) { u, v in
+    // 10. Água de Éter com ondas suaves (river_water - 1024x1024)
+    try bakePBRSet(name: "river_water", size: medSize, outDir: texDir, normalStrength: 4.5) { u, v in
         let w1 = sin((u * 6.0 + v * 2.0) * Float.pi * 2.0) * 0.5 + 0.5
         let w2 = TileNoise.fbm(u: u * 2.0, v: v, basePeriod: 10, octaves: 4, seed: 808)
         let foam = pow(max(0.0, w2 - 0.58) * 2.2, 2.0)
@@ -388,7 +394,7 @@ func bakeAllTextures(into texDir: URL) throws {
     }
 
     // 11. Rosa-dos-Ventos monumental do Pátio de Valdren (compass_rose 1024x1024)
-    try bakePBRSet(name: "compass_rose", size: 1024, outDir: texDir, normalStrength: 5.0) { u, v in
+    try bakePBRSet(name: "compass_rose", size: medSize, outDir: texDir, normalStrength: 5.5) { u, v in
         let dx = (u - 0.5) * 2.0
         let dy = (v - 0.5) * 2.0
         let rDist = sqrt(dx * dx + dy * dy)
@@ -412,6 +418,47 @@ func bakeAllTextures(into texDir: URL) throws {
             let lum = (rDist < 0.94 ? 0.24 : 0.35) + (grain - 0.5) * 0.10
             return (RGBA(r: lum, g: lum + 0.01, b: lum + 0.025), 0.35 + grain * 0.2, 0.80, 0.04, 0.72)
         }
+    }
+
+    // 12. Rocha natural com musgo para margens, penhascos e estátuas (mossy_rock - 1024x1024)
+    try bakePBRSet(name: "mossy_rock", size: medSize, outDir: texDir, normalStrength: 7.0) { u, v in
+        let n1 = TileNoise.fbm(u: u, v: v, basePeriod: 8, octaves: 5, seed: 940)
+        let n2 = TileNoise.fbm(u: u, v: v, basePeriod: 20, octaves: 3, seed: 955)
+        let moss = max(0.0, (TileNoise.fbm(u: u, v: v, basePeriod: 6, octaves: 3, seed: 977) - 0.52) * 2.1)
+        let rockLum = 0.24 + n1 * 0.22 + (n2 - 0.5) * 0.10
+        let r = rockLum * (1 - moss * 0.6) + moss * 0.14
+        let g = rockLum * (1 - moss * 0.4) + moss * 0.29
+        let b = rockLum * (1 - moss * 0.65) + moss * 0.11
+        return (RGBA(r: r, g: g, b: b), n1 * 0.7 + n2 * 0.3, 0.82 + n2 * 0.14, 0.02, 0.5 + n1 * 0.5)
+    }
+
+    // 13. Casca de carvalho orgânica (bark_oak - 512x512)
+    try bakePBRSet(name: "bark_oak", size: smallSize, outDir: texDir, normalStrength: 6.5) { u, v in
+        let ridge = TileNoise.fbm(u: u * 4.0, v: v, basePeriod: 8, octaves: 4, seed: 981)
+        let fine = TileNoise.fbm(u: u * 2.0, v: v * 2.0, basePeriod: 16, octaves: 3, seed: 992)
+        let r = 0.20 + ridge * 0.14 + (fine - 0.5) * 0.05
+        let g = 0.14 + ridge * 0.10 + (fine - 0.5) * 0.04
+        let b = 0.09 + ridge * 0.06
+        return (RGBA(r: r, g: g, b: b), ridge * 0.75 + fine * 0.25, 0.88, 0.0, 0.45 + ridge * 0.55)
+    }
+
+    // 14. Couro curtido medieval para botas, cintos e luvas (leather_brown - 512x512)
+    try bakePBRSet(name: "leather_brown", size: smallSize, outDir: texDir, normalStrength: 3.5) { u, v in
+        let grain = TileNoise.fbm(u: u, v: v, basePeriod: 20, octaves: 4, seed: 1011)
+        let wear = TileNoise.fbm(u: u, v: v, basePeriod: 6, octaves: 2, seed: 1024)
+        let r = 0.24 + wear * 0.10 + (grain - 0.5) * 0.06
+        let g = 0.15 + wear * 0.07 + (grain - 0.5) * 0.04
+        let b = 0.10 + wear * 0.04 + (grain - 0.5) * 0.03
+        return (RGBA(r: r, g: g, b: b), 0.4 + grain * 0.35 + wear * 0.2, 0.68 + grain * 0.18, 0.04, 0.85)
+    }
+
+    // 15. Folhagem de pinheiro alpino (pine_needle - 512x512)
+    try bakePBRSet(name: "pine_needle", size: smallSize, outDir: texDir, normalStrength: 5.5) { u, v in
+        let n1 = TileNoise.fbm(u: u * 2.0, v: v * 2.0, basePeriod: 14, octaves: 4, seed: 1041)
+        let r = 0.09 + n1 * 0.10
+        let g = 0.23 + n1 * 0.18
+        let b = 0.12 + n1 * 0.08
+        return (RGBA(r: r, g: g, b: b), n1, 0.82, 0.0, 0.5 + n1 * 0.5)
     }
 }
 

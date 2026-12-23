@@ -100,6 +100,7 @@ public struct RendererSettings: Sendable, Equatable, Codable {
     public var renderScale: RenderScaleOption
     public var displayMode: DisplayModeOption
     public var timeOfDay: TimeOfDayPreset
+    public var autoDayNightCycle: Bool
     public var showFPSOverlay: Bool
     public var enableObstacleOcclusion: Bool
     public var enableCameraRotation: Bool
@@ -108,11 +109,12 @@ public struct RendererSettings: Sendable, Equatable, Codable {
         qualityPreset: GraphicsQualityPreset = .high,
         fpsLimit: FPSLimitOption = .unlimited,
         shadowQuality: ShadowQualityOption = .high,
-        renderDistance: Double = 52.0,
+        renderDistance: Double = 56.0,
         particleQuality: ParticleQualityOption = .high,
         renderScale: RenderScaleOption = .scale100,
         displayMode: DisplayModeOption = .windowed,
         timeOfDay: TimeOfDayPreset = .noon,
+        autoDayNightCycle: Bool = false,
         showFPSOverlay: Bool = false,
         enableObstacleOcclusion: Bool = true,
         enableCameraRotation: Bool = true
@@ -125,6 +127,7 @@ public struct RendererSettings: Sendable, Equatable, Codable {
         self.renderScale = renderScale
         self.displayMode = displayMode
         self.timeOfDay = timeOfDay
+        self.autoDayNightCycle = autoDayNightCycle
         self.showFPSOverlay = showFPSOverlay
         self.enableObstacleOcclusion = enableObstacleOcclusion
         self.enableCameraRotation = enableCameraRotation

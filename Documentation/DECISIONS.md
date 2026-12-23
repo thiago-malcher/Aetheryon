@@ -33,7 +33,10 @@
 
 ## ADR-006 — Pipeline Nativo OpenUSD + PBR Baker na Ausência do Blender (Fase 2)
 - **Data:** 2026-12-23
+- **Status:** Evoluído pela ADR-007 (Fase 2B)
+
+## ADR-007 — Pipeline Automatizado Blender 4.5.18 LTS Intel (`x86_64`) -> USDZ (LOD0/LOD1) + GLB (Fase 2B)
+- **Data:** 2026-12-23
 - **Status:** Aprovado e Validado
-- **Contexto:** Blender não está instalado no macOS do ambiente e a diretriz proíbe instalações globais sem autorização explícita.
-- **Decisão:** Criar `Tools/AssetBaker/main.swift` em Swift puro (`CoreGraphics` + `ImageIO`) gerando mapas PBR de 5 canais e modelos `.usda` multiparte com `subdivisionScheme = "none"`, carregados nativamente pelo RealityKit com cache e instanciamento em `AetheryonAssetManager`.
-- **Evolução futura (Fase 2B opcional):** Caso o criador autorize a instalação do Blender, adicionar scripts Python de modelagem/skinning orgânico e conversão `GLB -> USDZ` sobre o mesmo diretório `Assets/Models/`.
+- **Decisão:** Instalar oficialmente **Blender 4.5.18 LTS** (`macos-x64`, sem adotar 5.0+) como ferramenta offline de produção automatizada via scripts Python (`Tools/Blender/`). Preservar todos os arquivos `.blend` com peças separadas para edição futura, mesclar malhas estáticas multimaterial antes do export `.usdz`/`.glb` para reduzir draw calls em 5x–9x, gerar LOD1 via Decimate sob demanda e manter o RealityKit + Metal como único motor de renderização nativo macOS.
+- **Evidência:** 63 arquivos `.usdz`, 41 `.blend`, 41 `.glb`, 13/13 testes aprovados e **81.3–82.8 FPS em 1920×1080** na Radeon RX 6650 XT.

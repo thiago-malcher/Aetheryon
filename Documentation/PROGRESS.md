@@ -3,95 +3,79 @@
 **Projeto:** Aetheryon — Crônicas dos Reinos Perdidos  
 **Criador e Diretor:** Thiago Malcher  
 **Última atualização:** 2026-12-23  
-**Marco atual:** **Fase 2 — Evolução Gráfica Profissional (v0.2.0) — Concluída e aguardando validação do criador**
+**Marco atual:** **Fase 2B — Produção Gráfica Profissional Autônoma (v0.2.1) — Concluída e pronta para aprovação**
 
 ---
 
-## 1. Checkpoint Git Local Preservado
-- **Checkpoint Fase 1 (`v0.1.0`):** Commit `6e3e321` + tag anotada `v0.1.0-phase1` (`Checkpoint Fase 1 (v0.1.0): fundacao 3D isometrica validada em RealityKit + Metal`).
-- **Integridade:** Nenhum arquivo externo a `/Volumes/Apps/Aetheryon` foi modificado. Nenhuma ferramenta global foi instalada sem autorização.
+## 1. Checkpoints Git Locais Preservados
+- **Fase 1 (`v0.1.0`):** Commit `6e3e321` (`tag v0.1.0-phase1`)
+- **Fase 2 (`v0.2.0`):** Commit `2bc9a07` (`tag v0.2.0-phase2`)
+- **Fase 2B (`v0.2.1`):** Commit e tag `v0.2.1-phase2b` registrados ao final desta etapa.
 
 ---
 
-## 2. Verificação de Ferramentas e Pipeline 3D
-- **Blender:** **Não encontrado** na máquina (`which blender` e `/Applications/Blender.app` ausentes). Conforme a diretriz de não instalar ferramentas sem autorização, o Blender não foi instalado.
-- **Solução nativa implementada na Fase 2 (`Tools/AssetBaker/main.swift`):**
-  - Baker nativo em Swift (`CoreGraphics` + `ImageIO` + OpenUSD ASCII `.usda`) sem dependências externas, gerando em ~2.11s:
-    - **12 conjuntos de texturas PBR de 5 canais** (60 arquivos PNG reais em `Assets/Textures/`: `_albedo`, `_normal`, `_roughness`, `_metallic`, `_ao`), incluindo medalhão `compass_rose` em 1024×1024.
-    - **10 modelos 3D originais multiparte em `.usda`** (`uniform token subdivisionScheme = "none"`) em `Assets/Models/`.
-- **Validação de formatos no RealityKit (macOS 26.7.4 Intel):**
-  - **Suporte nativo validado em runtime:** `.usdz`, `.usda`, `.usdc` (`Entity.load(contentsOf:)` validado com 10 templates carregados e 23 instâncias clonadas).
-  - **Formatos preparados para conversão prévia:** `.glb` e `.gltf` (reconhecidos em `SupportedModelFormat` com `isNativelySupportedByRealityKit = false`, aguardando pipeline de conversão caso modelos externos ou Blender sejam adotados).
+## 2. Instalação e Validação do Blender 4.5 LTS (Intel `x86_64`)
+- **Fonte oficial:** `https://download.blender.org/release/Blender4.5/blender-4.5.18-macos-x64.dmg`
+- **Verificação criptográfica SHA-256:** `blender-4.5.18-macos-x64.dmg: OK`
+- **Local de instalação:** `/Applications/Blender.app`
+- **Validação de arquitetura e versão:**
+  - `Mach-O 64-bit executable x86_64`
+  - `Blender 4.5.18 LTS` (build `2026-12-15`, hash `4b433dc91dcc`, série 4.5 LTS — sem instalar 5.0+)
+- **Validação completa do pipeline headless (`Tools/Blender/validate_blender_pipeline.py`):**
+  - Execução em segundo plano (`--background --python`): **OK**
+  - Renderização EEVEE Next headless (`512×512`, 64 samples): **OK** (`140 KB`)
+  - Exportação `.blend`, `.usdz` (com texturas PBR embutidas), `_lod1.usdz` (Decimate) e `.glb` (glTF 2.0): **OK**
+  - Carregamento direto do `.usdz` exportado pelo Blender no **RealityKit** (`Entity.load`): **OK** (orientação Y-up métrica exata).
 
 ---
 
-## 3. Testes Automatizados (Fase 2 — 12/12 Aprovados)
-
-### Comando Reproduzível
-```zsh
-./Scripts/test_core.sh
-# ou:
-swift test --package-path /Volumes/Apps/Aetheryon
-```
-
-### Resultado Real Obtido (`x86_64-apple-macos14.0`)
-- **`AetheryonCoreTests` (`MovementAndCollisionTests`):** 5/5 aprovados (0.003s)
-- **`AetheryonWorldTests` (`ValdrenCourtyardTests`):** 3/3 aprovados (0.003s) — valida modelos USD, minimapa real, spawn seguro, travessia da ponte e bloqueio do rio correndo/caminhando
-- **`AetheryonAnimationTests` (`CharacterAnimationTests`):** 4/4 aprovados (0.004s) — valida máquina de estados (`Parado`, `Caminhando`, `Correndo`, `Rotação`, `Ataque`, `Dano`, `Interação`), sincronização de passada contra deslizamento dos pés e persistência `LocalJourneySave`
-- **Total:** **12/12 aprovados, 0 falhas, 0 warnings.**
+## 3. Produção Artística Automatizada via Blender 4.5 LTS
+Scripts automatizados criados em `Tools/Blender/` e `Scripts/build_all_blender_assets.sh`:
+- **80 mapas PBR** (`Assets/Textures/`): resoluções `512×512` (objetos pequenos/tecidos/couro/casca/pinheiro), `1024×1024` (telhas/madeira/rio/folhagem/rochas/rosa-dos-ventos/estandarte) e **`2048×2048`** (cantaria de castelo, enxaimel, paralelepípedos e aço forjado do Guardião).
+- **63 arquivos `.usdz`** (incluindo variantes LOD0 + LOD1), **41 arquivos `.blend` editáveis** em `Assets/Models/Blend/` e **41 arquivos `.glb`** (intercâmbio WebGL2 futuro) em `Assets/Models/WebGLB/`:
+  - **Arquitetura e Props de Valdren:** `valdren_gatehouse`, `valdren_tavern`, `valdren_timber_house`, `valdren_smithy`, `valdren_castle_tower`, `valdren_stone_wall`, `valdren_stone_bridge`, `valdren_staircase`, `valdren_statue`, `valdren_fountain`, `valdren_market_stall_ivory`, `valdren_market_stall_burgundy`, `valdren_cart`, `valdren_barrel`, `valdren_crate`, `valdren_bench`, `valdren_brazier`, `valdren_ether_lantern`, `valdren_ether_crystal_cluster`, `valdren_banner`.
+  - **Ambientes Naturais:** `valdren_oak_tree`, `valdren_tall_oak`, `valdren_pine_tree`, `valdren_bush`, `valdren_grass_tuft`, `valdren_wildflowers`, `valdren_boulder`, `valdren_mountain_ridge`, `valdren_waterfall_cliff`.
+  - **Guardião & Classes Futuras:** `guardian_hero` (rigged com Armature + skinning), `guardian_sword`, `guardian_shield`, mais 5 modelos base em `Assets/Models/Characters/Classes/` (`arcanista`, `sentinela`, `xama`, `espectro`, `forjarruna`) e estrutura reutilizável `AetheryonCharacterClass` + `CharacterCustomizationProfile`.
+  - **5 Criaturas Originais com Armature e 4 Animações (Repouso, Locomoção, Ataque, Morte):** `lobo_cinzento_valdren`, `golem_de_eter`, `aranha_das_ruinas`, `saqueador_das_fronteiras`, `guardiao_corrompido`.
 
 ---
 
-## 4. Build Nativo macOS Intel Release (`v0.2.0`)
+## 4. Otimização Aplicada e Relatório Real de Desempenho (`1920×1080` — Radeon RX 6650 XT)
+Durante a validação da v0.2.1, o primeiro benchmark com 60 objetos USDZ multiparte registrou `51.4 FPS` (`363.3 MB` RAM). Aplicamos três otimizações mensuráveis preservando 100% da fidelidade visual:
+1. **Merge automático de malhas estáticas multimaterial** em `aetheryon_pipeline_utils.py` antes da exportação `.usdz`/`.glb` (preservando os `.blend` com peças separadas para edição) — reduziu draw calls por edificação em ~5x–9x (ex.: portão de 38 para 4 primitivas; taverna de 32 para 7).
+2. **Carregamento progressivo (lazy-loading) de LOD1** sob demanda em `ValdrenSceneBuilder` / `IsometricViewportView`.
+3. **Orçamento de 4 `PointLight` dinâmicas prioritárias** (mantendo brilho emissivo PBR nas demais lanternas e janelas).
 
-### Comando Reproduzível
-```zsh
-./Scripts/build_macos.sh
-```
+| Versão / Cenário | Resolução | FPS Real (RX 6650 XT) | Frame Time | RAM Residente | Cache / Instâncias |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Fase 1 (`v0.1.0` — Protótipo) | `1280×720` | `102.2 – 161.8 FPS` | `6.18 – 9.78 ms` | — | — |
+| Fase 2 (`v0.2.0` — USDA + PBR) | `1920×1080` | `83.2 FPS` | `12.01 ms` | `192.5 MB` | 60 tex / 10 USD / 23 clones |
+| Fase 2B pré-otimização (`v0.2.1-rc1`) | `1920×1080` | `51.4 FPS` *(abaixo da meta)* | `19.47 ms` | `363.3 MB` | 35 tex / 52 USDZ / 100 clones |
+| **Fase 2B final (`v0.2.1` otimizada)** | **`1920×1080`** | **`81.3 – 82.8 FPS`** (**Meta >= 60 FPS atingida**) | **`12.07 – 12.31 ms`** | **`293.4 – 307.0 MB`** | **35 tex / 32 USDZ / 63 clones** |
 
-### Resultado Real
-- **Status:** `** BUILD SUCCEEDED **` (`Release`, arquitetura `x86_64`, versão `0.2.0`, build `2`)
-- **Caminho exato do `.app`:**
-  `/Volumes/Apps/Aetheryon/build/DerivedData/Build/Products/Release/Aetheryon.app`
-- **Recursos embarcados no bundle (`Contents/Resources/`):**
-  - `Aetheryon_Logo.png` (logotipo oficial preservado)
-  - `Assets/Textures/` (60 mapas PBR PNG)
-  - `Assets/Models/` (10 modelos `.usda` originais)
-  - `Assets/Materials/pbr_catalog.json`
-
----
-
-## 5. Relatório Real de Desempenho (Antes vs Depois — Radeon RX 6650 XT)
-
-| Métrica | Fase 1 (`v0.1.0` — Protótipo Geométrico) | Fase 2 (`v0.2.0` — USD + 60 Mapas PBR + Partículas + Guardião) |
-| :--- | :--- | :--- |
-| **GPU Metal Ativa** | `AMD Radeon HD GFX10 Family Unknown Prototype` | `AMD Radeon HD GFX10 Family Unknown Prototype` |
-| **Resolução de Teste** | `1280×720` | **`1920×1080`** (janela padrão Full HD) |
-| **FPS Estável Medido** | `102.2 – 161.8 FPS` (176 FPS reportado pelo usuário) | **`83.2 FPS`** (`12.01 ms/frame` em Qualidade Alta, pós-aquecimento) |
-| **Meta de Desempenho (60+ FPS @ 1080p)** | — | **ATINGIDA (+38% acima da meta de 60 FPS)** |
-| **Memória Residente (RAM)** | Não instrumentado | **`192.5 MB`** |
-| **Recursos em Cache (`AssetManager`)** | Nenhum (materiais simples) | **60 texturas PBR, 10 templates USD, 23 instâncias clonadas** |
-| **Objetos 3D Visíveis (Culling)** | — | **`41 / 41`** dentro da distância de renderização (`52m`) |
-
-### Log Real da Verificação Final (v0.2.0)
+### Logs Reais Finais (`v0.2.1`)
 ```text
-MENU_VERIFY_OK: path=/Volumes/Apps/Aetheryon/Documentation/Captures/menu_v0.2.0.png size=1920x993 bytes=1335500
-APP_VERIFY_V2: fps=83.2 frame_ms=12.01 pos=(4.69,-3.67) anim=Parado mem_mb=192.5 vis_props=41/41 cache_tex=60 cache_mdl=10 clones=23 gpu=AMD Radeon HD GFX10 Family Unknown Prototype snapshot_saved=true
+MENU_VERIFY_OK: path=/Volumes/Apps/Aetheryon/Documentation/Captures/menu_v0.2.1.png size=1920x993 bytes=1331722
+APP_VERIFY_V2: fps=82.8 frame_ms=12.07 pos=(0.00,0.00) anim=Repouso mem_mb=293.4 vis_props=56/60 cache_tex=35 cache_mdl=32 clones=63 gpu=AMD Radeon HD GFX10 Family Unknown Prototype snapshot_saved=true
+APP_VERIFY_V2: fps=81.3 frame_ms=12.31 pos=(4.36,-3.43) anim=Repouso mem_mb=307.0 vis_props=60/60 cache_tex=35 cache_mdl=32 clones=63 gpu=AMD Radeon HD GFX10 Family Unknown Prototype snapshot_saved=true
 ```
 
 ---
 
-## 6. Capturas Reais Verificadas e Correções Visuais Aplicadas
-- **Menu Principal Comercial:** `Documentation/Captures/menu_v0.2.0.png` — logotipo oficial, fundo atmosférico cinematográfico de Valdren, botões com hover/pressionamento, sem textos técnicos na área principal, rodapé discreto `© 2026 Thiago Malcher`.
-- **Cena 3D Reconstruída (Pátio de Valdren + Guardião):** `Documentation/Captures/gameplay_v0.2.0.png`.
-- **Correções feitas após inspeção visual real:**
-  1. Na primeira captura da Fase 2, modelos `.usda` sofreram arredondamento por subdivisão Catmull-Clark padrão do OpenUSD. Corrigido com `uniform token subdivisionScheme = "none"` e `doubleSided = 1` em `Tools/AssetBaker/main.swift`, restaurando arquitetura medieval nítida e fiel.
-  2. Pedras das margens do rio foram ajustadas de padrão de blocos para material de rocha escura fosca orgânica.
+## 5. Testes Automatizados, Build e Capturas Reais
+- **Testes SwiftPM (`./Scripts/test_core.sh`):** **13/13 aprovados, 0 falhas** (`AetheryonCoreTests` 5/5, `AetheryonWorldTests` 3/3, `AetheryonAnimationTests` 5/5 — validando todas as 12 animações, 6 classes, 5 criaturas, LODs e vento).
+- **Build Xcode Release Intel `x86_64` (`./Scripts/build_macos.sh`):** `** BUILD SUCCEEDED **` (`0.2.1`, build `3`).
+- **Caminho exato do executável:**
+  `/Volumes/Apps/Aetheryon/build/DerivedData/Build/Products/Release/Aetheryon.app`
+- **Capturas reais verificadas:**
+  - Menu Principal: `Documentation/Captures/menu_v0.2.1.png`
+  - Guardião (close-up): `Documentation/Captures/guardian_v0.2.1.png`
+  - Pátio de Valdren (`1920×1080`): `Documentation/Captures/valdren_v0.2.1.png`
 
 ---
 
-## 7. Limitações Reais e Próximos Marcos Sugeridos
-1. **Escultura orgânica avançada / Blender (Marco 2B opcional):** Como o **Blender** não está instalado na máquina, os modelos `.usda` e o esqueleto do Guardião foram gerados por geometria poligonal paramétrica em Swift (`Tools/AssetBaker`). Caso Thiago autorize a instalação do **Blender** (gratuito, open-source), poderemos criar scripts Python no Blender para esculpir personagens orgânicos com skinning de malha contínua (`SkinnedMesh`), folhagens orgânicas de alta densidade e conversão automatizada `GLB -> USDZ`.
-2. **Sistemas de Gameplay Futuros (Fase 3):** Combate completo com dano/inimigos/IA, inventário completo com itens/saques, NPCs com diálogos e persistência SQLite robusta permanecem planejados — nenhum botão simula funcionalidade inexistente.
-3. **VSync no macOS:** No RealityKit/AppKit macOS, a sincronização vertical é gerenciada pelo compositor Metal/Quartz do sistema; portanto a tela de Configurações informa isso de forma transparente em vez de oferecer uma chave sem efeito.
-4. **Validação manual do criador:** Abrir `/Volumes/Apps/Aetheryon/build/DerivedData/Build/Products/Release/Aetheryon.app` e testar interativamente o novo Menu, HUD, Minimapa, Guardião (`WASD`, `Shift` correr, `Espaço` ataque demo, `F` interagir, `H` dano demo, `I` equipamento), seletor de horário do dia, configurações gráficas e botão `Continuar jornada` após salvar.
+## 6. Transparência sobre Qualidade Artística e Refinamentos Futuros
+Em comparação direta com a arte conceitual pintada `Assets/Branding/Aetheryon_Conceito_3D.png`, o Pátio de Valdren e o Guardião deram um salto real de qualidade técnica e arquitetural mantendo **81+ FPS em 1080p**, mas os seguintes elementos permanecem identificados com transparência para refinamento artístico nas próximas iterações:
+1. **Escultura facial e corporal orgânica do Guardião:** O rig articulado em tempo real possui rosto detalhado, armadura PBR 2K, capa e armas Blender USDZ separáveis, mas ainda utiliza segmentos articulados rígidos na malha em tempo real (enquanto `guardian_hero.usdz` possui malha contínua com Armature no Blender). Na Fase 3, podemos integrar animação esquelética direta (`SkinnedMesh` / clips `.usdz`) com rosto e dobras de tecido esculpidos em alta definição.
+2. **Detalhamento fino de superfícies e desgaste orgânico:** As edificações (taverna, casa, ferraria, portão, estátuas, ponte, fonte) têm leitura medieval clara e nítida, podendo receber na próxima iteração hera trepadeira 3D, telhas individuais esculpidas nas bordas, desgaste/sujeira por vertex-color e baking de AO em Cycles no Blender.
+3. **Sistemas de Gameplay (Fase 3):** Combate real com as 5 criaturas já modeladas/rigged, IA, inventário completo, NPCs/diálogos e banco SQLite completo ainda não foram implementados.

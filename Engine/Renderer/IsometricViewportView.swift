@@ -7,22 +7,26 @@ import AetheryonCore
 import AetheryonWorld
 import AetheryonAnimation
 
-/// Ações pontuais enviadas da UI SwiftUI para o viewport 3D.
+/// Ponte de comandos da UI SwiftUI para o viewport 3D (incluindo todas as demonstrações de animação do Guardião).
 public final class ViewportCommandBridge: ObservableObject {
     @MainActor public var onZoomIn: (() -> Void)?
     @MainActor public var onZoomOut: (() -> Void)?
     @MainActor public var onResetCamera: (() -> Void)?
     @MainActor public var onFocusViewport: (() -> Void)?
-    @MainActor public var onTriggerAttackDemo: (() -> Void)?
-    @MainActor public var onTriggerHitDemo: (() -> Void)?
-    @MainActor public var onTriggerInteract: (() -> Void)?
+    @MainActor public var onTriggerAnimation: ((CharacterAnimationState) -> Void)?
     @MainActor public var onRequestSaveSnapshot: (() -> (Vec2, Double))?
 
     public init() {}
 }
 
-/// ARView customizada para macOS com controles completos do Guardião, configurações gráficas efetivas,
-/// LOD/culling por distância, oclusão seletiva e telemetria real de desempenho.
+/// Modo de verificação automatizada para capturas reais e benchmarks em hardware.
+public enum AutomatedVerifyMode: Equatable {
+    case fullScene1080p(outputPath: String)
+    case guardianCloseUp(outputPath: String)
+}
+
+/// ARView macOS com LOD0/LOD1, Frustum + Distance Culling, vento ambiental, ciclo dia/noite,
+/// oclusão seletiva com OpacityComponent e todas as 12 animações do Guardião.
 @MainActor
 public final class AetheryonARView: ARView {
     public var onPauseRequested: (() -> Void)?
@@ -31,9 +35,7 @@ public final class AetheryonARView: ARView {
     public var onTelemetryUpdate: ((SceneTelemetry) -> Void)?
 
     public var settings: RendererSettings = RendererSettings() {
-        didSet {
-            applySettingsChange(from: oldValue)
-        }
+        didSet { applySettingsChange(from: oldValue) }
     }
 
     private let zone: WorldZoneDefinition
@@ -57,10 +59,9 @@ public final class AetheryonARView: ARView {
     private var currentFPS: Double = 0
     private var currentFrameTimeMs: Double = 0
     private var elapsedTime: Float = 0
+    private var dayNightPhase: Float = 0.45
     private var occludedStates: [Bool] = []
     private var visiblePropsCount: Int = 0
-
-    // Suporte opcional à verificação automatizada via linha de comando (--verify-scene <path>)
     private var syntheticVerificationActive: Bool = false
 
     public init(
@@ -74,7 +75,7 @@ public final class AetheryonARView: ARView {
         self.collisionWorld = zone.collisionWorld
         self.settings = settings
         self.characterState = CharacterState(position: initialPosition, facingRadians: initialFacing)
-        self.cameraState = IsometricCameraState(targetPosition: initialPosition, zoomDistance: 27.0, minZoomDistance: 14.0, maxZoomDistance: 44.0)
+        self.cameraState = IsometricCameraState(targetPosition: initialPosition, zoomDistance: 27.5, minZoomDistance: 12.0, maxZoomDistance: 46.0)
         super.init(frame: frameRect)
         setupScene()
     }
@@ -84,7 +85,7 @@ public final class AetheryonARView: ARView {
         self.zone = defaultZone
         self.collisionWorld = defaultZone.collisionWorld
         self.characterState = CharacterState(position: defaultZone.spawnPoint)
-        self.cameraState = IsometricCameraState(targetPosition: defaultZone.spawnPoint, zoomDistance: 27.0, minZoomDistance: 14.0, maxZoomDistance: 44.0)
+        self.cameraState = IsometricCameraState(targetPosition: defaultZone.spawnPoint, zoomDistance: 27.5, minZoomDistance: 12.0, maxZoomDistance: 46.0)
         super.init(frame: frameRect)
         setupScene()
     }
@@ -118,45 +119,29 @@ public final class AetheryonARView: ARView {
     }
 
     public override func keyDown(with event: NSEvent) {
-        if event.keyCode == 53 { // Esc
-            pressedKeyCodes.removeAll()
-            onPauseRequested?()
+        switch event.keyCode {
+        case 53: pressedKeyCodes.removeAll(); onPauseRequested?(); return         // Esc
+        case 99: onToggleFPSRequested?(); return                                  // F3
+        case 34: onToggleInventoryRequested?(); return                            // I
+        case 15: resetCamera(); return                                            // R
+        case 24, 69: zoomIn(); return                                             // +
+        case 27, 78: zoomOut(); return                                            // -
+        case 49: triggerAnimation(.attackDemo); return                            // Espaço -> Ataque
+        case 11: triggerAnimation(.blockDemo); return                             // B -> Defesa
+        case 9:  triggerAnimation(.dodgeDemo); return                             // V -> Esquiva
+        case 3:  triggerAnimation(.interact); return                              // F -> Interação
+        case 4:  triggerAnimation(.hitReact); return                              // H -> Dano
+        case 7:  triggerAnimation(.equipWeaponDemo); return                       // X -> Equipar/Guardar Arma
+        case 40:                                                                  // K -> Morte / Levantar (Demo)
+            if animationController.currentState == .deathDemo {
+                triggerAnimation(.standUpDemo)
+            } else {
+                triggerAnimation(.deathDemo)
+            }
             return
+        default:
+            pressedKeyCodes.insert(event.keyCode)
         }
-        if event.keyCode == 99 { // F3
-            onToggleFPSRequested?()
-            return
-        }
-        if event.keyCode == 34 { // I -> Inventário / Equipamentos
-            onToggleInventoryRequested?()
-            return
-        }
-        if event.keyCode == 15 { // R -> Reset câmera
-            resetCamera()
-            return
-        }
-        if event.keyCode == 24 || event.keyCode == 69 { // + / =
-            zoomIn()
-            return
-        }
-        if event.keyCode == 27 || event.keyCode == 78 { // -
-            zoomOut()
-            return
-        }
-        if event.keyCode == 49 { // Espaço -> Ataque básico de demonstração
-            triggerAttackDemo()
-            return
-        }
-        if event.keyCode == 3 { // F -> Interação
-            triggerInteract()
-            return
-        }
-        if event.keyCode == 4 { // H -> Recebimento de dano (demonstração)
-            triggerHitDemo()
-            return
-        }
-
-        pressedKeyCodes.insert(event.keyCode)
     }
 
     public override func keyUp(with event: NSEvent) {
@@ -172,14 +157,29 @@ public final class AetheryonARView: ARView {
     public func zoomOut() { cameraState.applyZoom(delta: 2.2) }
     public func resetCamera() { cameraState.resetOrientation() }
     public func focusKeyboard() { window?.makeFirstResponder(self) }
-    public func triggerAttackDemo() { animationController.trigger(.attackDemo) }
-    public func triggerHitDemo() { animationController.trigger(.hitReact) }
-    public func triggerInteract() { animationController.trigger(.interact) }
+    public func triggerAnimation(_ state: CharacterAnimationState) { animationController.trigger(state) }
     public func currentCharacterSnapshot() -> (Vec2, Double) { (characterState.position, characterState.facingRadians) }
 
-    /// Verificação automatizada em hardware real (executa movimentação, ataque demo, mede FPS estável pós-aquecimento e captura PNG).
-    public func runAutomatedVerification(snapshotPath: String, completion: @escaping @MainActor (SceneTelemetry, Bool) -> Void) {
-        syntheticVerificationActive = true
+    /// Verificação automatizada em hardware real (1920x1080 gameplay ou close-up do Guardião).
+    public func runAutomatedVerification(mode: AutomatedVerifyMode, completion: @escaping @MainActor (SceneTelemetry, Bool) -> Void) {
+        let outputPath: String
+        switch mode {
+        case .fullScene1080p(let path):
+            outputPath = path
+            syntheticVerificationActive = true
+        case .guardianCloseUp(let path):
+            outputPath = path
+            syntheticVerificationActive = false
+            // Posiciona a câmera em close-up dramático frontal-isométrico sobre o Guardião na Rosa-dos-Ventos
+            characterState.position = Vec2(x: 0.0, z: 0.0)
+            characterState.facingRadians = 0.65
+            cameraState.targetPosition = Vec2(x: 0.0, z: 0.0)
+            cameraState.zoomDistance = 6.2
+            cameraState.pitchRadians = 24.0 * .pi / 180.0
+            cameraState.yawRadians = 0.65
+            syncCameraTransform()
+        }
+
         var steadyStartTime: CFTimeInterval = 0
         var steadyFrames = 0
         var warmupFrames = 0
@@ -193,11 +193,14 @@ public final class AetheryonARView: ARView {
             }
         }
 
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.55) { [weak self] in
-            self?.animationController.trigger(.attackDemo)
+        if case .fullScene1080p = mode {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.55) { [weak self] in
+                self?.animationController.trigger(.attackDemo)
+            }
         }
 
-        DispatchQueue.main.asyncAfter(deadline: .now() + 3.4) { [weak self] in
+        let waitDuration: Double = (mode == .guardianCloseUp(outputPath: outputPath)) ? 1.8 : 3.4
+        DispatchQueue.main.asyncAfter(deadline: .now() + waitDuration) { [weak self] in
             monitorSub.cancel()
             guard let self else { return }
             self.syntheticVerificationActive = false
@@ -212,7 +215,7 @@ public final class AetheryonARView: ARView {
                    let rep = NSBitmapImageRep(data: tiff),
                    let png = rep.representation(using: .png, properties: [:]) {
                     do {
-                        try png.write(to: URL(fileURLWithPath: snapshotPath))
+                        try png.write(to: URL(fileURLWithPath: outputPath))
                         saved = true
                     } catch {
                         saved = false
@@ -225,13 +228,13 @@ public final class AetheryonARView: ARView {
         }
     }
 
-    // MARK: - Setup e Configurações Gráficas Efetivas
+    // MARK: - Setup e Configurações Gráficas
 
     private func setupScene() {
         builtScene = ValdrenSceneBuilder.buildScene(zone: zone, settings: settings, assetManager: assetManager)
         ValdrenSceneBuilder.applyLightingPreset(settings.timeOfDay, shadowQuality: settings.shadowQuality, to: builtScene, on: self)
         occludedStates = Array(repeating: false, count: builtScene.occludableItems.count)
-        visiblePropsCount = builtScene.cullableProps.count
+        visiblePropsCount = builtScene.managedProps.count
         scene.addAnchor(builtScene.rootAnchor)
         syncCameraTransform()
         applyRenderScale()
@@ -273,7 +276,7 @@ public final class AetheryonARView: ARView {
         if !settings.enableObstacleOcclusion {
             for idx in builtScene.occludableItems.indices where occludedStates[idx] {
                 occludedStates[idx] = false
-                assetManager.applyPBRTexturesRecursively(to: builtScene.occludableItems[idx].entity, opacity: 1.0)
+                assetManager.setEntityOcclusionOpacity(builtScene.occludableItems[idx].entity, occluded: false)
             }
         }
     }
@@ -287,9 +290,9 @@ public final class AetheryonARView: ARView {
 
     private func currentDirectionalInput() -> (input: DirectionalInput, isRunning: Bool) {
         if syntheticVerificationActive {
-            if elapsedTime < 0.8 {
+            if elapsedTime < 0.75 {
                 return (DirectionalInput(up: true, right: true), false)
-            } else if elapsedTime < 1.45 {
+            } else if elapsedTime < 1.35 {
                 return (DirectionalInput(down: true, right: true), true)
             } else {
                 return (.idle, false)
@@ -305,12 +308,9 @@ public final class AetheryonARView: ARView {
     private func handleFrameUpdate() {
         let now = CACurrentMediaTime()
 
-        // Limite de FPS configurável (pacing de atualização quando != .unlimited)
         if settings.fpsLimit != .unlimited {
             let minInterval = 1.0 / Double(settings.fpsLimit.rawValue)
-            if (now - lastProcessedFrameTime) < (minInterval * 0.94) {
-                return
-            }
+            if (now - lastProcessedFrameTime) < (minInterval * 0.94) { return }
         }
         lastProcessedFrameTime = now
 
@@ -319,14 +319,19 @@ public final class AetheryonARView: ARView {
         let dt = min(max(rawDT, 0.0), 0.05)
         elapsedTime += Float(dt)
 
-        // Rotação orbital opcional da câmera: Q (12) / E (14)
         if settings.enableCameraRotation {
             let rotSpeed = 1.6
             if pressedKeyCodes.contains(12) { cameraState.rotateYaw(byRadians: -rotSpeed * dt) }
             if pressedKeyCodes.contains(14) { cameraState.rotateYaw(byRadians: rotSpeed * dt) }
         }
 
-        // 1. Simulação pura de movimento 8 direções + corrida + colisões (AetheryonCore)
+        // Ciclo contínuo opcional de Dia/Noite
+        if settings.autoDayNightCycle {
+            dayNightPhase = (dayNightPhase + Float(dt) * 0.015).truncatingRemainder(dividingBy: 1.0)
+            ValdrenSceneBuilder.applyDayNightPhase(dayNightPhase, shadowQuality: settings.shadowQuality, to: builtScene, on: self)
+        }
+
+        // 1. Simulação de movimento + colisões
         let (input, wantsRun) = currentDirectionalInput()
         simulator.step(
             state: &characterState,
@@ -337,7 +342,7 @@ public final class AetheryonARView: ARView {
             deltaTime: dt
         )
 
-        // 2. Máquina de estados de animação sincronizada com a velocidade real (AetheryonAnimation)
+        // 2. Máquina de estados (12 animações)
         let pose = animationController.update(
             horizontalSpeed: characterState.velocity.length,
             isRunning: characterState.isRunning,
@@ -345,7 +350,7 @@ public final class AetheryonARView: ARView {
             deltaTime: dt
         )
 
-        // 3. Aplica pose ao esqueleto articulado do Guardião
+        // 3. Aplica pose ao Guardião
         builtScene.guardianRig.apply(
             pose: pose,
             position: characterState.position,
@@ -353,22 +358,22 @@ public final class AetheryonARView: ARView {
             elapsedTime: elapsedTime
         )
 
-        // 4. Acompanhamento suave da câmera isométrica
+        // 4. Câmera isométrica
         cameraState.updateFollow(desiredTarget: characterState.position, deltaTime: dt)
         syncCameraTransform()
 
-        // 5. Luzes dinâmicas (braseiros, cristais de Éter, janelas) + leve ondulação do rio
-        updateDynamicLightsAndWater()
+        // 5. Luzes locais, água animada e vento ambiental em árvores/folhagem/estandartes
+        updateLightsWaterAndWind()
 
-        // 6. Oclusão seletiva de construções/árvores estritamente à frente do personagem
+        // 6. Oclusão seletiva com OpacityComponent
         if settings.enableObstacleOcclusion {
             updateSelectiveOcclusion()
         }
 
-        // 7. Culling por distância de renderização + LOD de objetos decorativos
-        updateDistanceCulling()
+        // 7. Otimização: Frustum Culling + Distance Culling + Troca Automática LOD0/LOD1
+        updateFrustumCullingAndLOD()
 
-        // 8. Telemetria real de FPS e memória (janela de 0.25s)
+        // 8. Telemetria real
         fpsWindowFrames += 1
         let windowElapsed = now - fpsWindowStart
         if windowElapsed >= 0.25 {
@@ -410,24 +415,30 @@ public final class AetheryonARView: ARView {
         )
     }
 
-    private func updateDynamicLightsAndWater() {
+    private func updateLightsWaterAndWind() {
         let nightBoost: Float = settings.timeOfDay == .etherNight ? 1.45 : (settings.timeOfDay == .sunset ? 1.2 : 1.0)
         for item in builtScene.animatedLights {
             switch item.kind {
-            case .brazierFire:
+            case .brazierFire, .forgeGlow:
                 let flicker = 1.0 + sin(elapsedTime * 8.5 + item.phase) * 0.13 + sin(elapsedTime * 14.2 + item.phase) * 0.06
                 item.light.light.intensity = item.baseIntensity * flicker * nightBoost
             case .etherLantern:
                 let pulse = 1.0 + sin(elapsedTime * 2.1 + item.phase) * 0.15
                 item.light.light.intensity = item.baseIntensity * pulse * nightBoost
             case .windowWarm:
-                let warm = settings.timeOfDay == .noon ? 0.35 : 1.35
-                item.light.light.intensity = item.baseIntensity * Float(warm)
+                let warm: Float = settings.timeOfDay == .noon ? 0.45 : 1.35
+                item.light.light.intensity = item.baseIntensity * warm
             }
         }
-        // Sutil oscilação vertical da superfície de água do rio
         if let water = builtScene.riverWaterEntity {
-            water.position.y = -1.42 + sin(elapsedTime * 1.6) * 0.025
+            water.position.y = -1.42 + sin(elapsedTime * 1.7) * 0.025
+        }
+        // Vento suave em árvores, arbustos, grama e estandartes
+        for prop in builtScene.managedProps where prop.swaysInWind && prop.container.isEnabled {
+            let sway = sin(elapsedTime * 1.55 + prop.windPhase) * 0.022
+            let baseQ = simd_quatf(angle: prop.baseRotationY, axis: [0, 1, 0])
+            let windQ = simd_quatf(angle: sway, axis: [0, 0, 1])
+            prop.container.orientation = baseQ * windQ
         }
     }
 
@@ -443,43 +454,69 @@ public final class AetheryonARView: ARView {
             let t = (camToProp.x * camToPlayer.x + camToProp.z * camToPlayer.z) / camToPlayerLenSq
             let nearest = camXZ + camToPlayer * min(max(t, 0.0), 1.0)
             let lateralDist = item.position.distance(to: nearest)
-            // Oclusão seletiva: só reduz opacidade quando o objeto realmente se interpõe entre câmera e Guardião
-            let shouldOcclude = t > 0.50 && t < 0.97 && lateralDist < item.radius
+            let shouldOcclude = t > 0.52 && t < 0.96 && lateralDist < item.radius
 
             if shouldOcclude != occludedStates[idx] {
                 occludedStates[idx] = shouldOcclude
-                assetManager.applyPBRTexturesRecursively(to: item.entity, opacity: shouldOcclude ? 0.30 : 1.0)
+                assetManager.setEntityOcclusionOpacity(item.entity, occluded: shouldOcclude)
             }
         }
     }
 
-    private func updateDistanceCulling() {
+    private func updateFrustumCullingAndLOD() {
+        let camXZ = cameraState.worldPosition.xz
         let playerXZ = characterState.position
+        let camForward = (playerXZ - camXZ).normalized
+
         let maxDist = settings.renderDistance
-        let detailDist = maxDist * (settings.qualityPreset == .low ? 0.55 : (settings.qualityPreset == .medium ? 0.72 : 0.92))
+        let detailDist = maxDist * (settings.qualityPreset == .low ? 0.52 : (settings.qualityPreset == .medium ? 0.72 : 0.94))
+        let lodSwitchDist: Double = settings.qualityPreset == .low ? 14.0 : (settings.qualityPreset == .medium ? 22.0 : 30.0)
         var visible = 0
 
-        for item in builtScene.cullableProps {
-            let d = playerXZ.distance(to: item.position)
-            let limit = item.isDetailProp ? detailDist : maxDist
-            let shouldShow = d <= limit
-            if item.entity.isEnabled != shouldShow {
-                item.entity.isEnabled = shouldShow
+        for prop in builtScene.managedProps {
+            let distToPlayer = playerXZ.distance(to: prop.position)
+            let limit = prop.isDetailProp ? detailDist : maxDist
+
+            // Frustum horizontal simplificado em relação à câmera (mantém objetos atrás apenas se muito próximos para sombras)
+            let toProp = prop.position - camXZ
+            let forwardDot = (toProp.x * camForward.x + toProp.z * camForward.z)
+            let inFrustum = forwardDot > -6.0 || distToPlayer < 10.0
+
+            let shouldShow = (distToPlayer <= limit) && inFrustum
+            if prop.container.isEnabled != shouldShow {
+                prop.container.isEnabled = shouldShow
             }
-            if shouldShow { visible += 1 }
+
+            if shouldShow {
+                visible += 1
+                if let lod1Path = prop.lod1ModelRelativePath {
+                    let wantLOD1 = distToPlayer > lodSwitchDist
+                    if wantLOD1 != prop.usingLOD1 {
+                        if wantLOD1 && prop.lod1Entity == nil,
+                           let loadedLod1 = assetManager.instantiateModel(relativePath: lod1Path) {
+                            prop.container.addChild(loadedLod1)
+                            prop.lod1Entity = loadedLod1
+                        }
+                        if let lod1 = prop.lod1Entity {
+                            prop.usingLOD1 = wantLOD1
+                            prop.lod0Entity.isEnabled = !wantLOD1
+                            lod1.isEnabled = wantLOD1
+                        }
+                    }
+                }
+            }
         }
         visiblePropsCount = visible
     }
 }
 
-/// Representação SwiftUI do viewport 3D isométrico do Aetheryon.
 public struct IsometricViewportView: NSViewRepresentable {
     public let zone: WorldZoneDefinition
     public let initialPosition: Vec2
     public let initialFacing: Double
     public let settings: RendererSettings
     public let commandBridge: ViewportCommandBridge
-    public let verifySnapshotPath: String?
+    public let verifyMode: AutomatedVerifyMode?
     public let onPauseRequested: () -> Void
     public let onToggleFPSRequested: () -> Void
     public let onToggleInventoryRequested: () -> Void
@@ -492,7 +529,7 @@ public struct IsometricViewportView: NSViewRepresentable {
         initialFacing: Double,
         settings: RendererSettings,
         commandBridge: ViewportCommandBridge,
-        verifySnapshotPath: String? = nil,
+        verifyMode: AutomatedVerifyMode? = nil,
         onPauseRequested: @escaping () -> Void,
         onToggleFPSRequested: @escaping () -> Void,
         onToggleInventoryRequested: @escaping () -> Void,
@@ -504,7 +541,7 @@ public struct IsometricViewportView: NSViewRepresentable {
         self.initialFacing = initialFacing
         self.settings = settings
         self.commandBridge = commandBridge
-        self.verifySnapshotPath = verifySnapshotPath
+        self.verifyMode = verifyMode
         self.onPauseRequested = onPauseRequested
         self.onToggleFPSRequested = onToggleFPSRequested
         self.onToggleInventoryRequested = onToggleInventoryRequested
@@ -529,13 +566,11 @@ public struct IsometricViewportView: NSViewRepresentable {
         commandBridge.onZoomOut = { [weak view] in view?.zoomOut() }
         commandBridge.onResetCamera = { [weak view] in view?.resetCamera() }
         commandBridge.onFocusViewport = { [weak view] in view?.focusKeyboard() }
-        commandBridge.onTriggerAttackDemo = { [weak view] in view?.triggerAttackDemo() }
-        commandBridge.onTriggerHitDemo = { [weak view] in view?.triggerHitDemo() }
-        commandBridge.onTriggerInteract = { [weak view] in view?.triggerInteract() }
+        commandBridge.onTriggerAnimation = { [weak view] state in view?.triggerAnimation(state) }
         commandBridge.onRequestSaveSnapshot = { [weak view] in view?.currentCharacterSnapshot() ?? (.zero, 0) }
 
-        if let verifyPath = verifySnapshotPath {
-            view.runAutomatedVerification(snapshotPath: verifyPath) { telemetry, saved in
+        if let mode = verifyMode {
+            view.runAutomatedVerification(mode: mode) { telemetry, saved in
                 onVerificationCompleted?(telemetry, saved)
             }
         }

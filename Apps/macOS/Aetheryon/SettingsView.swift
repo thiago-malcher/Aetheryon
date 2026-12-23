@@ -135,6 +135,7 @@ struct SettingsView: View {
                     Divider().overlay(AetheryonTheme.silver.opacity(0.16))
 
                     VStack(alignment: .leading, spacing: 10) {
+                        Toggle("Ciclo dinâmico de dia e noite automático", isOn: $appState.rendererSettings.autoDayNightCycle)
                         Toggle("Oclusão seletiva de paredes, telhados e árvores", isOn: $appState.rendererSettings.enableObstacleOcclusion)
                         Toggle("Rotação orbital opcional da câmera (Q / E)", isOn: $appState.rendererSettings.enableCameraRotation)
                         Toggle("Exibir painel técnico de diagnóstico e FPS (atalho F3)", isOn: $appState.rendererSettings.showFPSOverlay)
@@ -151,8 +152,8 @@ struct SettingsView: View {
                             .font(AetheryonTheme.titleFont(size: 14))
                             .foregroundColor(AetheryonTheme.goldAccent)
                         Text("• Mover (8 direções): WASD ou Setas  •  Correr: segurar Shift")
-                        Text("• Ataque (Demo): Espaço  •  Interagir: F  •  Dano (Demo): H  •  Inventário: I")
-                        Text("• Zoom: Scroll / + / -  •  Girar câmera: Q / E  •  Resetar câmera: R  •  FPS: F3  •  Pausa: Esc")
+                        Text("• Animações Demo: Espaço (Ataque) • B (Defesa) • V (Esquiva) • F (Interagir) • H (Dano) • X (Arma) • K (Morte/Levantar)")
+                        Text("• Zoom: Scroll / + / -  •  Girar câmera: Q / E  •  Resetar câmera: R  •  Equip.: I  •  FPS: F3  •  Pausa: Esc")
                     }
                     .font(AetheryonTheme.bodyFont(size: 11.8))
                     .foregroundColor(AetheryonTheme.silver.opacity(0.88))

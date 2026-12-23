@@ -1,5 +1,16 @@
 # CHANGELOG.md — Histórico de Alterações
 
+## [0.2.1] — 2026-12-23 (Fase 2B — Produção Gráfica Profissional Autônoma com Blender 4.5 LTS)
+### Adicionado
+- Instalação oficial validada do **Blender 4.5.18 LTS** (`x86_64`, SHA-256 verificado) e pipeline headless automatizado em Python (`Tools/Blender/` + `Scripts/build_all_blender_assets.sh`).
+- 80 mapas PBR em resoluções padronizadas (`512×512`, `1024×1024`, `2048×2048`), 41 arquivos-fonte `.blend`, 63 modelos `.usdz` (LOD0 + LOD1) para RealityKit e 41 arquivos `.glb` para futura versão WebGL2.
+- Conjunto arquitetural modular expandido de Valdren: Taverna com janelas em caixilhos iluminadas e placa suspensa, Ferraria com forja/bigorna, Casa em enxaimel, Portão fortificado com arco em aduelas, Muralha modular, Torre defensiva, Ponte arqueada de pedra, Escadaria, Estátuas monumentais, Fonte de Éter, 2 bancas de mercado, carroça com rodas raiadas, barris, caixotes, bancos, braseiros, lanternas e cristais de Éter.
+- Ambientes naturais: carvalhos variados, pinheiros, arbustos, grama, flores silvestres, rochas musgosas, cordilheira distante, cachoeira em penhasco e movimento suave de vento em vegetação e estandartes.
+- 5 criaturas originais com Armature e animações base (Repouso, Locomoção, Ataque, Morte) em `Assets/Models/Creatures/`: Lobo Cinzento de Valdren, Golem de Éter, Aranha das Ruínas, Saqueador das Fronteiras e Guardião Corrompido.
+- Guardião atualizado com rosto detalhado (olhos, sobrancelhas, nariz, cabelo, diadema), espada longa e escudo de Valdren esculpidos no Blender (`.usdz` separáveis com alternância mão/bainha dorsal) e todas as **12 animações** (`Repouso`, `Caminhada`, `Corrida`, `Rotação`, `Ataque`, `Defesa`, `Esquiva`, `Dano`, `Interação`, `Morte`, `Levantar`, `Equipar Arma`).
+- Arquitetura reutilizável das 6 classes (`AetheryonCharacterClass` + `CharacterCustomizationProfile`) com 5 modelos base iniciais em `Assets/Models/Characters/Classes/`.
+- Ciclo dinâmico opcional de Dia/Noite, partículas de fumaça de chaminé/forja e névoa de cachoeira, Frustum + Distance Culling, LOD0/LOD1 progressivo sob demanda e merge de malhas estáticas no export (otimizando o desempenho de `51.4 FPS` para **`81.3 – 82.8 FPS` em `1920×1080`** na Radeon RX 6650 XT).
+
 ## [0.2.0] — 2026-12-23 (Fase 2 — Evolução Gráfica Profissional)
 ### Adicionado
 - Pipeline modular de recursos 3D (`AetheryonAssetManager` + `Tools/AssetBaker/main.swift`) com cache de texturas, materiais e templates USD com instanciamento (`clone(recursive: true)`).

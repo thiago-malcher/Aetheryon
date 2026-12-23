@@ -27,7 +27,7 @@ struct AboutView: View {
                         Text("Aetheryon — Crônicas dos Reinos Perdidos")
                             .font(AetheryonTheme.titleFont(size: 20))
                             .foregroundColor(AetheryonTheme.ivory)
-                        Text("Versão 0.2.0 (Fase 2 — Evolução Gráfica 3D Isométrica) • Criador e Diretor: Thiago Malcher")
+                        Text("Versão 0.2.1 (Fase 2B — Pipeline Blender 4.5 LTS + 3D Isométrico) • Criador e Diretor: Thiago Malcher")
                             .font(AetheryonTheme.bodyFont(size: 12.5, weight: .medium))
                             .foregroundColor(AetheryonTheme.etherGlow)
                         Text("Copyright © 2026 Thiago Malcher. Projeto brasileiro (pt-BR). Todos os direitos reservados.")
@@ -45,7 +45,7 @@ struct AboutView: View {
                         Text("• Motor nativo macOS: Swift + SwiftUI/AppKit + RealityKit + Metal (arquitetura Intel x86_64)")
                         Text("• GPU Metal ativa: \(gpuInfo.deviceName)")
                         Text("• Recursos detectados: Metal 3 (\(gpuInfo.supportsMetal3 ? "Sim" : "Não")) • Família Mac2 (\(gpuInfo.supportsMac2 ? "Sim" : "Não")) • Raytracing HW (\(gpuInfo.supportsRaytracing ? "Sim" : "Não"))")
-                        Text("• Pipeline 3D: Modelos USD (.usda/.usdz) + texturas PBR de 5 canais (Albedo, Normal, Roughness, Metallic, AO) gerados originalmente em Tools/AssetBaker.")
+                        Text("• Pipeline 3D: Blender 4.5.18 LTS (scripts Python em Tools/Blender) gerando .blend, .usdz (LOD0/LOD1) para RealityKit e .glb para futura versão WebGL2, com mapas PBR 512/1024/2048.")
                     }
                     .font(AetheryonTheme.bodyFont(size: 12))
                     .foregroundColor(AetheryonTheme.ivory.opacity(0.9))

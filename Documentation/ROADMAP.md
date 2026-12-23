@@ -21,8 +21,8 @@
 - [x] Motor de iluminação por horário do dia, sombras configuráveis e partículas ambientais (`ParticleEmitterComponent`).
 - [x] Novo Menu Principal comercial, HUD original com minimapa real e configurações gráficas efetivas persistidas localmente.
 - [x] 12/12 testes automatizados aprovados, build Release Intel `x86_64`, benchmark real `1920×1080` (`83.2 FPS` na RX 6650 XT) e capturas reais verificadas.
-- **Marco 2B opcional (se Blender for autorizado):** Escultura orgânica e `SkinnedMesh` esquelético contínuo via scripts Python no Blender + pipeline `GLB -> USDZ`.
-- **Gate de validação:** Aguardar aprovação do criador antes de avançar para a Fase 3.
+- **Marco 2B (`v0.2.1`) — Concluído:** Instalação oficial do Blender 4.5.18 LTS Intel (`x86_64`), pipeline automatizado `.blend` -> `.usdz` (LOD0/LOD1) + `.glb`, 80 mapas PBR (512/1024/2048), arquitetura completa de Valdren (taverna, ferraria, casa, torre, portão, muralha, ponte, escadaria, estátuas, fonte, mercado, cachoeira), 12 animações do Guardião + armas separáveis USDZ, 6 classes estruturadas, 5 criaturas rigged, ciclo Dia/Noite, vento, Frustum+Distance culling e **81.3–82.8 FPS @ 1920×1080** na RX 6650 XT.
+- **Gate de validação:** Aguardar aprovação do criador na `v0.2.1` antes de avançar para a Fase 3.
 
 ## Fase 3 — Combate, Classes, Inventário e Progressão Local (v0.3.0) — *Planejado*
 - Sistema de combate tático isométrico (`Engine/Combat`), habilidades iniciais das classes, atributos e criaturas (`Engine/AI`).

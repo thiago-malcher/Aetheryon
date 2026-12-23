@@ -18,7 +18,7 @@ struct GamePlayView: View {
                 initialFacing: appState.activeJourney.facingRadians,
                 settings: appState.rendererSettings,
                 commandBridge: commandBridge,
-                verifySnapshotPath: appState.verifySnapshotPath,
+                verifyMode: appState.verifyMode,
                 onPauseRequested: { appState.togglePause() },
                 onToggleFPSRequested: { appState.toggleFPSOverlay() },
                 onToggleInventoryRequested: { appState.toggleInventoryPreview() },
@@ -112,44 +112,51 @@ struct GamePlayView: View {
 
                     Spacer()
 
-                    // Barra Central de Habilidades (honesta: slots ativos executam animações reais; slots futuros marcados como indisponíveis)
-                    HStack(spacing: 8) {
-                        skillSlotButton(key: "Espaço", icon: "bolt.horizontal.fill", label: "Golpe", isAvailable: true, isAccent: true) {
-                            commandBridge.onTriggerAttackDemo?()
+                    // Barra Central de Habilidades (honesta: demonstrações das 12 animações do Guardião + slots futuros da Fase 3)
+                    HStack(spacing: 7) {
+                        skillSlotButton(key: "Esp.", icon: "bolt.horizontal.fill", label: "Ataque", isAvailable: true, isAccent: true) {
+                            commandBridge.onTriggerAnimation?(.attackDemo)
                             commandBridge.onFocusViewport?()
                         }
-                        .help("Ataque básico de demonstração (animação do Guardião — sistema de combate completo previsto para Fase 3).")
+                        .help("Ataque básico (demonstração técnica — combate completo na Fase 3).")
+
+                        skillSlotButton(key: "B", icon: "shield.fill", label: "Defesa", isAvailable: true) {
+                            commandBridge.onTriggerAnimation?(.blockDemo)
+                            commandBridge.onFocusViewport?()
+                        }
+                        .help("Defesa com escudo de Valdren (demonstração técnica).")
+
+                        skillSlotButton(key: "V", icon: "wind", label: "Esquiva", isAvailable: true) {
+                            commandBridge.onTriggerAnimation?(.dodgeDemo)
+                            commandBridge.onFocusViewport?()
+                        }
+                        .help("Esquiva tática (demonstração técnica).")
 
                         skillSlotButton(key: "F", icon: "hand.raised.fill", label: "Interagir", isAvailable: true) {
-                            commandBridge.onTriggerInteract?()
+                            commandBridge.onTriggerAnimation?(.interact)
                             commandBridge.onFocusViewport?()
                         }
-                        .help("Animação de interação do personagem.")
+                        .help("Animação de interação.")
 
-                        skillSlotButton(key: "H", icon: "shield.lefthalf.filled", label: "Defesa", isAvailable: true) {
-                            commandBridge.onTriggerHitDemo?()
+                        skillSlotButton(key: "X", icon: "arrow.triangle.2.circlepath", label: "Arma", isAvailable: true) {
+                            commandBridge.onTriggerAnimation?(.equipWeaponDemo)
                             commandBridge.onFocusViewport?()
                         }
-                        .help("Demonstração de reação a impacto / bloqueio com escudo.")
+                        .help("Equipar ou guardar a espada separável nas costas (X).")
 
                         skillSlotButton(key: "4", icon: "lock.fill", label: "Fase 3", isAvailable: false) {}
                             .help("Habilidade de classe ainda indisponível (planejada para Fase 3).")
-
-                        skillSlotButton(key: "5", icon: "lock.fill", label: "Fase 3", isAvailable: false) {}
-                            .help("Habilidade de Éter ainda indisponível (planejada para Fase 3).")
 
                         Divider()
                             .frame(height: 36)
                             .overlay(AetheryonTheme.silver.opacity(0.25))
                             .padding(.horizontal, 2)
 
-                        // Botão de Inventário (abre prévia real dos equipamentos do Guardião)
                         skillSlotButton(key: "I", icon: "bag.fill", label: "Equip.", isAvailable: true) {
                             appState.toggleInventoryPreview()
                         }
-                        .help("Visualizar equipamento atual do Guardião (sistema completo de inventário previsto para Fase 3).")
+                        .help("Equipamentos separáveis do Guardião (inventário completo previsto para Fase 3).")
 
-                        // Menu de Pausa
                         skillSlotButton(key: "Esc", icon: "line.3.horizontal", label: "Menu", isAvailable: true) {
                             appState.togglePause()
                         }
@@ -165,15 +172,21 @@ struct GamePlayView: View {
                     Menu {
                         ForEach(TimeOfDayPreset.allCases) { tod in
                             Button(tod.rawValue) {
+                                appState.rendererSettings.autoDayNightCycle = false
                                 appState.rendererSettings.timeOfDay = tod
                                 commandBridge.onFocusViewport?()
                             }
                         }
+                        Divider()
+                        Button(appState.rendererSettings.autoDayNightCycle ? "✓ Ciclo Dinâmico Dia/Noite" : "Ciclo Dinâmico Dia/Noite") {
+                            appState.rendererSettings.autoDayNightCycle.toggle()
+                            commandBridge.onFocusViewport?()
+                        }
                     } label: {
                         HStack(spacing: 6) {
-                            Image(systemName: timeOfDayIcon(appState.rendererSettings.timeOfDay))
+                            Image(systemName: appState.rendererSettings.autoDayNightCycle ? "clock.arrow.circlepath" : timeOfDayIcon(appState.rendererSettings.timeOfDay))
                                 .foregroundColor(AetheryonTheme.goldAccent)
-                            Text(appState.rendererSettings.timeOfDay.rawValue)
+                            Text(appState.rendererSettings.autoDayNightCycle ? "Ciclo Dia/Noite" : appState.rendererSettings.timeOfDay.rawValue)
                                 .font(AetheryonTheme.bodyFont(size: 11.5, weight: .medium))
                                 .foregroundColor(AetheryonTheme.ivory)
                         }
@@ -608,9 +621,9 @@ private struct InventoryPreviewModal: View {
             Divider().overlay(AetheryonTheme.silver.opacity(0.2))
 
             VStack(alignment: .leading, spacing: 10) {
-                equipmentRow(slot: "Mão Direita", item: "Espada Longa de Aço Forjado", detail: "Modelo 3D separável (guardian_sword.usda)")
-                equipmentRow(slot: "Mão Esquerda", item: "Escudo de Valdren", detail: "Modelo 3D separável (guardian_shield.usda)")
-                equipmentRow(slot: "Armadura", item: "Couraça de Aço & Capa de Éter", detail: "Materiais PBR com normal/roughness/metallic")
+                equipmentRow(slot: "Mão Direita", item: "Espada Longa de Aço Forjado", detail: "Modelo 3D separável Blender USDZ (guardian_sword.usdz — tecla X equipa/guarda)")
+                equipmentRow(slot: "Mão Esquerda", item: "Escudo de Valdren", detail: "Modelo 3D separável Blender USDZ (guardian_shield.usdz)")
+                equipmentRow(slot: "Armadura", item: "Couraça de Aço & Capa de Éter", detail: "Texturas PBR 2K (Albedo, Normal, Roughness, Metallic, AO)")
             }
 
             Divider().overlay(AetheryonTheme.silver.opacity(0.2))
