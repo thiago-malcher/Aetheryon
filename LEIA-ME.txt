@@ -1,0 +1,8 @@
+AETHERYON — CRÔNICAS DOS REINOS PERDIDOS
+Criador: Thiago Malcher
+
+Extraia este pacote diretamente em /Volumes/Apps/Aetheryon sem substituir arquivos existentes.
+Abra essa pasta no Antigravity e envie:
+Leia integralmente Documentation/PROMPT_MESTRE.md e execute somente a fase 1. Use os arquivos de Assets/Branding como identidade visual e referência. Preserve todos os arquivos existentes. Compile e teste antes de informar a conclusão.
+
+Conteúdo: logo PNG original, conceito de gameplay PNG (arte de referência, não jogo executável), prompt mestre.

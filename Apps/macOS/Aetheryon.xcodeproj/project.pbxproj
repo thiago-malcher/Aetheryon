@@ -1,0 +1,316 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		AE0100010001000100000001 /* AetheryonApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE0200010001000100000001 /* AetheryonApp.swift */; };
+		AE0100010001000100000002 /* AetheryonAppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE0200010001000100000002 /* AetheryonAppState.swift */; };
+		AE0100010001000100000003 /* AetheryonTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE0200010001000100000003 /* AetheryonTheme.swift */; };
+		AE0100010001000100000004 /* MainMenuView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE0200010001000100000004 /* MainMenuView.swift */; };
+		AE0100010001000100000005 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE0200010001000100000005 /* SettingsView.swift */; };
+		AE0100010001000100000006 /* AboutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE0200010001000100000006 /* AboutView.swift */; };
+		AE0100010001000100000007 /* GamePlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE0200010001000100000007 /* GamePlayView.swift */; };
+		AE0100010001000100000008 /* Aetheryon_Logo.png in Resources */ = {isa = PBXBuildFile; fileRef = AE0200010001000100000009 /* Aetheryon_Logo.png */; };
+		AE0100010001000100000010 /* AetheryonCore in Frameworks */ = {isa = PBXBuildFile; productRef = AE0900010001000100000001 /* AetheryonCore */; };
+		AE0100010001000100000011 /* AetheryonWorld in Frameworks */ = {isa = PBXBuildFile; productRef = AE0900010001000100000002 /* AetheryonWorld */; };
+		AE0100010001000100000012 /* AetheryonRenderer in Frameworks */ = {isa = PBXBuildFile; productRef = AE0900010001000100000003 /* AetheryonRenderer */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		AE0200010001000100000000 /* Aetheryon.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Aetheryon.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AE0200010001000100000001 /* AetheryonApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AetheryonApp.swift; sourceTree = "<group>"; };
+		AE0200010001000100000002 /* AetheryonAppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AetheryonAppState.swift; sourceTree = "<group>"; };
+		AE0200010001000100000003 /* AetheryonTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AetheryonTheme.swift; sourceTree = "<group>"; };
+		AE0200010001000100000004 /* MainMenuView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainMenuView.swift; sourceTree = "<group>"; };
+		AE0200010001000100000005 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		AE0200010001000100000006 /* AboutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutView.swift; sourceTree = "<group>"; };
+		AE0200010001000100000007 /* GamePlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GamePlayView.swift; sourceTree = "<group>"; };
+		AE0200010001000100000008 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		AE0200010001000100000009 /* Aetheryon_Logo.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = Aetheryon_Logo.png; path = ../../Assets/Branding/Aetheryon_Logo.png; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		AE0300010001000100000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AE0100010001000100000010 /* AetheryonCore in Frameworks */,
+				AE0100010001000100000011 /* AetheryonWorld in Frameworks */,
+				AE0100010001000100000012 /* AetheryonRenderer in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		AE0400010001000100000001 = {
+			isa = PBXGroup;
+			children = (
+				AE0400010001000100000002 /* Aetheryon */,
+				AE0400010001000100000003 /* Branding */,
+				AE0400010001000100000004 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		AE0400010001000100000002 /* Aetheryon */ = {
+			isa = PBXGroup;
+			children = (
+				AE0200010001000100000001 /* AetheryonApp.swift */,
+				AE0200010001000100000002 /* AetheryonAppState.swift */,
+				AE0200010001000100000003 /* AetheryonTheme.swift */,
+				AE0200010001000100000004 /* MainMenuView.swift */,
+				AE0200010001000100000005 /* SettingsView.swift */,
+				AE0200010001000100000006 /* AboutView.swift */,
+				AE0200010001000100000007 /* GamePlayView.swift */,
+				AE0200010001000100000008 /* Info.plist */,
+			);
+			path = Aetheryon;
+			sourceTree = "<group>";
+		};
+		AE0400010001000100000003 /* Branding */ = {
+			isa = PBXGroup;
+			children = (
+				AE0200010001000100000009 /* Aetheryon_Logo.png */,
+			);
+			name = Branding;
+			sourceTree = "<group>";
+		};
+		AE0400010001000100000004 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				AE0200010001000100000000 /* Aetheryon.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		AE0500010001000100000001 /* Aetheryon */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AE0700010001000100000002 /* Build configuration list for PBXNativeTarget "Aetheryon" */;
+			buildPhases = (
+				AE0600010001000100000001 /* Sources */,
+				AE0300010001000100000001 /* Frameworks */,
+				AE0600010001000100000002 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Aetheryon;
+			packageProductDependencies = (
+				AE0900010001000100000001 /* AetheryonCore */,
+				AE0900010001000100000002 /* AetheryonWorld */,
+				AE0900010001000100000003 /* AetheryonRenderer */,
+			);
+			productName = Aetheryon;
+			productReference = AE0200010001000100000000 /* Aetheryon.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		AE0800010001000100000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2650;
+				LastUpgradeCheck = 2650;
+				TargetAttributes = {
+					AE0500010001000100000001 = {
+						CreatedOnToolsVersion = 26.5;
+					};
+				};
+			};
+			buildConfigurationList = AE0700010001000100000001 /* Build configuration list for PBXProject "Aetheryon" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = "pt-BR";
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				"pt-BR",
+				Base,
+			);
+			mainGroup = AE0400010001000100000001;
+			packageReferences = (
+				AE0A00010001000100000001 /* XCLocalSwiftPackageReference "../.." */,
+			);
+			productRefGroup = AE0400010001000100000004 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				AE0500010001000100000001 /* Aetheryon */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		AE0600010001000100000002 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AE0100010001000100000008 /* Aetheryon_Logo.png in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		AE0600010001000100000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AE0100010001000100000001 /* AetheryonApp.swift in Sources */,
+				AE0100010001000100000002 /* AetheryonAppState.swift in Sources */,
+				AE0100010001000100000003 /* AetheryonTheme.swift in Sources */,
+				AE0100010001000100000004 /* MainMenuView.swift in Sources */,
+				AE0100010001000100000005 /* SettingsView.swift in Sources */,
+				AE0100010001000100000006 /* AboutView.swift in Sources */,
+				AE0100010001000100000007 /* GamePlayView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		AE0B00010001000100000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		AE0B00010001000100000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		AE0B00010001000100000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = x86_64;
+				CODE_SIGN_IDENTITY = "-";
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_REGION = "pt-BR";
+				ENABLE_HARDENED_RUNTIME = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Aetheryon/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.thiagomalcher.aetheryon;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		AE0B00010001000100000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = x86_64;
+				CODE_SIGN_IDENTITY = "-";
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_REGION = "pt-BR";
+				ENABLE_HARDENED_RUNTIME = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Aetheryon/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.thiagomalcher.aetheryon;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		AE0700010001000100000001 /* Build configuration list for PBXProject "Aetheryon" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AE0B00010001000100000001 /* Debug */,
+				AE0B00010001000100000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AE0700010001000100000002 /* Build configuration list for PBXNativeTarget "Aetheryon" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AE0B00010001000100000003 /* Debug */,
+				AE0B00010001000100000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		AE0A00010001000100000001 /* XCLocalSwiftPackageReference "../.." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../..;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		AE0900010001000100000001 /* AetheryonCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AE0A00010001000100000001 /* XCLocalSwiftPackageReference "../.." */;
+			productName = AetheryonCore;
+		};
+		AE0900010001000100000002 /* AetheryonWorld */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AE0A00010001000100000001 /* XCLocalSwiftPackageReference "../.." */;
+			productName = AetheryonWorld;
+		};
+		AE0900010001000100000003 /* AetheryonRenderer */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AE0A00010001000100000001 /* XCLocalSwiftPackageReference "../.." */;
+			productName = AetheryonRenderer;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = AE0800010001000100000001 /* Project object */;
+}
