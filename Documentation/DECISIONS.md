@@ -40,3 +40,9 @@
 - **Status:** Aprovado e Validado
 - **Decisão:** Instalar oficialmente **Blender 4.5.18 LTS** (`macos-x64`, sem adotar 5.0+) como ferramenta offline de produção automatizada via scripts Python (`Tools/Blender/`). Preservar todos os arquivos `.blend` com peças separadas para edição futura, mesclar malhas estáticas multimaterial antes do export `.usdz`/`.glb` para reduzir draw calls em 5x–9x, gerar LOD1 via Decimate sob demanda e manter o RealityKit + Metal como único motor de renderização nativo macOS.
 - **Evidência:** 63 arquivos `.usdz`, 41 `.blend`, 41 `.glb`, 13/13 testes aprovados e **81.3–82.8 FPS em 1920×1080** na Radeon RX 6650 XT.
+
+## ADR-008 — Texturas PBR CC0 2K, HDRI IBL Nativo e SkinnedMesh Esquelético no RealityKit (Fase 2C)
+- **Data:** 2026-12-23
+- **Status:** Validado tecnicamente (aguardando revisão artística do criador)
+- **Decisão:** Adotar texturas ambientais genéricas photoscanned CC0 2K e mapas HDRI 2K CC0 (Poly Haven, procedência em `Assets/Textures/CC0/PROVENANCE_CC0.json`) carregados no RealityKit via `EnvironmentResource(equirectangular:)` (macOS 15+); migrar o Guardião para `SkinnedMesh` + `Armature` contínuos com clipes esqueléticos `.usdz` leves (`export_textures=False` nos clipes secundários) e solo contínuo orgânico (`valdren_ground.usdz`).
+- **Lição Aprendida (Honestidade Artística):** O pipeline técnico de skinning e PBR/HDRI atingiu **67.9 FPS @ 1920×1080**, mas a modelagem humana inteiramente via script Python no Blender atingiu seu limite estético para rostos e anatomia em close-up; recomenda-se integrar **MPFB2 (MakeHuman CC0)** dentro do Blender 4.5 LTS + animações Mixamo gratuitas para a próxima elevação de personagens antes de qualquer serviço pago.

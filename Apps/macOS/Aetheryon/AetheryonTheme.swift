@@ -42,6 +42,19 @@ enum AetheryonTheme {
         }
         return nil
     }
+
+    static func loadMenuBackgroundArt() -> NSImage? {
+        if let url = Bundle.main.url(forResource: "Aetheryon_Menu_BG", withExtension: "png"),
+           let image = NSImage(contentsOf: url) {
+            return image
+        }
+        let fallbackPath = "/Volumes/Apps/Aetheryon/Assets/Branding/Aetheryon_Menu_BG.png"
+        if FileManager.default.fileExists(atPath: fallbackPath),
+           let image = NSImage(contentsOfFile: fallbackPath) {
+            return image
+        }
+        return nil
+    }
 }
 
 /// Botão comercial com estado real de hover, pressionamento, brilho sutil em Éter/prata e transições suaves.

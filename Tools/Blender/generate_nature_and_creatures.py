@@ -26,15 +26,15 @@ import aetheryon_pipeline_utils as U
 
 def nature_mats():
     return {
-        "bark": U.make_pbr_material("OakBarkPBR", texture_set="bark_oak", roughness=0.88),
-        "leaf": U.make_pbr_material("OakLeafPBR", texture_set="foliage_leaf", roughness=0.80),
-        "leaf_autumn": U.make_pbr_material("AutumnLeafPBR", texture_set="foliage_leaf", base_color=(0.36, 0.46, 0.18, 1), roughness=0.82),
-        "pine": U.make_pbr_material("PineNeedlePBR", texture_set="pine_needle", roughness=0.82),
-        "rock": U.make_pbr_material("MossyRockPBR", texture_set="mossy_rock", roughness=0.86),
-        "mountain": U.make_pbr_material("MountainStonePBR", texture_set="mossy_rock", base_color=(0.24, 0.28, 0.34, 1), roughness=0.90),
-        "water": U.make_pbr_material("WaterfallWaterPBR", texture_set="river_water", roughness=0.08, emissive_color=(0.08, 0.45, 0.52), emissive_strength=0.65),
-        "flower_p": U.make_pbr_material("WildflowerPurple", base_color=(0.52, 0.28, 0.74, 1), roughness=0.75),
-        "flower_g": U.make_pbr_material("WildflowerGold", base_color=(0.88, 0.72, 0.24, 1), roughness=0.75),
+        "bark": U.make_pbr_material("OakBarkCC0", texture_set="bark_cc0", roughness=0.90),
+        "leaf": U.make_pbr_material("OakLeafPBR", texture_set="foliage_leaf", roughness=0.84),
+        "leaf_autumn": U.make_pbr_material("AutumnLeafPBR", texture_set="foliage_leaf", base_color=(0.34, 0.42, 0.16, 1), roughness=0.85),
+        "pine": U.make_pbr_material("PineNeedlePBR", texture_set="pine_needle", roughness=0.86),
+        "rock": U.make_pbr_material("MossyRockCC0", texture_set="rock_cc0", roughness=0.88),
+        "mountain": U.make_pbr_material("MountainStoneCC0", texture_set="rock_cc0", base_color=(0.24, 0.27, 0.32, 1), roughness=0.92),
+        "water": U.make_pbr_material("WaterfallWaterPBR", texture_set="river_water", roughness=0.09, emissive_color=(0.06, 0.36, 0.42), emissive_strength=0.45),
+        "flower_p": U.make_pbr_material("WildflowerPurple", base_color=(0.46, 0.25, 0.66, 1), roughness=0.78),
+        "flower_g": U.make_pbr_material("WildflowerGold", base_color=(0.82, 0.66, 0.22, 1), roughness=0.78),
     }
 
 

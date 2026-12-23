@@ -1,5 +1,15 @@
 # CHANGELOG.md — Histórico de Alterações
 
+## [0.2.2] — 2026-12-23 (Fase 2C — Refinamento Artístico: SkinnedMesh Real, PBR CC0 2K, HDRI IBL e Menu Cinematográfico)
+### Adicionado e Aprimorado
+- **Guardião com Malha Contínua + Skinning Real no RealityKit:** Substituição do boneco segmentado rígido por `guardian_skinned_idle.usdz` (malha anatômica contínua + Armature + pesos de deformação) e 4 clipes esqueléticos leves (`walk`, `run`, `attack`, `block`) reproduzidos nativamente via `playAnimation`, com sombra de contato sob as botas e anel de Éter refinado.
+- **Texturas PBR Photoscanned CC0 2K (Poly Haven — 10 conjuntos, 41 mapas JPG):** Calçamento irregular (`cobblestone_floor_04`), cantaria (`stone_wall`), reboco envelhecido (`rough_plaster_brick`), ardósia (`roof_slates_02`), madeira envelhecida (`weathered_brown_planks`), couro (`brown_leather`), aço escovado (`metal_plate`), terra/musgo (`forest_floor`), casca (`bark_brown_02`) e rocha (`rock_05`), com procedência integral registrada em `Assets/Textures/CC0/PROVENANCE_CC0.json` e `THIRD_PARTY_NOTICES.md`.
+- **Iluminação Cinematográfica com HDRI IBL Real (`EnvironmentResource(equirectangular:)`):** 3 mapas HDRI 2K CC0 em `Assets/Lighting/` (`valdren_day_cc0.hdr`, `valdren_sunset_cc0.hdr`, `valdren_night_cc0.hdr`), contraste solar revisado com sombras direcionais nítidas e cena noturna real com luar azulado refletindo nos paralelepípedos e brilho quente nos braseiros/janelas/cristais de Éter.
+- **Refinamento do Pátio de Valdren:** Solo contínuo orgânico com suaves desníveis (`valdren_ground.usdz`), manchas de terra e musgo, mosaico central reduzido e integrado ao piso (eliminando aparência de tabuleiro), trepadeiras 3D orgânicas rentes às paredes (`valdren_ivy_vine.usdz`) e canteiros em pedra (`valdren_garden_planter.usdz`).
+- **Câmera Isométrica Cinematográfica:** Inclinação reduzida para `31°`, distância padrão `22.5m` (`11...38m`) e FOV `27°`, valorizando fachadas e profundidade sem perder leitura tática.
+- **Menu Principal Cinematográfico:** Substituição das silhuetas geométricas por arte pictórica original de Valdren ao crepúsculo (`Assets/Branding/Aetheryon_Menu_BG.png`, uso exclusivo no menu), logotipo oficial, vinheta de legibilidade, partículas sutis e rodapé `© 2026 Thiago Malcher` enquadrado em qualquer resolução.
+- **Suíte Comparativa Automatizada (`--verify-suite`):** 7 capturas reais da `v0.2.2` validadas visualmente (menu, Guardião aproximado, distância normal, praça, fachadas, vegetação e cena noturna), **13/13 testes aprovados** e **`67.9 FPS` (`14.72 ms`) em `1920×1080` Qualidade Alta** na Radeon RX 6650 XT (`384.3 MB` RAM).
+
 ## [0.2.1] — 2026-12-23 (Fase 2B — Produção Gráfica Profissional Autônoma com Blender 4.5 LTS)
 ### Adicionado
 - Instalação oficial validada do **Blender 4.5.18 LTS** (`x86_64`, SHA-256 verificado) e pipeline headless automatizado em Python (`Tools/Blender/` + `Scripts/build_all_blender_assets.sh`).

@@ -27,24 +27,24 @@ import aetheryon_pipeline_utils as U
 
 def shared_mats():
     return {
-        "stone": U.make_pbr_material("CastleStonePBR", texture_set="castle_stone", roughness=0.80, uv_scale=(1.2, 1.2)),
-        "stone_trim": U.make_pbr_material("LightStonePBR", texture_set="castle_stone", base_color=(0.62, 0.63, 0.64, 1), roughness=0.72, uv_scale=(1.0, 1.0)),
-        "moss_stone": U.make_pbr_material("MossyStonePBR", texture_set="mossy_rock", roughness=0.84, uv_scale=(1.0, 1.0)),
-        "plaster": U.make_pbr_material("PlasterTimberPBR", texture_set="plaster_timber", roughness=0.85, uv_scale=(1.2, 1.0)),
-        "wood": U.make_pbr_material("DarkWoodPBR", texture_set="dark_wood", roughness=0.78, uv_scale=(1.4, 1.4)),
-        "roof": U.make_pbr_material("SlateRoofPBR", texture_set="slate_roof", roughness=0.66, uv_scale=(2.2, 2.2)),
-        "iron": U.make_pbr_material("ForgedIronPBR", base_color=(0.15, 0.17, 0.20, 1), roughness=0.40, metallic=0.86),
-        "steel": U.make_pbr_material("ForgedSteelPBR", texture_set="forged_steel", roughness=0.28, metallic=0.88),
-        "gold": U.make_pbr_material("ValdrenGoldPBR", base_color=(0.82, 0.67, 0.30, 1), roughness=0.28, metallic=0.86),
-        "banner": U.make_pbr_material("BannerEtherPBR", texture_set="banner_ether", roughness=0.76, uv_scale=(1.0, 1.0)),
-        "awning_ivory": U.make_pbr_material("AwningIvoryPBR", texture_set="awning_ivory", roughness=0.88, uv_scale=(1.0, 1.0)),
-        "awning_burgundy": U.make_pbr_material("AwningBurgundyPBR", texture_set="awning_burgundy", roughness=0.88, uv_scale=(1.0, 1.0)),
-        "window": U.make_pbr_material("WarmWindowGlow", base_color=(1.0, 0.80, 0.42, 1), roughness=0.18, emissive_color=(1.0, 0.68, 0.22), emissive_strength=2.2),
-        "fire": U.make_pbr_material("BrazierFireGlow", base_color=(1.0, 0.56, 0.14, 1), roughness=0.20, emissive_color=(1.0, 0.46, 0.08), emissive_strength=3.8),
-        "ether": U.make_pbr_material("EtherCrystalGlow", base_color=(0.06, 0.80, 0.86, 1), roughness=0.12, metallic=0.10, emissive_color=(0.08, 0.88, 0.94), emissive_strength=3.4),
-        "water": U.make_pbr_material("FountainWaterPBR", texture_set="river_water", roughness=0.08, metallic=0.15, emissive_color=(0.02, 0.22, 0.26), emissive_strength=0.45),
-        "foliage": U.make_pbr_material("WindowFoliagePBR", texture_set="foliage_leaf", roughness=0.82),
-        "flower": U.make_pbr_material("FlowerBoxPurple", base_color=(0.48, 0.28, 0.68, 1), roughness=0.78),
+        "stone": U.make_pbr_material("CastleStoneCC0", texture_set="castle_stone_cc0", roughness=0.86, metallic=0.02, uv_scale=(1.4, 1.4)),
+        "stone_trim": U.make_pbr_material("LightStoneCC0", texture_set="castle_stone_cc0", base_color=(0.66, 0.65, 0.62, 1), roughness=0.80, metallic=0.02, uv_scale=(1.1, 1.1)),
+        "moss_stone": U.make_pbr_material("MossyStoneCC0", texture_set="rock_cc0", roughness=0.88, metallic=0.02, uv_scale=(1.3, 1.3)),
+        "plaster": U.make_pbr_material("PlasterCC0", texture_set="plaster_cc0", roughness=0.88, metallic=0.0, uv_scale=(1.4, 1.2)),
+        "wood": U.make_pbr_material("AgedWoodCC0", texture_set="aged_wood_cc0", roughness=0.82, metallic=0.02, uv_scale=(1.6, 1.6)),
+        "roof": U.make_pbr_material("SlateRoofCC0", texture_set="roof_slate_cc0", roughness=0.76, metallic=0.03, uv_scale=(2.4, 2.4)),
+        "iron": U.make_pbr_material("ForgedIronCC0", texture_set="steel_cc0", base_color=(0.18, 0.20, 0.22, 1), roughness=0.52, metallic=0.80, uv_scale=(1.5, 1.5)),
+        "steel": U.make_pbr_material("ForgedSteelCC0", texture_set="steel_cc0", roughness=0.42, metallic=0.84, uv_scale=(1.5, 1.5)),
+        "gold": U.make_pbr_material("ValdrenAgedGold", base_color=(0.72, 0.58, 0.28, 1), roughness=0.38, metallic=0.82),
+        "banner": U.make_pbr_material("BannerEtherPBR", texture_set="banner_ether", roughness=0.82, uv_scale=(1.0, 1.0)),
+        "awning_ivory": U.make_pbr_material("AwningIvoryPBR", texture_set="awning_ivory", roughness=0.90, uv_scale=(1.0, 1.0)),
+        "awning_burgundy": U.make_pbr_material("AwningBurgundyPBR", texture_set="awning_burgundy", roughness=0.90, uv_scale=(1.0, 1.0)),
+        "window": U.make_pbr_material("WarmWindowGlow", base_color=(0.95, 0.62, 0.24, 1), roughness=0.22, emissive_color=(1.0, 0.58, 0.18), emissive_strength=1.15),
+        "fire": U.make_pbr_material("BrazierFireGlow", base_color=(1.0, 0.52, 0.12, 1), roughness=0.24, emissive_color=(1.0, 0.44, 0.08), emissive_strength=2.8),
+        "ether": U.make_pbr_material("EtherCrystalGlow", base_color=(0.06, 0.72, 0.78, 1), roughness=0.16, metallic=0.08, emissive_color=(0.08, 0.80, 0.86), emissive_strength=2.4),
+        "water": U.make_pbr_material("FountainWaterPBR", texture_set="river_water", roughness=0.10, metallic=0.12, emissive_color=(0.02, 0.18, 0.22), emissive_strength=0.32),
+        "foliage": U.make_pbr_material("WindowFoliagePBR", texture_set="foliage_leaf", roughness=0.84),
+        "flower": U.make_pbr_material("FlowerBoxPurple", base_color=(0.44, 0.24, 0.62, 1), roughness=0.82),
     }
 
 
@@ -250,7 +250,7 @@ def build_stone_wall():
 def build_stone_bridge():
     U.reset_scene()
     M = shared_mats()
-    cobble = U.make_pbr_material("BridgeCobblePBR", texture_set="cobblestone", roughness=0.82, uv_scale=(3.0, 1.5))
+    cobble = U.make_pbr_material("BridgeCobbleCC0", texture_set="cobblestone_cc0", roughness=0.84, uv_scale=(2.6, 1.3))
     U.create_box("BridgeDeck", (11.2, 5.0, 0.48), (0, 0, -0.24), mat=cobble, bevel=0.03)
     # Guardas laterais com capitel chanfrado
     for sy in (-2.38, 2.38):

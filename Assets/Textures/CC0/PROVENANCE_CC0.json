@@ -1,0 +1,151 @@
+{
+  "source": "Poly Haven (https://polyhaven.com)",
+  "license": "CC0 1.0 Universal (Public Domain)",
+  "license_url": "https://polyhaven.com/license",
+  "hdris": [
+    {
+      "local_path": "Assets/Lighting/valdren_day_cc0.hdr",
+      "polyhaven_id": "kloppenheim_06_puresky",
+      "url": "https://polyhaven.com/a/kloppenheim_06_puresky",
+      "download_url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/kloppenheim_06_puresky_2k.hdr",
+      "license": "CC0 1.0 Universal"
+    },
+    {
+      "local_path": "Assets/Lighting/valdren_sunset_cc0.hdr",
+      "polyhaven_id": "kiara_1_dawn",
+      "url": "https://polyhaven.com/a/kiara_1_dawn",
+      "download_url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/kiara_1_dawn_2k.hdr",
+      "license": "CC0 1.0 Universal"
+    },
+    {
+      "local_path": "Assets/Lighting/valdren_night_cc0.hdr",
+      "polyhaven_id": "dikhololo_night",
+      "url": "https://polyhaven.com/a/dikhololo_night",
+      "download_url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/dikhololo_night_2k.hdr",
+      "license": "CC0 1.0 Universal"
+    }
+  ],
+  "textures": [
+    {
+      "prefix": "cobblestone_cc0",
+      "polyhaven_id": "cobblestone_floor_04",
+      "url": "https://polyhaven.com/a/cobblestone_floor_04",
+      "license": "CC0 1.0 Universal",
+      "maps": {
+        "albedo": "Assets/Textures/CC0/cobblestone_cc0_albedo.jpg",
+        "normal": "Assets/Textures/CC0/cobblestone_cc0_normal.jpg",
+        "roughness": "Assets/Textures/CC0/cobblestone_cc0_roughness.jpg",
+        "ao": "Assets/Textures/CC0/cobblestone_cc0_ao.jpg"
+      }
+    },
+    {
+      "prefix": "castle_stone_cc0",
+      "polyhaven_id": "stone_wall",
+      "url": "https://polyhaven.com/a/stone_wall",
+      "license": "CC0 1.0 Universal",
+      "maps": {
+        "albedo": "Assets/Textures/CC0/castle_stone_cc0_albedo.jpg",
+        "normal": "Assets/Textures/CC0/castle_stone_cc0_normal.jpg",
+        "roughness": "Assets/Textures/CC0/castle_stone_cc0_roughness.jpg",
+        "ao": "Assets/Textures/CC0/castle_stone_cc0_ao.jpg"
+      }
+    },
+    {
+      "prefix": "plaster_cc0",
+      "polyhaven_id": "rough_plaster_brick",
+      "url": "https://polyhaven.com/a/rough_plaster_brick",
+      "license": "CC0 1.0 Universal",
+      "maps": {
+        "albedo": "Assets/Textures/CC0/plaster_cc0_albedo.jpg",
+        "normal": "Assets/Textures/CC0/plaster_cc0_normal.jpg",
+        "roughness": "Assets/Textures/CC0/plaster_cc0_roughness.jpg",
+        "ao": "Assets/Textures/CC0/plaster_cc0_ao.jpg"
+      }
+    },
+    {
+      "prefix": "roof_slate_cc0",
+      "polyhaven_id": "roof_slates_02",
+      "url": "https://polyhaven.com/a/roof_slates_02",
+      "license": "CC0 1.0 Universal",
+      "maps": {
+        "albedo": "Assets/Textures/CC0/roof_slate_cc0_albedo.jpg",
+        "normal": "Assets/Textures/CC0/roof_slate_cc0_normal.jpg",
+        "roughness": "Assets/Textures/CC0/roof_slate_cc0_roughness.jpg",
+        "ao": "Assets/Textures/CC0/roof_slate_cc0_ao.jpg"
+      }
+    },
+    {
+      "prefix": "aged_wood_cc0",
+      "polyhaven_id": "weathered_brown_planks",
+      "url": "https://polyhaven.com/a/weathered_brown_planks",
+      "license": "CC0 1.0 Universal",
+      "maps": {
+        "albedo": "Assets/Textures/CC0/aged_wood_cc0_albedo.jpg",
+        "normal": "Assets/Textures/CC0/aged_wood_cc0_normal.jpg",
+        "roughness": "Assets/Textures/CC0/aged_wood_cc0_roughness.jpg",
+        "ao": "Assets/Textures/CC0/aged_wood_cc0_ao.jpg"
+      }
+    },
+    {
+      "prefix": "leather_cc0",
+      "polyhaven_id": "brown_leather",
+      "url": "https://polyhaven.com/a/brown_leather",
+      "license": "CC0 1.0 Universal",
+      "maps": {
+        "albedo": "Assets/Textures/CC0/leather_cc0_albedo.jpg",
+        "normal": "Assets/Textures/CC0/leather_cc0_normal.jpg",
+        "roughness": "Assets/Textures/CC0/leather_cc0_roughness.jpg",
+        "ao": "Assets/Textures/CC0/leather_cc0_ao.jpg"
+      }
+    },
+    {
+      "prefix": "steel_cc0",
+      "polyhaven_id": "metal_plate",
+      "url": "https://polyhaven.com/a/metal_plate",
+      "license": "CC0 1.0 Universal",
+      "maps": {
+        "albedo": "Assets/Textures/CC0/steel_cc0_albedo.jpg",
+        "normal": "Assets/Textures/CC0/steel_cc0_normal.jpg",
+        "roughness": "Assets/Textures/CC0/steel_cc0_roughness.jpg",
+        "ao": "Assets/Textures/CC0/steel_cc0_ao.jpg",
+        "metallic": "Assets/Textures/CC0/steel_cc0_metallic.jpg"
+      }
+    },
+    {
+      "prefix": "dirt_moss_cc0",
+      "polyhaven_id": "forest_floor",
+      "url": "https://polyhaven.com/a/forest_floor",
+      "license": "CC0 1.0 Universal",
+      "maps": {
+        "albedo": "Assets/Textures/CC0/dirt_moss_cc0_albedo.jpg",
+        "normal": "Assets/Textures/CC0/dirt_moss_cc0_normal.jpg",
+        "roughness": "Assets/Textures/CC0/dirt_moss_cc0_roughness.jpg",
+        "ao": "Assets/Textures/CC0/dirt_moss_cc0_ao.jpg"
+      }
+    },
+    {
+      "prefix": "bark_cc0",
+      "polyhaven_id": "bark_brown_02",
+      "url": "https://polyhaven.com/a/bark_brown_02",
+      "license": "CC0 1.0 Universal",
+      "maps": {
+        "albedo": "Assets/Textures/CC0/bark_cc0_albedo.jpg",
+        "normal": "Assets/Textures/CC0/bark_cc0_normal.jpg",
+        "roughness": "Assets/Textures/CC0/bark_cc0_roughness.jpg",
+        "ao": "Assets/Textures/CC0/bark_cc0_ao.jpg"
+      }
+    },
+    {
+      "prefix": "rock_cc0",
+      "polyhaven_id": "rock_05",
+      "url": "https://polyhaven.com/a/rock_05",
+      "license": "CC0 1.0 Universal",
+      "maps": {
+        "albedo": "Assets/Textures/CC0/rock_cc0_albedo.jpg",
+        "normal": "Assets/Textures/CC0/rock_cc0_normal.jpg",
+        "roughness": "Assets/Textures/CC0/rock_cc0_roughness.jpg",
+        "ao": "Assets/Textures/CC0/rock_cc0_ao.jpg"
+      }
+    }
+  ]
+}

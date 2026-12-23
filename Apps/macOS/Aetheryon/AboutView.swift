@@ -27,7 +27,7 @@ struct AboutView: View {
                         Text("Aetheryon — Crônicas dos Reinos Perdidos")
                             .font(AetheryonTheme.titleFont(size: 20))
                             .foregroundColor(AetheryonTheme.ivory)
-                        Text("Versão 0.2.1 (Fase 2B — Pipeline Blender 4.5 LTS + 3D Isométrico) • Criador e Diretor: Thiago Malcher")
+                        Text("Versão 0.2.2 (Fase 2C — Refinamento Artístico: SkinnedMesh, PBR CC0 e HDRI IBL) • Criador e Diretor: Thiago Malcher")
                             .font(AetheryonTheme.bodyFont(size: 12.5, weight: .medium))
                             .foregroundColor(AetheryonTheme.etherGlow)
                         Text("Copyright © 2026 Thiago Malcher. Projeto brasileiro (pt-BR). Todos os direitos reservados.")

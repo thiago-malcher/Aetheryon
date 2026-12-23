@@ -73,6 +73,10 @@ final class AetheryonAppState: ObservableObject {
             self.verifyMode = .guardianCloseUp(outputPath: arguments[idx + 1])
             self.verifyMenuSnapshotPath = nil
             self.screen = .localGameplay
+        } else if let idx = arguments.firstIndex(of: "--verify-suite"), idx + 1 < arguments.count {
+            self.verifyMode = .fullComparativeSuite(outputDir: arguments[idx + 1])
+            self.verifyMenuSnapshotPath = nil
+            self.screen = .localGameplay
         } else if let idx = arguments.firstIndex(of: "--verify-menu"), idx + 1 < arguments.count {
             self.verifyMenuSnapshotPath = arguments[idx + 1]
             self.verifyMode = nil

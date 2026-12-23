@@ -3,14 +3,15 @@
 **Projeto:** Aetheryon — Crônicas dos Reinos Perdidos  
 **Criador e Diretor:** Thiago Malcher  
 **Última atualização:** 2026-12-23  
-**Marco atual:** **Fase 2B — Produção Gráfica Profissional Autônoma (v0.2.1) — Concluída e pronta para aprovação**
+**Marco atual:** **Fase 2C — Refinamento Artístico de Alta Qualidade (`v0.2.2`) — Concluída tecnicamente e pronta para avaliação visual do criador**
 
 ---
 
 ## 1. Checkpoints Git Locais Preservados
 - **Fase 1 (`v0.1.0`):** Commit `6e3e321` (`tag v0.1.0-phase1`)
 - **Fase 2 (`v0.2.0`):** Commit `2bc9a07` (`tag v0.2.0-phase2`)
-- **Fase 2B (`v0.2.1`):** Commit e tag `v0.2.1-phase2b` registrados ao final desta etapa.
+- **Fase 2B (`v0.2.1`):** Commit `ebb90cc` (`tag v0.2.1-phase2b`)
+- **Fase 2C (`v0.2.2`):** Commit e tag `v0.2.2-phase2c` registrados ao final desta etapa.
 
 ---
 
@@ -51,31 +52,58 @@ Durante a validação da v0.2.1, o primeiro benchmark com 60 objetos USDZ multip
 | Fase 1 (`v0.1.0` — Protótipo) | `1280×720` | `102.2 – 161.8 FPS` | `6.18 – 9.78 ms` | — | — |
 | Fase 2 (`v0.2.0` — USDA + PBR) | `1920×1080` | `83.2 FPS` | `12.01 ms` | `192.5 MB` | 60 tex / 10 USD / 23 clones |
 | Fase 2B pré-otimização (`v0.2.1-rc1`) | `1920×1080` | `51.4 FPS` *(abaixo da meta)* | `19.47 ms` | `363.3 MB` | 35 tex / 52 USDZ / 100 clones |
-| **Fase 2B final (`v0.2.1` otimizada)** | **`1920×1080`** | **`81.3 – 82.8 FPS`** (**Meta >= 60 FPS atingida**) | **`12.07 – 12.31 ms`** | **`293.4 – 307.0 MB`** | **35 tex / 32 USDZ / 63 clones** |
+| Fase 2B final (`v0.2.1` otimizada) | `1920×1080` | `81.3 – 82.8 FPS` | `12.07 – 12.31 ms` | `293.4 – 307.0 MB` | 35 tex / 32 USDZ / 63 clones |
+| **Fase 2C (`v0.2.2` — CC0 2K PBR + HDRI IBL + SkinnedMesh)** | **`1920×1080`** | **`67.9 FPS`** (**Meta >= 60 FPS mantida**) | **`14.72 ms`** | **`384.3 MB`** | **13 tex / 38 USDZ / 72 clones** |
 
-### Logs Reais Finais (`v0.2.1`)
+### Logs Reais Finais (`v0.2.2`)
 ```text
-MENU_VERIFY_OK: path=/Volumes/Apps/Aetheryon/Documentation/Captures/menu_v0.2.1.png size=1920x993 bytes=1331722
-APP_VERIFY_V2: fps=82.8 frame_ms=12.07 pos=(0.00,0.00) anim=Repouso mem_mb=293.4 vis_props=56/60 cache_tex=35 cache_mdl=32 clones=63 gpu=AMD Radeon HD GFX10 Family Unknown Prototype snapshot_saved=true
-APP_VERIFY_V2: fps=81.3 frame_ms=12.31 pos=(4.36,-3.43) anim=Repouso mem_mb=307.0 vis_props=60/60 cache_tex=35 cache_mdl=32 clones=63 gpu=AMD Radeon HD GFX10 Family Unknown Prototype snapshot_saved=true
+MENU_VERIFY_OK: path=/Volumes/Apps/Aetheryon/Documentation/Captures/menu_v0.2.2.png size=1920x993 bytes=2799796
+SUITE_SHOT_OK: guardian_closeup_v0.2.2.png saved=true
+SUITE_SHOT_OK: gameplay_normal_v0.2.2.png saved=true
+SUITE_SHOT_OK: valdren_plaza_v0.2.2.png saved=true
+SUITE_SHOT_OK: valdren_facades_v0.2.2.png saved=true
+SUITE_SHOT_OK: valdren_vegetation_v0.2.2.png saved=true
+SUITE_SHOT_OK: valdren_night_v0.2.2.png saved=true
+APP_VERIFY_V2: fps=67.9 frame_ms=14.72 pos=(2.50,-2.00) anim=Repouso mem_mb=384.3 vis_props=65/65 cache_tex=13 cache_mdl=38 clones=72 gpu=AMD Radeon HD GFX10 Family Unknown Prototype snapshot_saved=true
 ```
 
 ---
 
-## 5. Testes Automatizados, Build e Capturas Reais
-- **Testes SwiftPM (`./Scripts/test_core.sh`):** **13/13 aprovados, 0 falhas** (`AetheryonCoreTests` 5/5, `AetheryonWorldTests` 3/3, `AetheryonAnimationTests` 5/5 — validando todas as 12 animações, 6 classes, 5 criaturas, LODs e vento).
-- **Build Xcode Release Intel `x86_64` (`./Scripts/build_macos.sh`):** `** BUILD SUCCEEDED **` (`0.2.1`, build `3`).
+## 5. Testes Automatizados, Build e Capturas Comparativas Reais (`v0.2.2`)
+- **Testes SwiftPM (`swift test`):** **13/13 aprovados, 0 falhas** (`AetheryonCoreTests` 5/5, `AetheryonWorldTests` 3/3, `AetheryonAnimationTests` 5/5).
+- **Validação RealityKit de Skinning + HDRI IBL:** `guardian_skinned_idle.usdz` + 4 clipes esqueléticos leves (`walk`, `run`, `attack`, `block`) carregados e reproduzidos nativamente; 3 mapas HDRI 2K CC0 (`valdren_day_cc0.hdr`, `valdren_sunset_cc0.hdr`, `valdren_night_cc0.hdr`) carregados via `EnvironmentResource(equirectangular:)`.
+- **Build Xcode Release Intel `x86_64`:** `** BUILD SUCCEEDED **` (`0.2.2`, build `4`).
 - **Caminho exato do executável:**
   `/Volumes/Apps/Aetheryon/build/DerivedData/Build/Products/Release/Aetheryon.app`
-- **Capturas reais verificadas:**
-  - Menu Principal: `Documentation/Captures/menu_v0.2.1.png`
-  - Guardião (close-up): `Documentation/Captures/guardian_v0.2.1.png`
-  - Pátio de Valdren (`1920×1080`): `Documentation/Captures/valdren_v0.2.1.png`
+- **Capturas comparativas reais (`v0.2.1` vs `v0.2.2`):**
+  - Menu Principal: `Documentation/Captures/menu_v0.2.1.png` -> `Documentation/Captures/menu_v0.2.2.png`
+  - Guardião (aproximação): `Documentation/Captures/guardian_v0.2.1.png` -> `Documentation/Captures/guardian_closeup_v0.2.2.png`
+  - Guardião em distância normal (câmera 31°): `Documentation/Captures/gameplay_normal_v0.2.2.png`
+  - Praça de Valdren (mesmo enquadramento): `Documentation/Captures/valdren_v0.2.1.png` -> `Documentation/Captures/valdren_plaza_v0.2.2.png`
+  - Fachadas das construções: `Documentation/Captures/valdren_facades_v0.2.2.png`
+  - Vegetação, rio e ponte: `Documentation/Captures/valdren_vegetation_v0.2.2.png`
+  - Cena noturna real (HDRI noturno + braseiros + Éter): `Documentation/Captures/valdren_night_v0.2.2.png`
 
 ---
 
-## 6. Transparência sobre Qualidade Artística e Refinamentos Futuros
-Em comparação direta com a arte conceitual pintada `Assets/Branding/Aetheryon_Conceito_3D.png`, o Pátio de Valdren e o Guardião deram um salto real de qualidade técnica e arquitetural mantendo **81+ FPS em 1080p**, mas os seguintes elementos permanecem identificados com transparência para refinamento artístico nas próximas iterações:
-1. **Escultura facial e corporal orgânica do Guardião:** O rig articulado em tempo real possui rosto detalhado, armadura PBR 2K, capa e armas Blender USDZ separáveis, mas ainda utiliza segmentos articulados rígidos na malha em tempo real (enquanto `guardian_hero.usdz` possui malha contínua com Armature no Blender). Na Fase 3, podemos integrar animação esquelética direta (`SkinnedMesh` / clips `.usdz`) com rosto e dobras de tecido esculpidos em alta definição.
-2. **Detalhamento fino de superfícies e desgaste orgânico:** As edificações (taverna, casa, ferraria, portão, estátuas, ponte, fonte) têm leitura medieval clara e nítida, podendo receber na próxima iteração hera trepadeira 3D, telhas individuais esculpidas nas bordas, desgaste/sujeira por vertex-color e baking de AO em Cycles no Blender.
-3. **Sistemas de Gameplay (Fase 3):** Combate real com as 5 criaturas já modeladas/rigged, IA, inventário completo, NPCs/diálogos e banco SQLite completo ainda não foram implementados.
+## 6. Avaliação Artística Honesta (Fase 2C) e Alternativas Especializadas Recomendadas
+**Qualidade comercial NÃO é declarada atingida sem aprovação visual direta do criador Thiago Malcher.**
+
+### Evoluções Comprovadas Visualmente na `v0.2.2`
+1. **Menu Principal Cinematográfico (`menu_v0.2.2.png`):** Arte pictórica original de Valdren ao crepúsculo (uso exclusivo no menu), logotipo oficial destacado, botões legíveis em grafite/prata/Éter e rodapé `© 2026 Thiago Malcher` limpo e bem enquadrado.
+2. **Solo Contínuo e Texturas PBR CC0 2K (`valdren_ground.usdz` + Poly Haven CC0):** Eliminou integralmente o aspecto artificial de "tabuleiro"; calçamento irregular de paralelepípedos com musgo, manchas orgânicas de terra/folhagem, mosaico central reduzido/desgastado, pedra de castelo, reboco, ardósia e madeira envelhecida reais.
+3. **Iluminação Cinematográfica com HDRI IBL Real e Cena Noturna (`valdren_night_v0.2.2.png`):** Contraste natural entre sol e sombras direcionais de dia; à noite, luar azulado refletindo nos mapas normais/rugosidade dos paralelepípedos, brilho quente das janelas/braseiros com fagulhas e cristais de Éter luminosos.
+4. **Câmera Isométrica 31° (FOV 27°), Trepadeiras e Canteiros:** Enquadramento menos vertical, revelando fachadas, janelas e relevo arquitetônico; trepadeiras orgânicas rentes às torres/taverna e canteiros em pedra.
+5. **Pipeline Esquelético Real Validado no RealityKit:** O Guardião agora usa malha contínua com `SkinnedMesh` + `Armature` e reproduz 5 clipes esqueléticos nativos no RealityKit mantendo **67.9 FPS em 1080p**.
+
+### Limitações Artísticas Reais Identificadas (Sem Mascarar)
+1. **Anatomia e Rosto do Guardião (`guardian_closeup_v0.2.2.png`):** Embora tecnicamente funcional com `SkinnedMesh` + `Armature`, a geração da anatomia humana, rosto e armadura exclusivamente por script Python no Blender **ainda produz uma aparência estilizada/rudimentar em close-up** (pescoço cilíndrico, feições faciais simples e intersecções leves entre tabardo/correia/malha), distante de um personagem AA/comercial.
+2. **Vegetação de Copas de Árvores:** Os carvalhos e pinheiros ainda utilizam massas volumétricas esculpidas simples em vez de cartas de folhagem (*foliage cards* com alpha cutout) e galhos ramificados.
+3. **Sistemas de Gameplay:** Combate real, IA de criaturas, inventário completo e SQLite permanecem planejados para a Fase 3 (fora do escopo da Fase 2C).
+
+### Alternativas Especializadas Recomendadas (Antes de Contratar Serviços Pagos)
+Para elevar o Guardião, as demais 5 classes e as criaturas ao padrão comercial sem desperdiçar orçamento antecipado:
+1. **Gratuito / Open-Source no Blender 4.5 LTS — MPFB2 (MakeHuman Plugin for Blender 2, licença CC0/AGPL):** Gera corpos e rostos humanos anatomicamente realistas com topologia limpa, olhos, mãos detalhadas e esqueleto Rigify completo diretamente dentro do Blender 4.5 já instalado na máquina — **custo zero**.
+2. **Gratuito — Mixamo (Adobe, licença livre para uso comercial em jogos):** Biblioteca de animações humanas motion-captured (repouso, corrida, combate com espada e escudo, esquiva, morte) aplicáveis ao esqueleto do Guardião gerado no MPFB2/Blender — **custo zero**.
+3. **Gratuito / CC0 — Folhagem e Pedras Photoscanned (Poly Haven / AmbientCG):** Substituir copas de árvores procedurais por modelos de árvores CC0 com folhas reais em *alpha cards*.
+4. **Opcional (se desejar acelerar armaduras/criaturas esculpidas antes de contratar artista 3D):** Ferramentas especializadas de geração 3D sob avaliação prévia (ex.: Tripo3D, Meshy, Rodin/Hyper3D com planos gratuitos de teste) ou escultura dedicada no Blender Sculpt / ZBrush, seguida de retopologia e texturização PBR no pipeline já validado para RealityKit USDZ.

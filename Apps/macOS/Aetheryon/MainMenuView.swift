@@ -10,13 +10,8 @@ struct MainMenuView: View {
     @State private var menuAppeared = false
 
     var body: some View {
-        ZStack {
-            // Fundo cinematográfico atmosférico de fantasia medieval (grafite, prata e Éter)
-            CinematicMenuBackdrop()
-                .ignoresSafeArea()
-
-            VStack(spacing: 0) {
-                Spacer(minLength: 28)
+        VStack(spacing: 0) {
+            Spacer(minLength: 20)
 
                 // Logotipo oficial do Aetheryon com halo discreto
                 VStack(spacing: 14) {
@@ -131,12 +126,17 @@ struct MainMenuView: View {
 
                 // Rodapé discreto conforme diretriz comercial
                 Text("© 2026 Thiago Malcher")
-                    .font(AetheryonTheme.bodyFont(size: 11.5, weight: .regular))
-                    .tracking(0.6)
-                    .foregroundColor(AetheryonTheme.silver.opacity(0.55))
+                    .font(AetheryonTheme.bodyFont(size: 12, weight: .medium))
+                    .tracking(0.8)
+                    .foregroundColor(AetheryonTheme.ivory.opacity(0.82))
+                    .shadow(color: .black.opacity(0.9), radius: 4, y: 1)
                     .padding(.bottom, 18)
-            }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(
+            CinematicMenuBackdrop()
+                .ignoresSafeArea()
+        )
         .onAppear {
             withAnimation(.easeOut(duration: 0.65)) {
                 logoAppeared = true
@@ -148,80 +148,62 @@ struct MainMenuView: View {
     }
 }
 
-/// Fundo atmosférico animado em Canvas com silhueta de fortaleza de Valdren, névoa e motas sutis de Éter.
+/// Fundo cinematográfico do menu com arte original de Valdren ao crepúsculo (`Aetheryon_Menu_BG.png`),
+/// vinheta suave para máxima legibilidade do logotipo/botões e partículas sutis de Éter.
 private struct CinematicMenuBackdrop: View {
+    private let bgArt: NSImage? = AetheryonTheme.loadMenuBackgroundArt()
+
     var body: some View {
         TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { timeline in
             let t = timeline.date.timeIntervalSinceReferenceDate
             ZStack {
-                LinearGradient(
-                    colors: [
-                        Color(red: 0.04, green: 0.07, blue: 0.10),
-                        Color(red: 0.07, green: 0.12, blue: 0.16),
-                        Color(red: 0.05, green: 0.08, blue: 0.11)
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
+                Color(red: 0.04, green: 0.06, blue: 0.09)
 
-                // Brilho etéreo superior
+                if let bgArt {
+                    Image(nsImage: bgArt)
+                        .resizable()
+                        .scaledToFill()
+                        .scaleEffect(1.03 + sin(t * 0.14) * 0.015)
+                        .saturation(0.95)
+                        .brightness(-0.06)
+                }
+
+                // Gradiente atmosférico central sutil para legibilidade absoluta dos botões e logotipo
                 RadialGradient(
                     colors: [
-                        AetheryonTheme.ether.opacity(0.32 + sin(t * 0.7) * 0.04),
-                        AetheryonTheme.ether.opacity(0.08),
+                        AetheryonTheme.graphiteDeep.opacity(0.42),
+                        AetheryonTheme.graphiteDeep.opacity(0.24),
+                        Color.black.opacity(0.58)
+                    ],
+                    center: .center,
+                    startRadius: 120,
+                    endRadius: 880
+                )
+
+                // Brilho suave de Éter atrás do logotipo
+                RadialGradient(
+                    colors: [
+                        AetheryonTheme.ether.opacity(0.18 + sin(t * 0.65) * 0.03),
                         .clear
                     ],
-                    center: UnitPoint(x: 0.5, y: 0.22),
-                    startRadius: 30,
-                    endRadius: 560
+                    center: UnitPoint(x: 0.5, y: 0.24),
+                    startRadius: 20,
+                    endRadius: 420
                 )
 
-                // Calor sutil de braseiros laterais
-                RadialGradient(
-                    colors: [Color(red: 0.85, green: 0.45, blue: 0.14).opacity(0.14 + sin(t * 2.1) * 0.025), .clear],
-                    center: UnitPoint(x: 0.14, y: 0.82),
-                    startRadius: 10,
-                    endRadius: 340
-                )
-                RadialGradient(
-                    colors: [Color(red: 0.85, green: 0.45, blue: 0.14).opacity(0.12 + cos(t * 1.9) * 0.025), .clear],
-                    center: UnitPoint(x: 0.86, y: 0.82),
-                    startRadius: 10,
-                    endRadius: 340
-                )
-
-                // Silhueta arquitetônica distante + partículas etéreas discretas
+                // Partículas discretas de Éter e brasas subindo
                 Canvas { context, size in
-                    // Silhueta sutil de muralhas e torres ao fundo
-                    var skyline = Path()
-                    let baseY = size.height
-                    skyline.move(to: CGPoint(x: 0, y: baseY))
-                    skyline.addLine(to: CGPoint(x: 0, y: baseY * 0.76))
-                    skyline.addLine(to: CGPoint(x: size.width * 0.12, y: baseY * 0.70))
-                    skyline.addLine(to: CGPoint(x: size.width * 0.16, y: baseY * 0.58))
-                    skyline.addLine(to: CGPoint(x: size.width * 0.22, y: baseY * 0.58))
-                    skyline.addLine(to: CGPoint(x: size.width * 0.24, y: baseY * 0.72))
-                    skyline.addLine(to: CGPoint(x: size.width * 0.74, y: baseY * 0.74))
-                    skyline.addLine(to: CGPoint(x: size.width * 0.78, y: baseY * 0.55))
-                    skyline.addLine(to: CGPoint(x: size.width * 0.84, y: baseY * 0.55))
-                    skyline.addLine(to: CGPoint(x: size.width * 0.88, y: baseY * 0.68))
-                    skyline.addLine(to: CGPoint(x: size.width, y: baseY * 0.72))
-                    skyline.addLine(to: CGPoint(x: size.width, y: baseY))
-                    skyline.closeSubpath()
-                    context.fill(skyline, with: .color(Color(red: 0.03, green: 0.05, blue: 0.07).opacity(0.75)))
-
-                    // Motas sutis de Éter subindo suavemente
-                    for i in 0..<28 {
+                    for i in 0..<24 {
                         let seed = Double(i) * 1.61803
-                        let xNorm = (seed.truncatingRemainder(dividingBy: 1.0))
-                        let speed = 0.018 + Double(i % 5) * 0.004
+                        let xNorm = seed.truncatingRemainder(dividingBy: 1.0)
+                        let speed = 0.015 + Double(i % 5) * 0.004
                         let yNorm = 1.0 - ((t * speed + seed * 3.1).truncatingRemainder(dividingBy: 1.0))
-                        let drift = sin(t * 0.8 + seed * 5.0) * 18.0
+                        let drift = sin(t * 0.7 + seed * 5.0) * 16.0
                         let px = xNorm * size.width + drift
                         let py = yNorm * size.height
-                        let rad = 1.4 + Double(i % 3) * 0.9
-                        let alpha = sin(yNorm * .pi) * 0.48
-                        let color = i.isMultiple(of: 4)
+                        let rad = 1.2 + Double(i % 3) * 0.8
+                        let alpha = sin(yNorm * .pi) * 0.42
+                        let color = i.isMultiple(of: 3)
                             ? AetheryonTheme.goldAccent.opacity(alpha)
                             : AetheryonTheme.etherGlow.opacity(alpha)
                         context.fill(
@@ -230,14 +212,6 @@ private struct CinematicMenuBackdrop: View {
                         )
                     }
                 }
-
-                // Vinheta cinematográfica periférica
-                RadialGradient(
-                    colors: [.clear, Color.black.opacity(0.55)],
-                    center: .center,
-                    startRadius: 260,
-                    endRadius: 820
-                )
             }
         }
     }

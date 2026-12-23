@@ -19,6 +19,7 @@ from mathutils import Vector, Euler
 PROJECT_ROOT = "/Volumes/Apps/Aetheryon"
 ASSETS_ROOT = os.path.join(PROJECT_ROOT, "Assets")
 TEXTURES_DIR = os.path.join(ASSETS_ROOT, "Textures")
+CC0_TEXTURES_DIR = os.path.join(TEXTURES_DIR, "CC0")
 MODELS_DIR = os.path.join(ASSETS_ROOT, "Models")
 BLEND_DIR = os.path.join(MODELS_DIR, "Blend")
 WEBGLB_DIR = os.path.join(MODELS_DIR, "WebGLB")
@@ -78,12 +79,14 @@ def make_pbr_material(
         nt.links.new(tex_coord.outputs["UV"], mapping.inputs["Vector"])
 
         def load_img(suffix, colorspace="sRGB"):
-            path = os.path.join(TEXTURES_DIR, f"{texture_set}_{suffix}.png")
-            if not os.path.exists(path):
-                return None
-            img = bpy.data.images.load(path, check_existing=True)
-            img.colorspace_settings.name = colorspace
-            return img
+            for base_dir in (CC0_TEXTURES_DIR, TEXTURES_DIR):
+                for ext in ("jpg", "png"):
+                    path = os.path.join(base_dir, f"{texture_set}_{suffix}.{ext}")
+                    if os.path.exists(path):
+                        img = bpy.data.images.load(path, check_existing=True)
+                        img.colorspace_settings.name = colorspace
+                        return img
+            return None
 
         albedo_img = load_img("albedo", "sRGB")
         ao_img = load_img("ao", "Non-Color")

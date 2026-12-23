@@ -10,15 +10,16 @@ public struct IsometricCameraState: Sendable, Equatable {
     public var yawRadians: Double
     public var followSmoothing: Double
 
-    /// Ângulo isométrico padrão: 45° no plano XZ, ~42° de inclinação vertical.
+    /// Ângulo isométrico cinematográfico moderno: 45° no plano XZ, 31° de inclinação vertical
+    /// (destacando fachadas medievais, silhueta do Guardião, trepadeiras e profundidade do pátio).
     public static let defaultYawRadians: Double = .pi / 4.0
-    public static let defaultPitchRadians: Double = 42.0 * .pi / 180.0
+    public static let defaultPitchRadians: Double = 31.0 * .pi / 180.0
 
     public init(
         targetPosition: Vec2 = .zero,
-        zoomDistance: Double = 29.0,
-        minZoomDistance: Double = 15.0,
-        maxZoomDistance: Double = 44.0,
+        zoomDistance: Double = 22.5,
+        minZoomDistance: Double = 11.0,
+        maxZoomDistance: Double = 38.0,
         pitchRadians: Double = IsometricCameraState.defaultPitchRadians,
         yawRadians: Double = IsometricCameraState.defaultYawRadians,
         followSmoothing: Double = 8.5
@@ -48,7 +49,7 @@ public struct IsometricCameraState: Sendable, Equatable {
     /// Restaura a orientação isométrica clássica padrão.
     public mutating func resetOrientation() {
         yawRadians = Self.defaultYawRadians
-        zoomDistance = min(max(29.0, minZoomDistance), maxZoomDistance)
+        zoomDistance = min(max(22.5, minZoomDistance), maxZoomDistance)
     }
 
     /// Atualiza o acompanhamento suave da câmera em direção ao personagem.

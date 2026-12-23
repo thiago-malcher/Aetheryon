@@ -113,7 +113,7 @@ public enum ValdrenCourtyardBuilder {
         )
 
         // Estandartes oficiais de Valdren (com suave movimento de vento)
-        for (idx, pos) in [Vec2(x: -4.4, z: -9.3), Vec2(x: 1.4, z: -9.3), Vec2(x: 7.7, z: 3.8)].enumerated() {
+        for (idx, pos) in [Vec2(x: -4.4, z: -9.3), Vec2(x: 1.4, z: -9.3), Vec2(x: 8.2, z: 5.1)].enumerated() {
             addBlenderModel(
                 id: "valdren_banner_\(idx)",
                 name: "Estandarte Oficial de Valdren",
@@ -479,6 +479,43 @@ public enum ValdrenCourtyardBuilder {
                 swaysInWind: true
             )
         }
+
+        // Trepadeiras 3D orgânicas subindo rente às torres do portão e fachada lateral da taverna
+        for (idx, (pos, rot)) in [
+            (Vec2(x: -5.4, z: -9.4), 0.0),
+            (Vec2(x:  2.4, z: -9.4), 0.0),
+            (Vec2(x:  3.65, z: -5.25), 0.08)
+        ].enumerated() {
+            addBlenderModel(
+                id: "ivy_vine_\(idx)",
+                name: "Trepadeira Medieval",
+                path: "Models/Environment/valdren_ivy_vine.usdz",
+                center: pos,
+                rotationY: rot,
+                isDetailProp: true,
+                swaysInWind: false
+            )
+        }
+
+        // Canteiros de jardim em pedra na entrada da taverna e junto à fonte
+        addBlenderModel(
+            id: "garden_planter_tavern",
+            name: "Canteiro da Taverna",
+            path: "Models/Environment/valdren_garden_planter.usdz",
+            center: Vec2(x: 3.1, z: -4.0),
+            rotationY: 0.0,
+            colliderSize: Vec2(x: 2.3, z: 1.2),
+            isDetailProp: true
+        )
+        addBlenderModel(
+            id: "garden_planter_market",
+            name: "Canteiro do Mercado",
+            path: "Models/Environment/valdren_garden_planter.usdz",
+            center: Vec2(x: -8.8, z: -6.2),
+            rotationY: .pi * 0.5,
+            colliderSize: Vec2(x: 1.2, z: 2.3),
+            isDetailProp: true
+        )
 
         return WorldZoneDefinition(
             id: "valdren_courtyard",

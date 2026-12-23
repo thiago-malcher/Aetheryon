@@ -1,4 +1,5 @@
 import AppKit
+import ImageIO
 import RealityKit
 import AetheryonCore
 import AetheryonWorld
@@ -173,11 +174,11 @@ public enum ValdrenSceneBuilder {
         let guardianRig = GuardianCharacterRig(at: zone.spawnPoint, assetManager: assetManager)
         rootAnchor.addChild(guardianRig.root)
 
-        // 6. Câmera Isométrica Elevada (FOV reduzido 25°)
+        // 6. Câmera Isométrica Cinematográfica (FOV 27°, inclinação 31° destacando fachadas e silhueta)
         let camera = PerspectiveCamera()
-        camera.camera.fieldOfViewInDegrees = 25
+        camera.camera.fieldOfViewInDegrees = 27
         camera.camera.near = 0.5
-        camera.camera.far = 190
+        camera.camera.far = 210
         rootAnchor.addChild(camera)
 
         let built = ValdrenBuiltScene(
@@ -223,39 +224,52 @@ public enum ValdrenSceneBuilder {
         on arView: ARView?
     ) {
         let phase = rawPhase.truncatingRemainder(dividingBy: 1.0)
-        let sunArc = phase * .pi * 2.0
-        let elevation = max(0.18, sin(phase * .pi) * 0.95)
-        let sunX = -cos(sunArc) * 24.0
-        let sunY = 9.0 + elevation * 20.0
-        let sunZ = -12.0 + sin(sunArc * 0.5) * 14.0
-
         let isNight = phase > 0.84 || phase < 0.06
         let isWarm = (phase >= 0.06 && phase < 0.25) || (phase >= 0.65 && phase <= 0.84)
+
+        let sunX: Float
+        let sunY: Float
+        let sunZ: Float
 
         let sunColor: NSColor
         let sunIntensity: Float
         let fillColor: NSColor
         let fillIntensity: Float
         let fogBackdrop: NSColor
+        let localLightMultiplier: Float
 
         if isNight {
-            sunColor = NSColor(red: 0.46, green: 0.72, blue: 0.88, alpha: 1.0)
-            sunIntensity = 1150
-            fillColor = NSColor(red: 0.12, green: 0.34, blue: 0.42, alpha: 1.0)
-            fillIntensity = 480
-            fogBackdrop = NSColor(red: 0.04, green: 0.07, blue: 0.11, alpha: 1.0)
+            sunX = -18.0; sunY = 22.0; sunZ = -14.0
+            sunColor = NSColor(red: 0.34, green: 0.56, blue: 0.90, alpha: 1.0)
+            sunIntensity = 360
+            fillColor = NSColor(red: 0.05, green: 0.12, blue: 0.22, alpha: 1.0)
+            fillIntensity = 48
+            fogBackdrop = NSColor(red: 0.02, green: 0.04, blue: 0.08, alpha: 1.0)
+            localLightMultiplier = 3.6
+            arView?.environment.lighting.intensityExponent = -2.45
         } else if isWarm {
-            sunColor = NSColor(red: 1.0, green: 0.68, blue: 0.42, alpha: 1.0)
-            sunIntensity = 2550
-            fillColor = NSColor(red: 0.50, green: 0.54, blue: 0.76, alpha: 1.0)
-            fillIntensity = 560
-            fogBackdrop = NSColor(red: 0.13, green: 0.11, blue: 0.16, alpha: 1.0)
+            sunX = -28.0; sunY = 12.0; sunZ = 10.0
+            sunColor = NSColor(red: 1.0, green: 0.66, blue: 0.36, alpha: 1.0)
+            sunIntensity = 3100
+            fillColor = NSColor(red: 0.36, green: 0.42, blue: 0.62, alpha: 1.0)
+            fillIntensity = 120
+            fogBackdrop = NSColor(red: 0.14, green: 0.11, blue: 0.15, alpha: 1.0)
+            localLightMultiplier = 1.6
+            arView?.environment.lighting.intensityExponent = -1.05
         } else {
-            sunColor = NSColor(red: 1.0, green: 0.94, blue: 0.84, alpha: 1.0)
-            sunIntensity = 3150
-            fillColor = NSColor(red: 0.68, green: 0.82, blue: 0.94, alpha: 1.0)
-            fillIntensity = 700
-            fogBackdrop = NSColor(red: 0.08, green: 0.12, blue: 0.17, alpha: 1.0)
+            // Ângulo solar cinematográfico projetando sombras visíveis e contrastantes no calçamento
+            sunX = -24.0; sunY = 19.0; sunZ = 14.0
+            sunColor = NSColor(red: 1.0, green: 0.93, blue: 0.82, alpha: 1.0)
+            sunIntensity = 3850
+            fillColor = NSColor(red: 0.54, green: 0.68, blue: 0.84, alpha: 1.0)
+            fillIntensity = 135
+            fogBackdrop = NSColor(red: 0.16, green: 0.23, blue: 0.30, alpha: 1.0)
+            localLightMultiplier = 0.95
+            arView?.environment.lighting.intensityExponent = -0.72
+        }
+
+        for item in built.animatedLights {
+            item.light.light.intensity = item.baseIntensity * localLightMultiplier
         }
 
         built.sunLight.light.color = sunColor
@@ -267,7 +281,7 @@ public enum ValdrenSceneBuilder {
         } else {
             built.sunLight.shadow = DirectionalLightComponent.Shadow(
                 maximumDistance: shadowQuality.maxShadowDistance,
-                depthBias: shadowQuality == .high ? 0.9 : 1.4
+                depthBias: shadowQuality == .high ? 0.65 : 1.1
             )
         }
 
@@ -278,30 +292,54 @@ public enum ValdrenSceneBuilder {
         arView?.environment.background = .color(fogBackdrop)
     }
 
-    // MARK: - Terreno PBR 2K, Rosa-dos-Ventos, Parapeitos e Rio de Éter
+    /// Carrega e aplica mapa HDRI CC0 real (Poly Haven 2K `.hdr`) na iluminação baseada em imagem (IBL) do RealityKit.
+    public static func applyHDRIEnvironment(
+        for timeOfDay: TimeOfDayPreset,
+        on arView: ARView,
+        assetManager: AetheryonAssetManager = .shared
+    ) {
+        guard #available(macOS 15.0, *) else { return }
+        let fileName: String
+        switch timeOfDay {
+        case .noon: fileName = "valdren_day_cc0.hdr"
+        case .dawn, .sunset: fileName = "valdren_sunset_cc0.hdr"
+        case .etherNight: fileName = "valdren_night_cc0.hdr"
+        }
+        let hdrURL = assetManager.assetsRootURL.appendingPathComponent("Lighting").appendingPathComponent(fileName)
+        guard FileManager.default.fileExists(atPath: hdrURL.path) else { return }
 
-    private static func buildTerrainAndRiver(into root: AnchorEntity, assetManager: AetheryonAssetManager) -> ModelEntity {
-        let darkStone = assetManager.material(for: .darkStoneWall, uvScale: [6, 6])
-        let plazaBase = ModelEntity(mesh: .generateBox(width: 27.0, height: 1.8, depth: 28.5), materials: [darkStone])
-        plazaBase.position = [-3.2, -0.92, 0]
-        root.addChild(plazaBase)
-
-        let cobbleTileMat = assetManager.material(for: .cobblestonePlaza, uvScale: [2.0, 2.0])
-        let cobbleTileAlt = assetManager.material(for: .cobblestonePlaza, uvScale: [2.2, 2.2])
-        let tileMesh = MeshResource.generateBox(width: 4.96, height: 0.04, depth: 4.96)
-        for gx in -3...2 {
-            for gz in -2...2 {
-                let xCenter = Float(gx) * 5.0 - 0.2
-                let zCenter = Float(gz) * 5.0
-                if xCenter > 7.6 || xCenter < -15.5 { continue }
-                let tile = ModelEntity(mesh: tileMesh, materials: [(gx + gz).isMultiple(of: 2) ? cobbleTileMat : cobbleTileAlt])
-                tile.position = [xCenter, -0.015, zCenter]
-                root.addChild(tile)
+        Task {
+            guard let src = CGImageSourceCreateWithURL(hdrURL as CFURL, nil),
+                  let cgImg = CGImageSourceCreateImageAtIndex(src, 0, nil),
+                  let env = try? await EnvironmentResource(equirectangular: cgImg) else {
+                return
+            }
+            await MainActor.run {
+                arView.environment.lighting.resource = env
             }
         }
+    }
 
-        // Parapeitos de pedra chanfrados na margem leste do pátio
-        let trimMat = assetManager.material(for: .lightStoneTrim, uvScale: [1, 7])
+    // MARK: - Terreno Orgânico Contínuo CC0 (Sem Tabuleiro), Mosaico Integrado e Rio de Éter
+
+    private static func buildTerrainAndRiver(into root: AnchorEntity, assetManager: AetheryonAssetManager) -> ModelEntity {
+        // 1. Terreno contínuo esculpido no Blender com paralelepípedos irregulares CC0, terra/musgo e mosaico desgastado
+        if let organicGround = assetManager.instantiateModel(relativePath: "Models/Environment/valdren_ground.usdz") {
+            organicGround.name = "ValdrenOrganicGround"
+            root.addChild(organicGround)
+        } else {
+            let fallback = ModelEntity(mesh: .generateBox(width: 27.0, height: 1.8, depth: 28.5), materials: [assetManager.material(for: .cobblestonePlaza, uvScale: [6, 6])])
+            fallback.position = [-3.2, -0.92, 0]
+            root.addChild(fallback)
+        }
+
+        // Parapeitos de pedra chanfrados na margem leste do pátio (pedra CC0 desgastada)
+        let trimMat = assetManager.pbrMaterial(
+            textureSet: "castle_stone_cc0",
+            fallbackTint: NSColor(red: 0.45, green: 0.45, blue: 0.44, alpha: 1),
+            roughnessScalar: 0.84,
+            uvScale: [1, 5]
+        )
         let parapetN = ModelEntity(mesh: .generateBox(width: 0.95, height: 1.15, depth: 10.6, cornerRadius: 0.04), materials: [trimMat])
         parapetN.position = [9.5, 0.56, -7.7]
         root.addChild(parapetN)
@@ -309,21 +347,13 @@ public enum ValdrenSceneBuilder {
         parapetS.position = [9.5, 0.56, 7.7]
         root.addChild(parapetS)
 
-        // Medalhão Monumental da Rosa-dos-Ventos de Valdren
-        let compassMat = assetManager.pbrMaterial(
-            textureSet: "compass_rose",
-            fallbackTint: NSColor(red: 0.78, green: 0.66, blue: 0.32, alpha: 1),
-            roughnessScalar: 0.42,
-            metallicScalar: 0.58,
-            emissiveColor: NSColor(red: 0.04, green: 0.28, blue: 0.30, alpha: 1),
-            emissiveIntensity: 0.28
+        // Leito do rio, água natural com reflexos HDRI e margem leste musgosa
+        let mossyMat = assetManager.pbrMaterial(
+            textureSet: "dirt_moss_cc0",
+            fallbackTint: NSColor(red: 0.22, green: 0.26, blue: 0.22, alpha: 1),
+            roughnessScalar: 0.90,
+            uvScale: [4, 6]
         )
-        let compassSlab = ModelEntity(mesh: .generateBox(width: 4.6, height: 0.025, depth: 4.6, cornerRadius: 0.01), materials: [compassMat])
-        compassSlab.position = [0, 0.012, 0]
-        root.addChild(compassSlab)
-
-        // Leito do rio, água PBR e margem leste natural além da ponte
-        let mossyMat = assetManager.pbrMaterial(textureSet: "mossy_rock", fallbackTint: NSColor(red: 0.22, green: 0.26, blue: 0.24, alpha: 1), roughnessScalar: 0.88, uvScale: [4, 6])
         let riverBed = ModelEntity(mesh: .generateBox(width: 16.5, height: 0.5, depth: 34.0), materials: [mossyMat])
         riverBed.position = [16.5, -2.5, -2.0]
         root.addChild(riverBed)

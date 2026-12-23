@@ -19,10 +19,11 @@ public final class ViewportCommandBridge: ObservableObject {
     public init() {}
 }
 
-/// Modo de verificação automatizada para capturas reais e benchmarks em hardware.
+/// Modo de verificação automatizada para capturas reais comparativas e benchmarks em hardware.
 public enum AutomatedVerifyMode: Equatable {
     case fullScene1080p(outputPath: String)
     case guardianCloseUp(outputPath: String)
+    case fullComparativeSuite(outputDir: String)
 }
 
 /// ARView macOS com LOD0/LOD1, Frustum + Distance Culling, vento ambiental, ciclo dia/noite,
@@ -63,6 +64,7 @@ public final class AetheryonARView: ARView {
     private var occludedStates: [Bool] = []
     private var visiblePropsCount: Int = 0
     private var syntheticVerificationActive: Bool = false
+    public var isComparativeSuiteActive: Bool = false
 
     public init(
         frame frameRect: NSRect,
@@ -75,7 +77,7 @@ public final class AetheryonARView: ARView {
         self.collisionWorld = zone.collisionWorld
         self.settings = settings
         self.characterState = CharacterState(position: initialPosition, facingRadians: initialFacing)
-        self.cameraState = IsometricCameraState(targetPosition: initialPosition, zoomDistance: 27.5, minZoomDistance: 12.0, maxZoomDistance: 46.0)
+        self.cameraState = IsometricCameraState(targetPosition: initialPosition, zoomDistance: 22.5, minZoomDistance: 11.0, maxZoomDistance: 38.0)
         super.init(frame: frameRect)
         setupScene()
     }
@@ -85,7 +87,7 @@ public final class AetheryonARView: ARView {
         self.zone = defaultZone
         self.collisionWorld = defaultZone.collisionWorld
         self.characterState = CharacterState(position: defaultZone.spawnPoint)
-        self.cameraState = IsometricCameraState(targetPosition: defaultZone.spawnPoint, zoomDistance: 27.5, minZoomDistance: 12.0, maxZoomDistance: 46.0)
+        self.cameraState = IsometricCameraState(targetPosition: defaultZone.spawnPoint, zoomDistance: 22.5, minZoomDistance: 11.0, maxZoomDistance: 38.0)
         super.init(frame: frameRect)
         setupScene()
     }
@@ -160,8 +162,13 @@ public final class AetheryonARView: ARView {
     public func triggerAnimation(_ state: CharacterAnimationState) { animationController.trigger(state) }
     public func currentCharacterSnapshot() -> (Vec2, Double) { (characterState.position, characterState.facingRadians) }
 
-    /// Verificação automatizada em hardware real (1920x1080 gameplay ou close-up do Guardião).
+    /// Verificação automatizada em hardware real (1920x1080, close-up do Guardião ou suíte comparativa completa de 6 ângulos).
     public func runAutomatedVerification(mode: AutomatedVerifyMode, completion: @escaping @MainActor (SceneTelemetry, Bool) -> Void) {
+        if case .fullComparativeSuite(let dirPath) = mode {
+            runComparativeSuite(outputDir: dirPath, completion: completion)
+            return
+        }
+
         let outputPath: String
         switch mode {
         case .fullScene1080p(let path):
@@ -170,14 +177,15 @@ public final class AetheryonARView: ARView {
         case .guardianCloseUp(let path):
             outputPath = path
             syntheticVerificationActive = false
-            // Posiciona a câmera em close-up dramático frontal-isométrico sobre o Guardião na Rosa-dos-Ventos
             characterState.position = Vec2(x: 0.0, z: 0.0)
-            characterState.facingRadians = 0.65
+            characterState.facingRadians = 0.55
             cameraState.targetPosition = Vec2(x: 0.0, z: 0.0)
-            cameraState.zoomDistance = 6.2
-            cameraState.pitchRadians = 24.0 * .pi / 180.0
-            cameraState.yawRadians = 0.65
+            cameraState.zoomDistance = 5.4
+            cameraState.pitchRadians = 20.0 * .pi / 180.0
+            cameraState.yawRadians = 0.55
             syncCameraTransform()
+        case .fullComparativeSuite:
+            return
         }
 
         var steadyStartTime: CFTimeInterval = 0
@@ -193,13 +201,7 @@ public final class AetheryonARView: ARView {
             }
         }
 
-        if case .fullScene1080p = mode {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.55) { [weak self] in
-                self?.animationController.trigger(.attackDemo)
-            }
-        }
-
-        let waitDuration: Double = (mode == .guardianCloseUp(outputPath: outputPath)) ? 1.8 : 3.4
+        let waitDuration: Double = (mode == .guardianCloseUp(outputPath: outputPath)) ? 2.0 : 3.4
         DispatchQueue.main.asyncAfter(deadline: .now() + waitDuration) { [weak self] in
             monitorSub.cancel()
             guard let self else { return }
@@ -207,24 +209,107 @@ public final class AetheryonARView: ARView {
             let dt = steadyStartTime > 0 ? max(CACurrentMediaTime() - steadyStartTime, 0.001) : 1.0
             let measuredFps = Double(steadyFrames) / dt
             let telemetry = self.buildTelemetry(fps: measuredFps, frameMs: measuredFps > 0 ? 1000.0 / measuredFps : 0)
+            self.saveSnapshotPNG(to: outputPath) { saved in
+                completion(telemetry, saved)
+            }
+        }
+    }
 
-            self.snapshot(saveToHDR: false) { image in
-                var saved = false
-                if let image,
-                   let tiff = image.tiffRepresentation,
-                   let rep = NSBitmapImageRep(data: tiff),
-                   let png = rep.representation(using: .png, properties: [:]) {
-                    do {
-                        try png.write(to: URL(fileURLWithPath: outputPath))
-                        saved = true
-                    } catch {
-                        saved = false
-                    }
-                }
-                Task { @MainActor in
-                    completion(telemetry, saved)
+    private func saveSnapshotPNG(to path: String, done: @escaping @MainActor (Bool) -> Void) {
+        self.snapshot(saveToHDR: false) { image in
+            var saved = false
+            if let image,
+               let tiff = image.tiffRepresentation,
+               let rep = NSBitmapImageRep(data: tiff),
+               let png = rep.representation(using: .png, properties: [:]) {
+                do {
+                    try png.write(to: URL(fileURLWithPath: path))
+                    saved = true
+                } catch {
+                    saved = false
                 }
             }
+            Task { @MainActor in done(saved) }
+        }
+    }
+
+    /// Executa a suíte comparativa completa exigida pela Fase 2C (6 capturas reais + medição de FPS estável em 1920x1080).
+    private func runComparativeSuite(outputDir: String, completion: @escaping @MainActor (SceneTelemetry, Bool) -> Void) {
+        var steadyStart: CFTimeInterval = 0
+        var steadyFrames = 0
+        var warmupFrames = 0
+        let monitorSub = scene.subscribe(to: SceneEvents.Update.self) { _ in
+            warmupFrames += 1
+            if warmupFrames == 12 { steadyStart = CACurrentMediaTime() }
+            else if warmupFrames > 12 { steadyFrames += 1 }
+        }
+
+        struct Shot {
+            let file: String
+            let heroPos: Vec2
+            let heroFace: Double
+            let camTarget: Vec2
+            let zoom: Double
+            let pitchDeg: Double
+            let yawRad: Double
+            let tod: TimeOfDayPreset
+        }
+
+        let shots: [Shot] = [
+            // 1. Guardião em aproximação 3/4 FRONTAL (rosto, armadura, capa atrás, espada, escudo, sombra de contato)
+            Shot(file: "guardian_closeup_v0.2.2.png", heroPos: Vec2(x: 1.4, z: 0.6), heroFace: 0.48, camTarget: Vec2(x: 1.4, z: 0.6), zoom: 4.8, pitchDeg: 17, yawRad: 0.58, tod: .noon),
+            // 2. Guardião em distância normal de jogo (nova câmera isométrica 31°)
+            Shot(file: "gameplay_normal_v0.2.2.png", heroPos: Vec2(x: 1.8, z: -0.6), heroFace: 0.85, camTarget: Vec2(x: 1.8, z: -0.6), zoom: 22.5, pitchDeg: 31, yawRad: .pi / 4.0, tod: .noon),
+            // 3. Praça de Valdren — mesmo enquadramento amplo da v0.2.1 para comparação direta
+            Shot(file: "valdren_plaza_v0.2.2.png", heroPos: Vec2(x: 4.3, z: -3.4), heroFace: 0.6, camTarget: Vec2(x: 4.3, z: -3.4), zoom: 26.5, pitchDeg: 33, yawRad: .pi / 4.0, tod: .noon),
+            // 4. Fachadas das construções (Taverna, Portão, Estátuas, Canteiro e Trepadeiras 3D)
+            Shot(file: "valdren_facades_v0.2.2.png", heroPos: Vec2(x: 0.8, z: -3.2), heroFace: 0.35, camTarget: Vec2(x: 2.6, z: -6.2), zoom: 17.5, pitchDeg: 24, yawRad: 0.35, tod: .noon),
+            // 5. Vegetação, Rio de Éter, Ponte Arqueada, Rochas e Cachoeira
+            Shot(file: "valdren_vegetation_v0.2.2.png", heroPos: Vec2(x: 6.2, z: -1.2), heroFace: 1.2, camTarget: Vec2(x: 11.5, z: -4.2), zoom: 21.0, pitchDeg: 26, yawRad: 0.52, tod: .noon),
+            // 6. Cena Noturna (HDRI noturno CC0 + braseiros + lanternas de Éter + janelas acesas)
+            Shot(file: "valdren_night_v0.2.2.png", heroPos: Vec2(x: 2.5, z: -2.0), heroFace: 0.8, camTarget: Vec2(x: 2.5, z: -2.0), zoom: 24.0, pitchDeg: 30, yawRad: .pi / 4.0, tod: .etherNight)
+        ]
+
+        func runShot(_ index: Int) {
+            if index >= shots.count {
+                self.isComparativeSuiteActive = false
+                monitorSub.cancel()
+                let dt = steadyStart > 0 ? max(CACurrentMediaTime() - steadyStart, 0.001) : 1.0
+                let measuredFps = Double(steadyFrames) / dt
+                let telemetry = self.buildTelemetry(fps: measuredFps, frameMs: measuredFps > 0 ? 1000.0 / measuredFps : 0)
+                completion(telemetry, true)
+                return
+            }
+            let s = shots[index]
+            self.characterState.position = s.heroPos
+            self.characterState.facingRadians = s.heroFace
+            self.cameraState.targetPosition = s.camTarget
+            self.cameraState.zoomDistance = s.zoom
+            self.cameraState.pitchRadians = s.pitchDeg * .pi / 180.0
+            self.cameraState.yawRadians = s.yawRad
+            if self.settings.timeOfDay != s.tod {
+                self.settings.timeOfDay = s.tod
+                ValdrenSceneBuilder.applyLightingPreset(s.tod, shadowQuality: self.settings.shadowQuality, to: self.builtScene, on: self)
+                ValdrenSceneBuilder.applyHDRIEnvironment(for: s.tod, on: self, assetManager: self.assetManager)
+            }
+            self.syncCameraTransform()
+
+            let delay = (index == 0 || s.tod == .etherNight) ? 1.8 : 0.75
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
+                guard let self else { return }
+                let outPath = (outputDir as NSString).appendingPathComponent(s.file)
+                self.saveSnapshotPNG(to: outPath) { saved in
+                    print("SUITE_SHOT_OK: \(s.file) saved=\(saved)")
+                    fflush(stdout)
+                    runShot(index + 1)
+                }
+            }
+        }
+
+        // Aguarda 1.6s para o HDRI 2K carregar completamente antes da primeira captura
+        self.isComparativeSuiteActive = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) {
+            runShot(0)
         }
     }
 
@@ -233,6 +318,7 @@ public final class AetheryonARView: ARView {
     private func setupScene() {
         builtScene = ValdrenSceneBuilder.buildScene(zone: zone, settings: settings, assetManager: assetManager)
         ValdrenSceneBuilder.applyLightingPreset(settings.timeOfDay, shadowQuality: settings.shadowQuality, to: builtScene, on: self)
+        ValdrenSceneBuilder.applyHDRIEnvironment(for: settings.timeOfDay, on: self, assetManager: assetManager)
         occludedStates = Array(repeating: false, count: builtScene.occludableItems.count)
         visiblePropsCount = builtScene.managedProps.count
         scene.addAnchor(builtScene.rootAnchor)
@@ -254,6 +340,9 @@ public final class AetheryonARView: ARView {
 
         if oldValue.timeOfDay != settings.timeOfDay || oldValue.shadowQuality != settings.shadowQuality {
             ValdrenSceneBuilder.applyLightingPreset(settings.timeOfDay, shadowQuality: settings.shadowQuality, to: builtScene, on: self)
+        }
+        if oldValue.timeOfDay != settings.timeOfDay {
+            ValdrenSceneBuilder.applyHDRIEnvironment(for: settings.timeOfDay, on: self, assetManager: assetManager)
         }
 
         if oldValue.particleQuality != settings.particleQuality {
@@ -350,8 +439,9 @@ public final class AetheryonARView: ARView {
             deltaTime: dt
         )
 
-        // 3. Aplica pose ao Guardião
+        // 3. Aplica pose + clipe esquelético real ao Guardião contínuo
         builtScene.guardianRig.apply(
+            state: animationController.currentState,
             pose: pose,
             position: characterState.position,
             facingRadians: characterState.facingRadians,
@@ -416,7 +506,7 @@ public final class AetheryonARView: ARView {
     }
 
     private func updateLightsWaterAndWind() {
-        let nightBoost: Float = settings.timeOfDay == .etherNight ? 1.45 : (settings.timeOfDay == .sunset ? 1.2 : 1.0)
+        let nightBoost: Float = settings.timeOfDay == .etherNight ? 3.8 : (settings.timeOfDay == .sunset ? 1.55 : 0.95)
         for item in builtScene.animatedLights {
             switch item.kind {
             case .brazierFire, .forgeGlow:
@@ -426,7 +516,7 @@ public final class AetheryonARView: ARView {
                 let pulse = 1.0 + sin(elapsedTime * 2.1 + item.phase) * 0.15
                 item.light.light.intensity = item.baseIntensity * pulse * nightBoost
             case .windowWarm:
-                let warm: Float = settings.timeOfDay == .noon ? 0.45 : 1.35
+                let warm: Float = settings.timeOfDay == .noon ? 0.45 : (settings.timeOfDay == .etherNight ? 3.2 : 1.45)
                 item.light.light.intensity = item.baseIntensity * warm
             }
         }
@@ -578,7 +668,9 @@ public struct IsometricViewportView: NSViewRepresentable {
     }
 
     public func updateNSView(_ nsView: AetheryonARView, context: Context) {
-        nsView.settings = settings
+        if !nsView.isComparativeSuiteActive {
+            nsView.settings = settings
+        }
         nsView.onPauseRequested = onPauseRequested
         nsView.onToggleFPSRequested = onToggleFPSRequested
         nsView.onToggleInventoryRequested = onToggleInventoryRequested

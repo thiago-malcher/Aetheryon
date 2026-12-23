@@ -68,8 +68,13 @@ public final class AetheryonAssetManager {
     public func texture(named fileName: String, semantic: TextureResource.Semantic) -> TextureResource? {
         let key = "\(fileName)::\(semantic)"
         if let cached = textureCache[key] { return cached }
-        let url = assetsRootURL.appendingPathComponent("Textures").appendingPathComponent(fileName)
-        guard FileManager.default.fileExists(atPath: url.path) else { return nil }
+        let baseName = URL(fileURLWithPath: fileName).deletingPathExtension().lastPathComponent
+        let candidateURLs = [
+            assetsRootURL.appendingPathComponent("Textures/CC0").appendingPathComponent("\(baseName).jpg"),
+            assetsRootURL.appendingPathComponent("Textures/CC0").appendingPathComponent("\(baseName).png"),
+            assetsRootURL.appendingPathComponent("Textures").appendingPathComponent(fileName)
+        ]
+        guard let url = candidateURLs.first(where: { FileManager.default.fileExists(atPath: $0.path) }) else { return nil }
         do {
             let loaded = try TextureResource.load(contentsOf: url, options: .init(semantic: semantic))
             textureCache[key] = loaded
