@@ -27,7 +27,7 @@ struct AboutView: View {
                         Text("Aetheryon — Crônicas dos Reinos Perdidos")
                             .font(AetheryonTheme.titleFont(size: 20))
                             .foregroundColor(AetheryonTheme.ivory)
-                        Text("Versão 0.2.2 (Fase 2C — Refinamento Artístico: SkinnedMesh, PBR CC0 e HDRI IBL) • Criador e Diretor: Thiago Malcher")
+                        Text("Versão 0.2.3 (Fase 2D — Guardião MPFB2, Recursos 3D CC0 e Área-Padrão) • Criador e Diretor: Thiago Malcher")
                             .font(AetheryonTheme.bodyFont(size: 12.5, weight: .medium))
                             .foregroundColor(AetheryonTheme.etherGlow)
                         Text("Copyright © 2026 Thiago Malcher. Projeto brasileiro (pt-BR). Todos os direitos reservados.")
@@ -45,7 +45,7 @@ struct AboutView: View {
                         Text("• Motor nativo macOS: Swift + SwiftUI/AppKit + RealityKit + Metal (arquitetura Intel x86_64)")
                         Text("• GPU Metal ativa: \(gpuInfo.deviceName)")
                         Text("• Recursos detectados: Metal 3 (\(gpuInfo.supportsMetal3 ? "Sim" : "Não")) • Família Mac2 (\(gpuInfo.supportsMac2 ? "Sim" : "Não")) • Raytracing HW (\(gpuInfo.supportsRaytracing ? "Sim" : "Não"))")
-                        Text("• Pipeline 3D: Blender 4.5.18 LTS (scripts Python em Tools/Blender) gerando .blend, .usdz (LOD0/LOD1) para RealityKit e .glb para futura versão WebGL2, com mapas PBR 512/1024/2048.")
+                        Text("• Pipeline 3D: Blender 4.5.18 LTS + MPFB2 2.0.18 (MakeHuman CC0) gerando .blend, .usdz (LOD0/LOD1) para RealityKit e .glb para WebGL2.")
                     }
                     .font(AetheryonTheme.bodyFont(size: 12))
                     .foregroundColor(AetheryonTheme.ivory.opacity(0.9))
@@ -72,7 +72,7 @@ struct AboutView: View {
                             .foregroundColor(AetheryonTheme.goldAccent)
                         Text("• Swift Standard Library & XCTest — Apache License 2.0 with Runtime Library Exception (Swift.org / Apple).")
                         Text("• Frameworks nativas do macOS SDK (SwiftUI, AppKit, RealityKit, Metal, CoreGraphics, ImageIO) — Apple SDK License Agreement.")
-                        Text("• Todos os modelos 3D, texturas PBR, arte conceitual e código são originais do projeto. Nenhum ativo proprietário de terceiros é utilizado. Consulte Documentation/ASSET_MANIFEST.md e THIRD_PARTY_NOTICES.md.")
+                        Text("• Recursos ambientais genéricos e HDRIs 2K CC0 1.0 (Poly Haven) + base anatômica CC0 (MakeHuman/MPFB2). Personagens, história, logotipo e universo de Aetheryon são originais do projeto. Consulte Documentation/ASSET_MANIFEST.md e THIRD_PARTY_NOTICES.md.")
                     }
                     .font(AetheryonTheme.bodyFont(size: 11.8))
                     .foregroundColor(AetheryonTheme.silver.opacity(0.9))

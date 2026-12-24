@@ -11,8 +11,17 @@ Na Fase 1 (`0.1.0`), o aplicativo nativo macOS e o núcleo SwiftPM **não utiliz
 - **Swift Standard Library & Swift Testing / XCTest** — Apache License 2.0 with Runtime Library Exception (Apple / Swift.org)
 - **Apple macOS SDK Frameworks (`SwiftUI`, `AppKit`, `RealityKit`, `Metal`, `QuartzCore`, `simd`)** — Licenciadas sob os termos do Xcode & Apple SDKs Agreement
 
-## Ferramentas de Produção Utilizadas na v0.2.1 / v0.2.2
-- **Blender 4.5.18 LTS (macOS Intel x86_64)** — GNU General Public License v3.0 (Blender Foundation, obtido oficialmente de `https://download.blender.org/release/Blender4.5/blender-4.5.18-macos-x64.dmg` com SHA-256 verificado). Utilizado exclusivamente como ferramenta offline de produção de assets 3D (os arquivos `.blend`, `.usdz` e `.glb` produzidos são 100% originais do projeto e pertencem ao criador, não sofrendo contaminação GPL no código do jogo).
+## Ferramentas de Produção Utilizadas na v0.2.1 – v0.2.3
+- **Blender 4.5.18 LTS (macOS Intel x86_64)** — GNU General Public License v3.0 (Blender Foundation, obtido oficialmente de `https://download.blender.org/release/Blender4.5/blender-4.5.18-macos-x64.dmg` com SHA-256 verificado). Utilizado exclusivamente como ferramenta offline de produção de assets 3D.
+- **MPFB2 `v2.0.18` (MakeHuman Plugin for Blender 2)** — AGPL-3.0 / Assets de saída CC0 1.0 (plataforma oficial `extensions.blender.org`, SHA-256 `c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad`).
+- **MakeHuman Community System Asset Pack (`makehuman_system_assets_cc0.zip`)** — **CC0 1.0 Universal (Domínio Público)** (`https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip`), utilizado como base anatômica humana, olhos, sobrancelhas, cabelo, pele e botas personalizadas para o Guardião original de Aetheryon.
+
+## Modelos 3D Reais CC0 e Tecidos Adicionais Utilizados na v0.2.3 (Fase 2D)
+Licença: **CC0 1.0 Universal (Domínio Público — uso comercial livre)** — Fonte oficial: **Poly Haven** (`https://polyhaven.com/license`), com manifesto detalhado em `Assets/Models/CC0/PROVENANCE_MODELS_CC0.json`:
+- **Árvores e Vegetação Botânica 3D:** `tree_small_02`, `island_tree_01`, `fir_tree_01`, `shrub_01`, `shrub_02`, `fern_02`, `grass_medium_01`, `periwinkle_plant`
+- **Rochas Photoscanned:** `boulder_01`, `rock_moss_set_01`
+- **Arquitetura, Props Medievais e Armas Base (Personalizadas para Valdren):** `large_castle_door`, `large_iron_gate`, `wooden_lantern_01`, `Lantern_01`, `wine_barrel_01`, `wooden_crate_01`, `painted_wooden_bench`, `wooden_bucket_01`, `gothic_statue`, `kite_shield`, `antique_estoc`
+- **Texturas PBR de Tecidos 2K CC0:** `caban` (`wool_cc0`) e `rough_linen` (`linen_cc0`)
 
 ## Recursos Ambientais e HDRIs CC0 Utilizados na v0.2.2 (Fase 2C)
 Autorizados expressamente pelo criador Thiago Malcher para materiais ambientais genéricos e iluminação HDRI sob licença **CC0 1.0 Universal (Domínio Público — uso comercial livre, sem restrições)**, obtidos exclusivamente da fonte oficial **Poly Haven** (`https://polyhaven.com/license`), com manifesto técnico completo em `Assets/Textures/CC0/PROVENANCE_CC0.json`:

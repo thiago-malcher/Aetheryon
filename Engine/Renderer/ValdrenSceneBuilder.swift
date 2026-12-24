@@ -53,7 +53,7 @@ public final class ValdrenBuiltScene {
     public let occludableItems: [(entity: Entity, position: Vec2, radius: Double)]
     public let managedProps: [ManagedSceneProp]
     public let particleEmitters: [(entity: Entity, baseBirthRate: Float)]
-    public let riverWaterEntity: ModelEntity?
+    public let riverWaterEntity: Entity?
 
     init(
         rootAnchor: AnchorEntity,
@@ -65,7 +65,7 @@ public final class ValdrenBuiltScene {
         occludableItems: [(entity: Entity, position: Vec2, radius: Double)],
         managedProps: [ManagedSceneProp],
         particleEmitters: [(entity: Entity, baseBirthRate: Float)],
-        riverWaterEntity: ModelEntity?
+        riverWaterEntity: Entity?
     ) {
         self.rootAnchor = rootAnchor
         self.sunLight = sunLight
@@ -239,33 +239,35 @@ public enum ValdrenSceneBuilder {
         let localLightMultiplier: Float
 
         if isNight {
-            sunX = -18.0; sunY = 22.0; sunZ = -14.0
-            sunColor = NSColor(red: 0.34, green: 0.56, blue: 0.90, alpha: 1.0)
-            sunIntensity = 360
-            fillColor = NSColor(red: 0.05, green: 0.12, blue: 0.22, alpha: 1.0)
-            fillIntensity = 48
-            fogBackdrop = NSColor(red: 0.02, green: 0.04, blue: 0.08, alpha: 1.0)
-            localLightMultiplier = 3.6
-            arView?.environment.lighting.intensityExponent = -2.45
+            // Noite medieval equilibrada (Fase 2D): atmosfera noturna nítida mantendo Guardião,
+            // fachadas e paralelepípedos perfeitamente legíveis sob luar prateado + lanternas quentes.
+            sunX = -18.0; sunY = 22.0; sunZ = 14.0
+            sunColor = NSColor(red: 0.46, green: 0.66, blue: 0.96, alpha: 1.0)
+            sunIntensity = 840
+            fillColor = NSColor(red: 0.14, green: 0.24, blue: 0.40, alpha: 1.0)
+            fillIntensity = 185
+            fogBackdrop = NSColor(red: 0.03, green: 0.06, blue: 0.12, alpha: 1.0)
+            localLightMultiplier = 3.2
+            arView?.environment.lighting.intensityExponent = -1.45
         } else if isWarm {
             sunX = -28.0; sunY = 12.0; sunZ = 10.0
             sunColor = NSColor(red: 1.0, green: 0.66, blue: 0.36, alpha: 1.0)
             sunIntensity = 3100
             fillColor = NSColor(red: 0.36, green: 0.42, blue: 0.62, alpha: 1.0)
-            fillIntensity = 120
+            fillIntensity = 135
             fogBackdrop = NSColor(red: 0.14, green: 0.11, blue: 0.15, alpha: 1.0)
             localLightMultiplier = 1.6
-            arView?.environment.lighting.intensityExponent = -1.05
+            arView?.environment.lighting.intensityExponent = -0.95
         } else {
-            // Ângulo solar cinematográfico projetando sombras visíveis e contrastantes no calçamento
+            // Iluminação diurna natural com contraste equilibrado entre luz solar e sombras suaves
             sunX = -24.0; sunY = 19.0; sunZ = 14.0
-            sunColor = NSColor(red: 1.0, green: 0.93, blue: 0.82, alpha: 1.0)
-            sunIntensity = 3850
-            fillColor = NSColor(red: 0.54, green: 0.68, blue: 0.84, alpha: 1.0)
-            fillIntensity = 135
-            fogBackdrop = NSColor(red: 0.16, green: 0.23, blue: 0.30, alpha: 1.0)
+            sunColor = NSColor(red: 1.0, green: 0.94, blue: 0.85, alpha: 1.0)
+            sunIntensity = 3650
+            fillColor = NSColor(red: 0.58, green: 0.72, blue: 0.88, alpha: 1.0)
+            fillIntensity = 165
+            fogBackdrop = NSColor(red: 0.20, green: 0.29, blue: 0.38, alpha: 1.0)
             localLightMultiplier = 0.95
-            arView?.environment.lighting.intensityExponent = -0.72
+            arView?.environment.lighting.intensityExponent = -0.66
         }
 
         for item in built.animatedLights {
@@ -322,7 +324,7 @@ public enum ValdrenSceneBuilder {
 
     // MARK: - Terreno Orgânico Contínuo CC0 (Sem Tabuleiro), Mosaico Integrado e Rio de Éter
 
-    private static func buildTerrainAndRiver(into root: AnchorEntity, assetManager: AetheryonAssetManager) -> ModelEntity {
+    private static func buildTerrainAndRiver(into root: AnchorEntity, assetManager: AetheryonAssetManager) -> Entity {
         // 1. Terreno contínuo esculpido no Blender com paralelepípedos irregulares CC0, terra/musgo e mosaico desgastado
         if let organicGround = assetManager.instantiateModel(relativePath: "Models/Environment/valdren_ground.usdz") {
             organicGround.name = "ValdrenOrganicGround"
@@ -347,26 +349,29 @@ public enum ValdrenSceneBuilder {
         parapetS.position = [9.5, 0.56, 7.7]
         root.addChild(parapetS)
 
-        // Leito do rio, água natural com reflexos HDRI e margem leste musgosa
+        // Margem leste musgosa
         let mossyMat = assetManager.pbrMaterial(
             textureSet: "dirt_moss_cc0",
             fallbackTint: NSColor(red: 0.22, green: 0.26, blue: 0.22, alpha: 1),
             roughnessScalar: 0.90,
             uvScale: [4, 6]
         )
-        let riverBed = ModelEntity(mesh: .generateBox(width: 16.5, height: 0.5, depth: 34.0), materials: [mossyMat])
-        riverBed.position = [16.5, -2.5, -2.0]
-        root.addChild(riverBed)
+        let eastBank = ModelEntity(mesh: .generateBox(width: 9.0, height: 1.8, depth: 30.0), materials: [mossyMat])
+        eastBank.position = [24.2, -0.90, 0]
+        root.addChild(eastBank)
+
+        // Rio natural em camadas (leito rochoso esculpido + profundidade + água translúcida + espuma nas margens)
+        if let naturalRiver = assetManager.instantiateModel(relativePath: "Models/Environment/valdren_natural_river.usdz") {
+            naturalRiver.name = "ValdrenNaturalRiver"
+            naturalRiver.position = [15.4, -0.64, -1.0]
+            root.addChild(naturalRiver)
+            return naturalRiver
+        }
 
         let waterMat = assetManager.material(for: .riverWater, uvScale: [3.2, 6.5])
         let riverWater = ModelEntity(mesh: .generateBox(width: 14.8, height: 0.14, depth: 32.0), materials: [waterMat])
         riverWater.position = [16.4, -1.42, -1.5]
         root.addChild(riverWater)
-
-        let eastBank = ModelEntity(mesh: .generateBox(width: 9.0, height: 1.8, depth: 30.0), materials: [mossyMat])
-        eastBank.position = [24.2, -0.90, 0]
-        root.addChild(eastBank)
-
         return riverWater
     }
 

@@ -3,10 +3,10 @@ import RealityKit
 import AetheryonCore
 import AetheryonAnimation
 
-/// Guardião Semirrealista (Fase 2C — v0.2.2) com **malha anatômica contínua + Skinning + Armature**
-/// exportado pelo Blender 4.5 LTS (`guardian_skinned_idle.usdz`) e reprodução real de clipes esqueléticos
-/// no RealityKit (`idle`, `walk`, `run`, `attack`, `block`) com crossfade suave, sombra de contato no solo
-/// e anel de seleção discreto em Éter.
+/// Guardião Anatômico Semirrealista (Fase 2D — v0.2.3) construído com **MPFB2 (MakeHuman)** +
+/// armadura medieval forjada ajustada ao corpo + capa em lã CC0 + espada (`antique_estoc`) e
+/// escudo (`kite_shield`) 3D reais CC0, com esqueleto `game_engine` (53 ossos) e reprodução real
+/// de clipes esqueléticos no RealityKit (`idle`, `walk`, `run`, `attack`, `block`).
 @MainActor
 public final class GuardianCharacterRig {
     public let root: Entity
@@ -33,9 +33,9 @@ public final class GuardianCharacterRig {
         bodyMotionPivot = Entity()
         facingPivot.addChild(bodyMotionPivot)
 
-        // Carrega malha anatômica contínua com Skinning + Armature validada no RealityKit
-        // Na conversão Y-up do Blender (-Y -> +Z), a frente do Guardião já aponta para +Z local.
-        if let loaded = assetManager.instantiateModel(relativePath: "Models/Characters/guardian_skinned_idle.usdz") {
+        // Carrega Guardião MPFB2 com anatomia humana real, esqueleto game_engine (53 ossos) e armas 3D CC0
+        if let loaded = assetManager.instantiateModel(relativePath: "Models/Characters/guardian_mpfb2_idle.usdz")
+            ?? assetManager.instantiateModel(relativePath: "Models/Characters/guardian_skinned_idle.usdz") {
             skinnedHeroEntity = loaded
             if let idleClip = loaded.availableAnimations.first {
                 skeletalClips[.idle] = idleClip
@@ -47,10 +47,10 @@ public final class GuardianCharacterRig {
 
         // Carrega clipes esqueléticos adicionais leves (.usdz sem texturas duplicadas)
         let clipFiles: [(CharacterAnimationState, String)] = [
-            (.walk, "Models/Characters/guardian_skinned_walk.usdz"),
-            (.run, "Models/Characters/guardian_skinned_run.usdz"),
-            (.attackDemo, "Models/Characters/guardian_skinned_attack.usdz"),
-            (.blockDemo, "Models/Characters/guardian_skinned_block.usdz")
+            (.walk, "Models/Characters/guardian_mpfb2_walk.usdz"),
+            (.run, "Models/Characters/guardian_mpfb2_run.usdz"),
+            (.attackDemo, "Models/Characters/guardian_mpfb2_attack.usdz"),
+            (.blockDemo, "Models/Characters/guardian_mpfb2_block.usdz")
         ]
         for (state, relPath) in clipFiles {
             if let clipEntity = assetManager.instantiateModel(relativePath: relPath),

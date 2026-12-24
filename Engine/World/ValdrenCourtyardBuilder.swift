@@ -94,20 +94,20 @@ public enum ValdrenCourtyardBuilder {
             colliderSize: Vec2(x: 4.5, z: 4.5)
         )
 
-        // Estátuas monumentais de pedra flanqueando o portão (referência Aetheryon_Conceito_3D.png)
+        // Estátuas góticas 3D reais CC0 flanqueando o portão
         addBlenderModel(
             id: "statue_gate_west",
             name: "Estátua do Guardião Antigo Oeste",
-            path: "Models/Props/valdren_statue.usdz",
-            lod1Path: "Models/Props/valdren_statue_lod1.usdz",
+            path: "Models/Props/cc0_gothic_statue.usdz",
+            lod1Path: "Models/Props/cc0_gothic_statue_lod1.usdz",
             center: Vec2(x: -6.8, z: -9.2),
             colliderSize: Vec2(x: 1.8, z: 1.8)
         )
         addBlenderModel(
             id: "statue_gate_east",
             name: "Estátua do Guardião Antigo Leste",
-            path: "Models/Props/valdren_statue.usdz",
-            lod1Path: "Models/Props/valdren_statue_lod1.usdz",
+            path: "Models/Props/cc0_gothic_statue.usdz",
+            lod1Path: "Models/Props/cc0_gothic_statue_lod1.usdz",
             center: Vec2(x: 3.6, z: -9.5),
             colliderSize: Vec2(x: 1.8, z: 1.8)
         )
@@ -147,16 +147,32 @@ public enum ValdrenCourtyardBuilder {
         // ------------------------------------------------------------------
         // 2. ARQUITETURA MEDIEVAL VARIADA: TAVERNA, CASA ENXAIMEL E FERRARIA
         // ------------------------------------------------------------------
-        // Taverna de Valdren (Nordeste) + escadaria de pedra de acesso
+        // Taverna Heroica 3D de Valdren (Nordeste — área-padrão com porta CC0, cunhais, venezianas e telhas 3D reais)
         addBlenderModel(
             id: "valdren_tavern_ne",
             name: "Taverna da Rosa de Éter",
-            path: "Models/Buildings/valdren_tavern.usdz",
-            lod1Path: "Models/Buildings/valdren_tavern_lod1.usdz",
+            path: "Models/Buildings/valdren_hero_tavern.usdz",
+            lod1Path: "Models/Buildings/valdren_hero_tavern_lod1.usdz",
             center: Vec2(x: 6.5, z: -7.6),
             scale: Vec3(x: 0.90, y: 0.92, z: 0.90),
             colliderSize: Vec2(x: 6.2, z: 5.0),
             occludesPlayer: true
+        )
+        // Lanterna 3D real CC0 no alpendre da Taverna + balde de carvalho CC0
+        addBlenderModel(
+            id: "tavern_porch_lantern_cc0",
+            name: "Lanterna Medieval da Taverna",
+            path: "Models/Props/cc0_wooden_lantern.usdz",
+            center: Vec2(x: 5.2, z: -4.25),
+            baseY: 0.92,
+            isDetailProp: true
+        )
+        addBlenderModel(
+            id: "tavern_bucket_cc0",
+            name: "Balde de Carvalho",
+            path: "Models/Props/cc0_wooden_bucket.usdz",
+            center: Vec2(x: 4.5, z: -4.6),
+            isDetailProp: true
         )
         lights.append(
             WorldPointLightDescriptor(
@@ -284,9 +300,9 @@ public enum ValdrenCourtyardBuilder {
         ] {
             addBlenderModel(
                 id: id,
-                name: "Barril de Carvalho",
-                path: "Models/Props/valdren_barrel.usdz",
-                lod1Path: "Models/Props/valdren_barrel_lod1.usdz",
+                name: "Barril de Carvalho CC0",
+                path: "Models/Props/cc0_wine_barrel.usdz",
+                lod1Path: "Models/Props/cc0_wine_barrel_lod1.usdz",
                 center: pos,
                 colliderSize: hasCol ? Vec2(x: 0.85, z: 0.85) : nil,
                 isDetailProp: true
@@ -299,8 +315,8 @@ public enum ValdrenCourtyardBuilder {
         ] {
             addBlenderModel(
                 id: id,
-                name: "Caixote de Carga",
-                path: "Models/Props/valdren_crate.usdz",
+                name: "Caixote de Carga CC0",
+                path: "Models/Props/cc0_wooden_crate.usdz",
                 center: pos,
                 rotationY: rot,
                 colliderSize: Vec2(x: 0.98, z: 0.98),
@@ -310,8 +326,8 @@ public enum ValdrenCourtyardBuilder {
 
         addBlenderModel(
             id: "bench_west",
-            name: "Banco da Praça",
-            path: "Models/Props/valdren_bench.usdz",
+            name: "Banco da Praça CC0",
+            path: "Models/Props/cc0_wooden_bench.usdz",
             center: Vec2(x: -3.8, z: 3.6),
             rotationY: 0.35,
             colliderSize: Vec2(x: 1.8, z: 0.7),
@@ -319,8 +335,8 @@ public enum ValdrenCourtyardBuilder {
         )
         addBlenderModel(
             id: "bench_river",
-            name: "Banco da Vista do Rio",
-            path: "Models/Props/valdren_bench.usdz",
+            name: "Banco da Vista do Rio CC0",
+            path: "Models/Props/cc0_wooden_bench.usdz",
             center: Vec2(x: 7.6, z: -3.4),
             rotationY: -.pi * 0.5,
             colliderSize: Vec2(x: 0.7, z: 1.8),
@@ -401,20 +417,21 @@ public enum ValdrenCourtyardBuilder {
         )
 
         // ------------------------------------------------------------------
-        // 5. AMBIENTES NATURAIS VARIADOS (CARVALHOS, PINHEIROS, ROCHAS, FLORA)
+        // 5. VEGETAÇÃO 3D REAL CC0 (ÁRVORES RAMIFICADAS COM FOLHAS RECORTADAS,
+        //    ARBUSTOS, SAMAMBAIAS, GRAMA, FLORES E ROCHAS MUSGOSAS — ZERO ESFERAS!)
         // ------------------------------------------------------------------
         let treePlacements: [(String, String, String, Vec2, Double, Double)] = [
-            ("oak_nw", "Models/Environment/valdren_tall_oak.usdz", "Models/Environment/valdren_tall_oak_lod1.usdz", Vec2(x: -12.6, z: -7.2), 0.95, 0.4),
-            ("oak_sw", "Models/Environment/valdren_oak_tree.usdz", "Models/Environment/valdren_oak_tree_lod1.usdz", Vec2(x: -12.4, z: 8.8), 1.05, 1.7),
-            ("oak_ne", "Models/Environment/valdren_oak_tree.usdz", "Models/Environment/valdren_oak_tree_lod1.usdz", Vec2(x: 1.8, z: -6.4), 0.85, 2.5),
-            ("pine_se", "Models/Environment/valdren_pine_tree.usdz", "Models/Environment/valdren_pine_tree_lod1.usdz", Vec2(x: 7.7, z: 9.8), 1.05, 0.9),
-            ("pine_east_bank_1", "Models/Environment/valdren_pine_tree.usdz", "Models/Environment/valdren_pine_tree_lod1.usdz", Vec2(x: 21.8, z: -6.5), 1.15, 0.3),
-            ("pine_east_bank_2", "Models/Environment/valdren_oak_tree.usdz", "Models/Environment/valdren_oak_tree_lod1.usdz", Vec2(x: 22.0, z: 6.2), 1.0, 2.1)
+            ("oak_nw", "Models/Environment/cc0_tall_oak_tree.usdz", "Models/Environment/cc0_tall_oak_tree_lod1.usdz", Vec2(x: -12.6, z: -7.2), 0.95, 0.4),
+            ("oak_sw", "Models/Environment/cc0_deciduous_tree.usdz", "Models/Environment/cc0_deciduous_tree_lod1.usdz", Vec2(x: -12.4, z: 8.8), 1.08, 1.7),
+            ("oak_ne", "Models/Environment/cc0_deciduous_tree.usdz", "Models/Environment/cc0_deciduous_tree_lod1.usdz", Vec2(x: 1.9, z: -6.2), 1.02, 2.5),
+            ("pine_se", "Models/Environment/cc0_fir_pine_tree.usdz", "Models/Environment/cc0_fir_pine_tree_lod1.usdz", Vec2(x: 8.1, z: 11.4), 0.92, 0.9),
+            ("pine_east_bank_1", "Models/Environment/cc0_fir_pine_tree.usdz", "Models/Environment/cc0_fir_pine_tree_lod1.usdz", Vec2(x: 21.6, z: -6.2), 1.15, 0.3),
+            ("pine_east_bank_2", "Models/Environment/cc0_tall_oak_tree.usdz", "Models/Environment/cc0_tall_oak_tree_lod1.usdz", Vec2(x: 21.8, z: 5.8), 1.0, 2.1)
         ]
         for (id, p0, p1, pos, sc, rot) in treePlacements {
             addBlenderModel(
                 id: id,
-                name: "Árvore de Valdren",
+                name: "Árvore Natural de Valdren (CC0)",
                 path: p0,
                 lod1Path: p1,
                 center: pos,
@@ -426,35 +443,55 @@ public enum ValdrenCourtyardBuilder {
             )
         }
 
-        // Rochas naturais musgosas ao longo do rio
-        for (idx, (pos, sc, rot)) in [
-            (Vec2(x: 10.6, z: -9.5), 1.15, 0.3),
-            (Vec2(x: 10.8, z: -4.8), 0.90, 1.5),
-            (Vec2(x: 10.7, z:  5.0), 1.10, 2.2),
-            (Vec2(x: 10.6, z:  9.2), 1.25, 0.8),
-            (Vec2(x: 19.6, z: -7.5), 1.35, 1.1),
-            (Vec2(x: 19.5, z:  7.8), 1.20, 2.6)
+        // Rochas naturais musgosas photoscanned CC0 ao longo das margens do rio
+        for (idx, (pos, sc, rot, useSet)) in [
+            (Vec2(x: 10.6, z: -9.5), 1.15, 0.3, false),
+            (Vec2(x: 10.7, z: -4.6), 1.05, 1.5, true),
+            (Vec2(x: 10.8, z:  4.9), 1.10, 2.2, true),
+            (Vec2(x: 10.6, z:  9.2), 1.25, 0.8, false),
+            (Vec2(x: 19.6, z: -7.5), 1.35, 1.1, false),
+            (Vec2(x: 19.5, z:  7.8), 1.20, 2.6, true)
         ].enumerated() {
+            let p0 = useSet ? "Models/Environment/cc0_river_rocks.usdz" : "Models/Environment/cc0_mossy_boulder.usdz"
+            let p1 = useSet ? "Models/Environment/cc0_river_rocks_lod1.usdz" : "Models/Environment/cc0_mossy_boulder_lod1.usdz"
             addBlenderModel(
                 id: "boulder_\(idx)",
-                name: "Rocha Musgosa da Margem",
-                path: "Models/Environment/valdren_boulder.usdz",
-                lod1Path: "Models/Environment/valdren_boulder_lod1.usdz",
+                name: "Rocha Musgosa da Margem (CC0)",
+                path: p0,
+                lod1Path: p1,
                 center: pos,
-                baseY: -1.45,
+                baseY: -1.78,
                 scale: Vec3(x: sc, y: sc, z: sc),
                 rotationY: rot,
                 isDetailProp: true
             )
         }
 
-        // Arbustos, grama e flores silvestres (com leve brisa)
-        for (idx, pos) in [Vec2(x: -7.8, z: -9.6), Vec2(x: -13.2, z: 0.6), Vec2(x: 8.3, z: -5.4), Vec2(x: 8.3, z: 6.8)].enumerated() {
+        // Arbustos, samambaias, grama e flores botânicas reais CC0 (com brisa natural)
+        for (idx, (pos, alt)) in [
+            (Vec2(x: -7.8, z: -9.6), false),
+            (Vec2(x: -13.2, z: 0.6), true),
+            (Vec2(x: 8.3, z: -5.4), false),
+            (Vec2(x: 8.3, z: 6.8), true),
+            (Vec2(x: 2.5, z: -4.2), false)
+        ].enumerated() {
             addBlenderModel(
                 id: "bush_\(idx)",
-                name: "Arbusto de Valdren",
-                path: "Models/Environment/valdren_bush.usdz",
+                name: "Arbusto Botânico (CC0)",
+                path: alt ? "Models/Environment/cc0_shrub_02.usdz" : "Models/Environment/cc0_shrub_01.usdz",
                 center: pos,
+                rotationY: Double(idx) * 1.1,
+                isDetailProp: true,
+                swaysInWind: true
+            )
+        }
+        for (idx, pos) in [Vec2(x: 8.2, z: -4.2), Vec2(x: 8.3, z: 4.4), Vec2(x: 2.6, z: -5.4), Vec2(x: -5.2, z: -7.6)].enumerated() {
+            addBlenderModel(
+                id: "fern_\(idx)",
+                name: "Samambaia Natural (CC0)",
+                path: "Models/Environment/cc0_fern.usdz",
+                center: pos,
+                rotationY: Double(idx) * 1.4,
                 isDetailProp: true,
                 swaysInWind: true
             )
@@ -462,19 +499,21 @@ public enum ValdrenCourtyardBuilder {
         for (idx, pos) in [Vec2(x: -11.0, z: 6.8), Vec2(x: 3.1, z: -6.1), Vec2(x: 8.1, z: -4.5), Vec2(x: 6.4, z: 8.3)].enumerated() {
             addBlenderModel(
                 id: "flowers_\(idx)",
-                name: "Flores Silvestres",
-                path: "Models/Environment/valdren_wildflowers.usdz",
+                name: "Flores Silvestres (CC0)",
+                path: "Models/Environment/cc0_wildflowers.usdz",
                 center: pos,
+                rotationY: Double(idx) * 0.9,
                 isDetailProp: true,
                 swaysInWind: true
             )
         }
-        for (idx, pos) in [Vec2(x: -4.8, z: -7.4), Vec2(x: 8.4, z: -8.6), Vec2(x: -1.2, z: 9.2), Vec2(x: 8.5, z: 4.5)].enumerated() {
+        for (idx, pos) in [Vec2(x: -4.8, z: -7.4), Vec2(x: 8.4, z: -8.6), Vec2(x: -1.2, z: 9.2), Vec2(x: 8.5, z: 4.5), Vec2(x: 2.0, z: -5.2)].enumerated() {
             addBlenderModel(
                 id: "grass_\(idx)",
-                name: "Tufo de Grama",
-                path: "Models/Environment/valdren_grass_tuft.usdz",
+                name: "Grama Natural (CC0)",
+                path: "Models/Environment/cc0_grass_clump.usdz",
                 center: pos,
+                rotationY: Double(idx) * 1.2,
                 isDetailProp: true,
                 swaysInWind: true
             )
@@ -497,25 +536,24 @@ public enum ValdrenCourtyardBuilder {
             )
         }
 
-        // Canteiros de jardim em pedra na entrada da taverna e junto à fonte
-        addBlenderModel(
-            id: "garden_planter_tavern",
-            name: "Canteiro da Taverna",
-            path: "Models/Environment/valdren_garden_planter.usdz",
-            center: Vec2(x: 3.1, z: -4.0),
-            rotationY: 0.0,
-            colliderSize: Vec2(x: 2.3, z: 1.2),
-            isDetailProp: true
-        )
-        addBlenderModel(
-            id: "garden_planter_market",
-            name: "Canteiro do Mercado",
-            path: "Models/Environment/valdren_garden_planter.usdz",
-            center: Vec2(x: -8.8, z: -6.2),
-            rotationY: .pi * 0.5,
-            colliderSize: Vec2(x: 1.2, z: 2.3),
-            isDetailProp: true
-        )
+        // Jardins botânicos reais CC0 junto à taverna e ao mercado (substituindo arbustos esféricos antigos!)
+        for (idx, (pos, path)) in [
+            (Vec2(x: 2.6, z: -4.1), "Models/Environment/cc0_shrub_01.usdz"),
+            (Vec2(x: 3.4, z: -4.1), "Models/Environment/cc0_wildflowers.usdz"),
+            (Vec2(x: 3.9, z: -4.4), "Models/Environment/cc0_fern.usdz"),
+            (Vec2(x: -8.8, z: -6.1), "Models/Environment/cc0_shrub_02.usdz"),
+            (Vec2(x: -8.6, z: -5.3), "Models/Environment/cc0_wildflowers.usdz")
+        ].enumerated() {
+            addBlenderModel(
+                id: "garden_botanical_\(idx)",
+                name: "Jardim Botânico de Valdren (CC0)",
+                path: path,
+                center: pos,
+                rotationY: Double(idx) * 1.15,
+                isDetailProp: true,
+                swaysInWind: true
+            )
+        }
 
         return WorldZoneDefinition(
             id: "valdren_courtyard",

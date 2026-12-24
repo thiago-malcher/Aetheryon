@@ -181,7 +181,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/zsh;
-			shellScript = "set -e\nDEST=\"${BUILT_PRODUCTS_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/Assets\"\nmkdir -p \"$DEST/Textures\" \"$DEST/Models\" \"$DEST/Materials\" \"$DEST/Lighting\"\nrsync -a --delete \"${SRCROOT}/../../Assets/Textures/\" \"$DEST/Textures/\"\nrsync -a --delete --exclude='Blend/' --exclude='WebGLB/' --exclude='*.usda' \"${SRCROOT}/../../Assets/Models/\" \"$DEST/Models/\"\nrsync -a --delete \"${SRCROOT}/../../Assets/Materials/\" \"$DEST/Materials/\"\nrsync -a --delete \"${SRCROOT}/../../Assets/Lighting/\" \"$DEST/Lighting/\"\ncp -f \"${SRCROOT}/../../Assets/Branding/Aetheryon_Menu_BG.png\" \"${BUILT_PRODUCTS_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/Aetheryon_Menu_BG.png\"\n";
+			shellScript = "set -e\nDEST=\"${BUILT_PRODUCTS_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/Assets\"\nmkdir -p \"$DEST/Textures\" \"$DEST/Models\" \"$DEST/Materials\" \"$DEST/Lighting\"\nrsync -a --delete \"${SRCROOT}/../../Assets/Textures/\" \"$DEST/Textures/\"\nrsync -a --delete --exclude='Blend/' --exclude='WebGLB/' --exclude='CC0/' --exclude='*.usda' \"${SRCROOT}/../../Assets/Models/\" \"$DEST/Models/\"\nrsync -a --delete \"${SRCROOT}/../../Assets/Materials/\" \"$DEST/Materials/\"\nrsync -a --delete \"${SRCROOT}/../../Assets/Lighting/\" \"$DEST/Lighting/\"\ncp -f \"${SRCROOT}/../../Assets/Branding/Aetheryon_Menu_BG.png\" \"${BUILT_PRODUCTS_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/Aetheryon_Menu_BG.png\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -250,7 +250,7 @@
 				ARCHS = x86_64;
 				CODE_SIGN_IDENTITY = "-";
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				DEVELOPMENT_REGION = "pt-BR";
 				ENABLE_HARDENED_RUNTIME = NO;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -259,7 +259,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.2.2;
+				MARKETING_VERSION = 0.2.3;
 				PRODUCT_BUNDLE_IDENTIFIER = com.thiagomalcher.aetheryon;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -273,7 +273,7 @@
 				ARCHS = x86_64;
 				CODE_SIGN_IDENTITY = "-";
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				DEVELOPMENT_REGION = "pt-BR";
 				ENABLE_HARDENED_RUNTIME = NO;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -282,7 +282,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.2.2;
+				MARKETING_VERSION = 0.2.3;
 				PRODUCT_BUNDLE_IDENTIFIER = com.thiagomalcher.aetheryon;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;

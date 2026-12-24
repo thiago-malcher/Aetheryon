@@ -256,18 +256,18 @@ public final class AetheryonARView: ARView {
         }
 
         let shots: [Shot] = [
-            // 1. Guardião em aproximação 3/4 FRONTAL (rosto, armadura, capa atrás, espada, escudo, sombra de contato)
-            Shot(file: "guardian_closeup_v0.2.2.png", heroPos: Vec2(x: 1.4, z: 0.6), heroFace: 0.48, camTarget: Vec2(x: 1.4, z: 0.6), zoom: 4.8, pitchDeg: 17, yawRad: 0.58, tod: .noon),
-            // 2. Guardião em distância normal de jogo (nova câmera isométrica 31°)
-            Shot(file: "gameplay_normal_v0.2.2.png", heroPos: Vec2(x: 1.8, z: -0.6), heroFace: 0.85, camTarget: Vec2(x: 1.8, z: -0.6), zoom: 22.5, pitchDeg: 31, yawRad: .pi / 4.0, tod: .noon),
-            // 3. Praça de Valdren — mesmo enquadramento amplo da v0.2.1 para comparação direta
-            Shot(file: "valdren_plaza_v0.2.2.png", heroPos: Vec2(x: 4.3, z: -3.4), heroFace: 0.6, camTarget: Vec2(x: 4.3, z: -3.4), zoom: 26.5, pitchDeg: 33, yawRad: .pi / 4.0, tod: .noon),
-            // 4. Fachadas das construções (Taverna, Portão, Estátuas, Canteiro e Trepadeiras 3D)
-            Shot(file: "valdren_facades_v0.2.2.png", heroPos: Vec2(x: 0.8, z: -3.2), heroFace: 0.35, camTarget: Vec2(x: 2.6, z: -6.2), zoom: 17.5, pitchDeg: 24, yawRad: 0.35, tod: .noon),
-            // 5. Vegetação, Rio de Éter, Ponte Arqueada, Rochas e Cachoeira
-            Shot(file: "valdren_vegetation_v0.2.2.png", heroPos: Vec2(x: 6.2, z: -1.2), heroFace: 1.2, camTarget: Vec2(x: 11.5, z: -4.2), zoom: 21.0, pitchDeg: 26, yawRad: 0.52, tod: .noon),
-            // 6. Cena Noturna (HDRI noturno CC0 + braseiros + lanternas de Éter + janelas acesas)
-            Shot(file: "valdren_night_v0.2.2.png", heroPos: Vec2(x: 2.5, z: -2.0), heroFace: 0.8, camTarget: Vec2(x: 2.5, z: -2.0), zoom: 24.0, pitchDeg: 30, yawRad: .pi / 4.0, tod: .etherNight)
+            // 1. Diagnóstico 3/4 FRONTAL do Guardião MPFB2 no RealityKit (comparação direta com guardian_blender_v0.2.3.png!)
+            Shot(file: "guardian_rk_v0.2.3.png", heroPos: Vec2(x: 1.2, z: 0.6), heroFace: 0.28, camTarget: Vec2(x: 1.2, z: 0.6), zoom: 4.5, pitchDeg: 13, yawRad: 0.58, tod: .noon),
+            // 2. Guardião em distância normal de jogo (câmera isométrica 31°)
+            Shot(file: "gameplay_normal_v0.2.3.png", heroPos: Vec2(x: 1.8, z: -0.6), heroFace: 0.85, camTarget: Vec2(x: 1.8, z: -0.6), zoom: 22.5, pitchDeg: 31, yawRad: .pi / 4.0, tod: .noon),
+            // 3. Área-padrão / Praça de Valdren — mesmo enquadramento da v0.2.1 e v0.2.2 para comparação direta
+            Shot(file: "valdren_plaza_v0.2.3.png", heroPos: Vec2(x: 4.3, z: -3.4), heroFace: 0.6, camTarget: Vec2(x: 4.3, z: -3.4), zoom: 25.5, pitchDeg: 31, yawRad: .pi / 4.0, tod: .noon),
+            // 4. Arquitetura Nova vs Anterior: Taverna Heroica 3D (enquadramento limpo sem telhado frontal obstruindo)
+            Shot(file: "valdren_architecture_v0.2.3.png", heroPos: Vec2(x: 2.6, z: -2.2), heroFace: 0.45, camTarget: Vec2(x: 5.5, z: -5.5), zoom: 13.5, pitchDeg: 21, yawRad: 0.24, tod: .noon),
+            // 5. Vegetação Nova vs Anterior + Rio Natural (árvores ramificadas CC0, arbustos, samambaias, flores, rochas e água)
+            Shot(file: "valdren_vegetation_v0.2.3.png", heroPos: Vec2(x: 5.8, z: -1.4), heroFace: 1.05, camTarget: Vec2(x: 10.6, z: -4.4), zoom: 19.5, pitchDeg: 24, yawRad: 0.48, tod: .noon),
+            // 6. Cena Noturna Equilibrada (luar prateado + HDRI noturno + braseiros + lanternas + personagem/ambiente legíveis)
+            Shot(file: "valdren_night_v0.2.3.png", heroPos: Vec2(x: 2.5, z: -2.0), heroFace: 0.72, camTarget: Vec2(x: 2.5, z: -2.0), zoom: 23.0, pitchDeg: 30, yawRad: .pi / 4.0, tod: .etherNight)
         ]
 
         func runShot(_ index: Int) {
@@ -521,7 +521,8 @@ public final class AetheryonARView: ARView {
             }
         }
         if let water = builtScene.riverWaterEntity {
-            water.position.y = -1.42 + sin(elapsedTime * 1.7) * 0.025
+            let baseY: Float = water.name == "ValdrenNaturalRiver" ? -0.64 : -1.42
+            water.position.y = baseY + sin(elapsedTime * 1.5) * 0.022
         }
         // Vento suave em árvores, arbustos, grama e estandartes
         for prop in builtScene.managedProps where prop.swaysInWind && prop.container.isEnabled {

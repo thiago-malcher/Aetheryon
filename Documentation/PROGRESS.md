@@ -3,7 +3,7 @@
 **Projeto:** Aetheryon — Crônicas dos Reinos Perdidos  
 **Criador e Diretor:** Thiago Malcher  
 **Última atualização:** 2026-12-23  
-**Marco atual:** **Fase 2C — Refinamento Artístico de Alta Qualidade (`v0.2.2`) — Concluída tecnicamente e pronta para avaliação visual do criador**
+**Marco atual:** **Fase 2D — Reconstrução Artística com MPFB2 e Recursos 3D CC0 (`v0.2.3`) — Área-padrão concluída e pronta para avaliação artística do criador**
 
 ---
 
@@ -11,7 +11,8 @@
 - **Fase 1 (`v0.1.0`):** Commit `6e3e321` (`tag v0.1.0-phase1`)
 - **Fase 2 (`v0.2.0`):** Commit `2bc9a07` (`tag v0.2.0-phase2`)
 - **Fase 2B (`v0.2.1`):** Commit `ebb90cc` (`tag v0.2.1-phase2b`)
-- **Fase 2C (`v0.2.2`):** Commit e tag `v0.2.2-phase2c` registrados ao final desta etapa.
+- **Fase 2C (`v0.2.2`):** Commit `8532c4a` (`tag v0.2.2-phase2c`)
+- **Fase 2D (`v0.2.3`):** Commit e tag `v0.2.3-phase2d` registrados ao final desta etapa.
 
 ---
 
@@ -53,57 +54,51 @@ Durante a validação da v0.2.1, o primeiro benchmark com 60 objetos USDZ multip
 | Fase 2 (`v0.2.0` — USDA + PBR) | `1920×1080` | `83.2 FPS` | `12.01 ms` | `192.5 MB` | 60 tex / 10 USD / 23 clones |
 | Fase 2B pré-otimização (`v0.2.1-rc1`) | `1920×1080` | `51.4 FPS` *(abaixo da meta)* | `19.47 ms` | `363.3 MB` | 35 tex / 52 USDZ / 100 clones |
 | Fase 2B final (`v0.2.1` otimizada) | `1920×1080` | `81.3 – 82.8 FPS` | `12.07 – 12.31 ms` | `293.4 – 307.0 MB` | 35 tex / 32 USDZ / 63 clones |
-| **Fase 2C (`v0.2.2` — CC0 2K PBR + HDRI IBL + SkinnedMesh)** | **`1920×1080`** | **`67.9 FPS`** (**Meta >= 60 FPS mantida**) | **`14.72 ms`** | **`384.3 MB`** | **13 tex / 38 USDZ / 72 clones** |
+| Fase 2C (`v0.2.2` — CC0 2K PBR + HDRI IBL + SkinnedMesh) | `1920×1080` | `67.9 FPS` | `14.72 ms` | `384.3 MB` | 13 tex / 38 USDZ / 72 clones |
+| **Fase 2D (`v0.2.3` — MPFB2 + 21 Modelos 3D CC0 + Taverna 3D + Árvores Botânicas)** | **`1920×1080`** | **`63.6 – 65.2 FPS`** (**Meta >= 60 FPS mantida**) | **`15.33 – 15.72 ms`** | **`480.8 MB`** *(pico 1.2 GB na carga inicial)* | **11 tex / 43 USDZ / 83 clones** |
 
-### Logs Reais Finais (`v0.2.2`)
+### Logs Reais Finais (`v0.2.3`)
 ```text
-MENU_VERIFY_OK: path=/Volumes/Apps/Aetheryon/Documentation/Captures/menu_v0.2.2.png size=1920x993 bytes=2799796
-SUITE_SHOT_OK: guardian_closeup_v0.2.2.png saved=true
-SUITE_SHOT_OK: gameplay_normal_v0.2.2.png saved=true
-SUITE_SHOT_OK: valdren_plaza_v0.2.2.png saved=true
-SUITE_SHOT_OK: valdren_facades_v0.2.2.png saved=true
-SUITE_SHOT_OK: valdren_vegetation_v0.2.2.png saved=true
-SUITE_SHOT_OK: valdren_night_v0.2.2.png saved=true
-APP_VERIFY_V2: fps=67.9 frame_ms=14.72 pos=(2.50,-2.00) anim=Repouso mem_mb=384.3 vis_props=65/65 cache_tex=13 cache_mdl=38 clones=72 gpu=AMD Radeon HD GFX10 Family Unknown Prototype snapshot_saved=true
+BLENDER_DIAG_RENDER_OK: /Volumes/Apps/Aetheryon/Documentation/Captures/guardian_blender_v0.2.3.png
+SUITE_SHOT_OK: guardian_rk_v0.2.3.png saved=true
+SUITE_SHOT_OK: gameplay_normal_v0.2.3.png saved=true
+SUITE_SHOT_OK: valdren_plaza_v0.2.3.png saved=true
+SUITE_SHOT_OK: valdren_architecture_v0.2.3.png saved=true
+SUITE_SHOT_OK: valdren_vegetation_v0.2.3.png saved=true
+SUITE_SHOT_OK: valdren_night_v0.2.3.png saved=true
+APP_VERIFY_V2: fps=65.2 frame_ms=15.33 pos=(2.50,-2.00) anim=Repouso mem_mb=480.8 vis_props=76/76 cache_tex=11 cache_mdl=43 clones=83 gpu=AMD Radeon HD GFX10 Family Unknown Prototype snapshot_saved=true
 ```
 
 ---
 
-## 5. Testes Automatizados, Build e Capturas Comparativas Reais (`v0.2.2`)
-- **Testes SwiftPM (`swift test`):** **13/13 aprovados, 0 falhas** (`AetheryonCoreTests` 5/5, `AetheryonWorldTests` 3/3, `AetheryonAnimationTests` 5/5).
-- **Validação RealityKit de Skinning + HDRI IBL:** `guardian_skinned_idle.usdz` + 4 clipes esqueléticos leves (`walk`, `run`, `attack`, `block`) carregados e reproduzidos nativamente; 3 mapas HDRI 2K CC0 (`valdren_day_cc0.hdr`, `valdren_sunset_cc0.hdr`, `valdren_night_cc0.hdr`) carregados via `EnvironmentResource(equirectangular:)`.
-- **Build Xcode Release Intel `x86_64`:** `** BUILD SUCCEEDED **` (`0.2.2`, build `4`).
-- **Caminho exato do executável:**
-  `/Volumes/Apps/Aetheryon/build/DerivedData/Build/Products/Release/Aetheryon.app`
-- **Capturas comparativas reais (`v0.2.1` vs `v0.2.2`):**
-  - Menu Principal: `Documentation/Captures/menu_v0.2.1.png` -> `Documentation/Captures/menu_v0.2.2.png`
-  - Guardião (aproximação): `Documentation/Captures/guardian_v0.2.1.png` -> `Documentation/Captures/guardian_closeup_v0.2.2.png`
-  - Guardião em distância normal (câmera 31°): `Documentation/Captures/gameplay_normal_v0.2.2.png`
-  - Praça de Valdren (mesmo enquadramento): `Documentation/Captures/valdren_v0.2.1.png` -> `Documentation/Captures/valdren_plaza_v0.2.2.png`
-  - Fachadas das construções: `Documentation/Captures/valdren_facades_v0.2.2.png`
-  - Vegetação, rio e ponte: `Documentation/Captures/valdren_vegetation_v0.2.2.png`
-  - Cena noturna real (HDRI noturno + braseiros + Éter): `Documentation/Captures/valdren_night_v0.2.2.png`
+## 5. Diagnóstico de Renderização Blender vs RealityKit (Seção 6 — Fase 2D)
+Comparando o mesmo Guardião MPFB2 renderizado no Blender (`guardian_blender_v0.2.3.png`) e no RealityKit (`guardian_rk_v0.2.3.png`) sob o mesmo HDRI CC0 diurno (`valdren_day_cc0.hdr`), diagnosticamos e corrigimos 4 causas reais de perda visual na conversão:
+1. **Nós compostos de shader descartados no USDZ (`ShaderNodeRGBToBW + Mix`):** O escudo `kite_shield` aparecia em azul-petróleo no Blender, mas revertia para a textura original branca/vermelha no RealityKit porque o exportador USDZ do Blender converte apenas texturas de imagem ligadas diretamente ao `Principled BSDF`. **Correção:** pré-assamento em PNG direto (`valdren_shield_body_albedo.png` e `valdren_wool_teal_albedo.png`) -> paridade 1:1 confirmada visualmente.
+2. **Normais e UVs pós-`Solidify` no gorgerim:** O colarinho de aço ficava cinza fosco no RealityKit por falta de `uv.cube_project` e consistência de normais após aplicar `Solidify`. **Correção:** recálculo de normais + projeção UV pós-`Solidify` -> aço forjado refletindo identicamente à couraça.
+3. **Textura industrial inadequada na v0.2.2 (`metal_plate`):** Substituída por mapa PBR dedicado de aço medieval forjado/escovado liso (`forged_armor_steel_{albedo,normal,roughness}.png`) e gambeson acolchoado escuro (`gambeson_dark_*`).
+4. **Árvores de cinema de 2M–7M polígonos (Poly Haven `tree_small_02`, `island_tree_01`, `fir_tree_01`):** O desbaste por passo nas folhas microscópicas removia 99% da copa. **Correção:** preservação dos troncos/galhos reais escaneados + enxerto de ramos botânicos CC0 (`shrub_01`, recorte alfa `CLIP` threshold `0.42`) nas pontas dos galhos -> copas verdes naturais e orgânicas com sombras reais mantendo **63.6–65.2 FPS em 1080p**.
 
 ---
 
-## 6. Avaliação Artística Honesta (Fase 2C) e Alternativas Especializadas Recomendadas
-**Qualidade comercial NÃO é declarada atingida sem aprovação visual direta do criador Thiago Malcher.**
+## 6. Testes Automatizados, Build e Capturas Comparativas Reais (`v0.2.3`)
+- **Testes SwiftPM (`swift test`):** **13/13 aprovados, 0 falhas**.
+- **Build Xcode Release Intel `x86_64`:** `** BUILD SUCCEEDED **` (`0.2.3`, build `5`).
+- **Caminho exato do executável:**
+  `/Volumes/Apps/Aetheryon/build/DerivedData/Build/Products/Release/Aetheryon.app`
+- **Capturas reais da Fase 2D (`v0.2.3`):**
+  - Personagem no Blender (MPFB2 + EEVEE Next + HDRI CC0): `Documentation/Captures/guardian_blender_v0.2.3.png`
+  - Mesmo personagem no RealityKit: `Documentation/Captures/guardian_rk_v0.2.3.png`
+  - Arquitetura anterior (`v0.2.2`) vs nova (Taverna Heroica 3D): `Documentation/Captures/valdren_facades_v0.2.2.png` -> `Documentation/Captures/valdren_architecture_v0.2.3.png`
+  - Vegetação anterior (`v0.2.2`) vs nova (árvores botânicas + samambaias + arbustos CC0): `Documentation/Captures/valdren_vegetation_v0.2.2.png` -> `Documentation/Captures/valdren_vegetation_v0.2.3.png`
+  - Cenário diurno (área-padrão / Praça de Valdren): `Documentation/Captures/valdren_plaza_v0.2.3.png`
+  - Cenário noturno equilibrado (luar + braseiros + Éter + personagem visível): `Documentation/Captures/valdren_night_v0.2.3.png`
+  - Gameplay na distância normal da câmera (`31°`): `Documentation/Captures/gameplay_normal_v0.2.3.png`
+  - Menu principal preservado: `Documentation/Captures/menu_v0.2.2.png`
 
-### Evoluções Comprovadas Visualmente na `v0.2.2`
-1. **Menu Principal Cinematográfico (`menu_v0.2.2.png`):** Arte pictórica original de Valdren ao crepúsculo (uso exclusivo no menu), logotipo oficial destacado, botões legíveis em grafite/prata/Éter e rodapé `© 2026 Thiago Malcher` limpo e bem enquadrado.
-2. **Solo Contínuo e Texturas PBR CC0 2K (`valdren_ground.usdz` + Poly Haven CC0):** Eliminou integralmente o aspecto artificial de "tabuleiro"; calçamento irregular de paralelepípedos com musgo, manchas orgânicas de terra/folhagem, mosaico central reduzido/desgastado, pedra de castelo, reboco, ardósia e madeira envelhecida reais.
-3. **Iluminação Cinematográfica com HDRI IBL Real e Cena Noturna (`valdren_night_v0.2.2.png`):** Contraste natural entre sol e sombras direcionais de dia; à noite, luar azulado refletindo nos mapas normais/rugosidade dos paralelepípedos, brilho quente das janelas/braseiros com fagulhas e cristais de Éter luminosos.
-4. **Câmera Isométrica 31° (FOV 27°), Trepadeiras e Canteiros:** Enquadramento menos vertical, revelando fachadas, janelas e relevo arquitetônico; trepadeiras orgânicas rentes às torres/taverna e canteiros em pedra.
-5. **Pipeline Esquelético Real Validado no RealityKit:** O Guardião agora usa malha contínua com `SkinnedMesh` + `Armature` e reproduz 5 clipes esqueléticos nativos no RealityKit mantendo **67.9 FPS em 1080p**.
+---
 
-### Limitações Artísticas Reais Identificadas (Sem Mascarar)
-1. **Anatomia e Rosto do Guardião (`guardian_closeup_v0.2.2.png`):** Embora tecnicamente funcional com `SkinnedMesh` + `Armature`, a geração da anatomia humana, rosto e armadura exclusivamente por script Python no Blender **ainda produz uma aparência estilizada/rudimentar em close-up** (pescoço cilíndrico, feições faciais simples e intersecções leves entre tabardo/correia/malha), distante de um personagem AA/comercial.
-2. **Vegetação de Copas de Árvores:** Os carvalhos e pinheiros ainda utilizam massas volumétricas esculpidas simples em vez de cartas de folhagem (*foliage cards* com alpha cutout) e galhos ramificados.
-3. **Sistemas de Gameplay:** Combate real, IA de criaturas, inventário completo e SQLite permanecem planejados para a Fase 3 (fora do escopo da Fase 2C).
-
-### Alternativas Especializadas Recomendadas (Antes de Contratar Serviços Pagos)
-Para elevar o Guardião, as demais 5 classes e as criaturas ao padrão comercial sem desperdiçar orçamento antecipado:
-1. **Gratuito / Open-Source no Blender 4.5 LTS — MPFB2 (MakeHuman Plugin for Blender 2, licença CC0/AGPL):** Gera corpos e rostos humanos anatomicamente realistas com topologia limpa, olhos, mãos detalhadas e esqueleto Rigify completo diretamente dentro do Blender 4.5 já instalado na máquina — **custo zero**.
-2. **Gratuito — Mixamo (Adobe, licença livre para uso comercial em jogos):** Biblioteca de animações humanas motion-captured (repouso, corrida, combate com espada e escudo, esquiva, morte) aplicáveis ao esqueleto do Guardião gerado no MPFB2/Blender — **custo zero**.
-3. **Gratuito / CC0 — Folhagem e Pedras Photoscanned (Poly Haven / AmbientCG):** Substituir copas de árvores procedurais por modelos de árvores CC0 com folhas reais em *alpha cards*.
-4. **Opcional (se desejar acelerar armaduras/criaturas esculpidas antes de contratar artista 3D):** Ferramentas especializadas de geração 3D sob avaliação prévia (ex.: Tripo3D, Meshy, Rodin/Hyper3D com planos gratuitos de teste) ou escultura dedicada no Blender Sculpt / ZBrush, seguida de retopologia e texturização PBR no pipeline já validado para RealityKit USDZ.
+## 7. Transparência Artística e Próximos Passos (Aguardando Aprovação de Thiago Malcher)
+**Não declaramos a fase aprovada artisticamente sem validação visual direta do criador.**
+- **O que atingiu o novo padrão na Área-Padrão (`v0.2.3`):** Guardião anatômico MPFB2 com rosto humano real, aço medieval forjado, capa em lã CC0 e armas 3D reais; Taverna Heroica 3D com porta `large_castle_door` CC0, janelas recuadas com venezianas, telhas 3D sobrepostas e lucarna; árvores com troncos ramificados e folhagem botânica recortada (zero esferas verdes); estátua gótica, barris, caixotes, banco, balde e lanterna CC0; iluminação diurna natural e noturna legível a `65.2 FPS` em Full HD.
+- **O que propositalmente ainda aguarda sua aprovação da área-padrão antes de replicação:** As construções secundárias ao fundo (Casa Sudeste, Ferraria Sudoeste, Portão Norte e Fonte Central) ainda usam a malha da Fase 2B/2C, e a transição lateral do parapeito sobre a água natural pode receber acabamento de cais/pedras assim que o padrão visual desta área demonstrativa for aprovado.
+- **Alternativas opcionais caso queira elevar ainda mais armaduras/criaturas:** Embora o MPFB2 + escultura anatômica já tenha entregado um salto decisivo para o Guardião, se futuramente desejar ornamentos barrocos/runas esculpidas de alta complexidade em armaduras ou criaturas sem modelagem manual longa, ferramentas dedicadas de escultura/geração 3D (Blender Sculpt com tablets, ZBrush, ou avaliação em planos gratuitos de Tripo3D/Meshy/Hyper3D Rodin) podem complementar o pipeline USDZ já validado.

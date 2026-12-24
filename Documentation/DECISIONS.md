@@ -43,6 +43,10 @@
 
 ## ADR-008 — Texturas PBR CC0 2K, HDRI IBL Nativo e SkinnedMesh Esquelético no RealityKit (Fase 2C)
 - **Data:** 2026-12-23
-- **Status:** Validado tecnicamente (aguardando revisão artística do criador)
-- **Decisão:** Adotar texturas ambientais genéricas photoscanned CC0 2K e mapas HDRI 2K CC0 (Poly Haven, procedência em `Assets/Textures/CC0/PROVENANCE_CC0.json`) carregados no RealityKit via `EnvironmentResource(equirectangular:)` (macOS 15+); migrar o Guardião para `SkinnedMesh` + `Armature` contínuos com clipes esqueléticos `.usdz` leves (`export_textures=False` nos clipes secundários) e solo contínuo orgânico (`valdren_ground.usdz`).
-- **Lição Aprendida (Honestidade Artística):** O pipeline técnico de skinning e PBR/HDRI atingiu **67.9 FPS @ 1920×1080**, mas a modelagem humana inteiramente via script Python no Blender atingiu seu limite estético para rostos e anatomia em close-up; recomenda-se integrar **MPFB2 (MakeHuman CC0)** dentro do Blender 4.5 LTS + animações Mixamo gratuitas para a próxima elevação de personagens antes de qualquer serviço pago.
+- **Status:** Evoluído pela ADR-009 (Fase 2D)
+
+## ADR-009 — Pipeline MPFB2 (MakeHuman CC0) + Modelos 3D Reais CC0 (Poly Haven) + Paridade USDZ (Fase 2D)
+- **Data:** 2026-12-23
+- **Status:** Validado tecnicamente (aguardando aprovação artística da área-padrão)
+- **Decisão:** Substituir definitivamente primitivas geométricas em personagens, vegetação e fachada heroica por: (1) **MPFB2 `v2.0.18`** + MakeHuman System Assets CC0 + armadura esculpida diretamente sobre a malha anatômica humana com esqueleto `game_engine` (53 ossos); (2) **Modelos 3D reais CC0 do Poly Haven** otimizados para jogo (troncos reais + folhagem botânica recortada `CLIP`, samambaias, arbustos, rochas, barris, lanterna, estátua gótica, `large_castle_door`, `antique_estoc`, `kite_shield`); (3) **Pré-assamento de mapas de cor em PNG direto** (evitando nós `RGBToBW+Mix` ignorados pelo exportador USDZ) para paridade 1:1 entre Blender e RealityKit.
+- **Evidência:** Paridade confirmada em `guardian_blender_v0.2.3.png` vs `guardian_rk_v0.2.3.png`, 13/13 testes aprovados e **63.6–65.2 FPS em `1920×1080`** na Radeon RX 6650 XT.

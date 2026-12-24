@@ -1,6 +1,6 @@
-# ASSET_MANIFEST.md — Inventário e Procedência de Assets (v0.2.2)
+# ASSET_MANIFEST.md — Inventário e Procedência de Assets (v0.2.3)
 
-Todos os recursos utilizados no projeto possuem origem 100% documentada: conteúdos exclusivos do universo de Aetheryon são originais do criador Thiago Malcher, e materiais ambientais genéricos + HDRIs da Fase 2C utilizam exclusivamente ativos CC0 1.0 (Poly Haven) com procedência registrada.
+Todos os recursos utilizados no projeto possuem origem 100% documentada: conteúdos exclusivos do universo de Aetheryon são originais do criador Thiago Malcher, e materiais ambientais, modelos 3D genéricos, HDRIs e base anatômica da Fase 2C/2D utilizam exclusivamente ativos **CC0 1.0 Universal** (Poly Haven e MakeHuman/MPFB2) com procedência integral registrada.
 
 ## 1. Branding e Arte Conceitual Oficial (Preservados)
 | Arquivo | Tipo | Procedência / Licença | Uso |
@@ -14,6 +14,11 @@ Todos os recursos utilizados no projeto possuem origem 100% documentada: conteú
 Licença: **CC0 1.0 Universal (Domínio Público)** — Fonte oficial: **Poly Haven** (`https://polyhaven.com/license`) — Registro JSON detalhado: `Assets/Textures/CC0/PROVENANCE_CC0.json` e `Documentation/THIRD_PARTY_NOTICES.md`.
 - **HDRIs 2K (`Assets/Lighting/`):** `valdren_day_cc0.hdr` (`kloppenheim_06_puresky`), `valdren_sunset_cc0.hdr` (`kiara_1_dawn`), `valdren_night_cc0.hdr` (`dikhololo_night`).
 - **10 Conjuntos PBR Photoscanned 2K (`Assets/Textures/CC0/` — 41 mapas JPG):** `cobblestone_cc0`, `castle_stone_cc0`, `plaster_cc0`, `roof_slate_cc0`, `aged_wood_cc0`, `leather_cc0`, `steel_cc0`, `dirt_moss_cc0`, `bark_cc0`, `rock_cc0`.
+
+## 1C. Modelos 3D Reais CC0 e Base Anatômica MPFB2 (Fase 2D — `v0.2.3`)
+- **MakeHuman / MPFB2 System Assets (CC0 1.0):** Malha anatômica humana, pele realista, olhos (`low-poly`), sobrancelhas (`eyebrow004`), cabelo (`short04`) e botas (`shoes04`) personalizados em `guardian_mpfb2_{idle,walk,run,attack,block}.usdz` + `guardian_mpfb2.blend`.
+- **Poly Haven 21 Modelos 3D Reais CC0 (`Assets/Models/CC0/PROVENANCE_MODELS_CC0.json`):** Convertidos para USDZ otimizados (LOD0/LOD1) em `Environment/` (`cc0_deciduous_tree`, `cc0_tall_oak_tree`, `cc0_fir_pine_tree`, `cc0_shrub_01`, `cc0_shrub_02`, `cc0_fern`, `cc0_grass_clump`, `cc0_wildflowers`, `cc0_mossy_boulder`, `cc0_river_rocks`, `cc0_iron_gate`), `Props/` (`cc0_wooden_lantern`, `cc0_metal_lantern`, `cc0_wine_barrel`, `cc0_wooden_crate`, `cc0_wooden_bench`, `cc0_wooden_bucket`, `cc0_gothic_statue`), integrados na `valdren_hero_tavern.usdz` (`large_castle_door`) e no Guardião MPFB2 (`antique_estoc`, `kite_shield` com textura de Valdren `valdren_shield_body_albedo.png`).
+- **Texturas PBR adicionais (`Assets/Textures/` e `CC0/`):** `wool_cc0` (`caban`), `linen_cc0` (`rough_linen`), `forged_armor_steel_{albedo,normal,roughness}.png`, `gambeson_dark_{albedo,normal,roughness}.png`, `valdren_wool_teal_albedo.png`, `valdren_shield_body_albedo.png`.
 
 ## 2. Texturas PBR Originais (`Assets/Textures/` — 80 mapas PNG)
 Geradas por `Tools/AssetBaker/main.swift` (Original © 2026 Thiago Malcher), com 5 canais (`_albedo`, `_normal`, `_roughness`, `_metallic`, `_ao`):
