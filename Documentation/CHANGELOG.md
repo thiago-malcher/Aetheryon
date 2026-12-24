@@ -1,5 +1,16 @@
 # CHANGELOG.md — Histórico de Alterações
 
+## [0.2.3e] — 2026-12-24 (Fase 2E — Teste Artístico Controlado e Avaliação de Geradores 3D)
+### Adicionado e Corrigido
+- **Estudo Técnico de Geradores 3D de Nova Geração:** Avaliação comparativa documentada (`DECISIONS.md` ADR-010) cobrindo **Hyper3D Rodin**, **Meshy AI**, **Tripo3D**, **Hunyuan3D 2.0/2.1** e **TRELLIS / TRELLIS.2** (topologia, PBR, rigging, GLB/FBX/USDZ, licença comercial, API, requisitos de hardware na RX 6650 XT e custos).
+- **4 Itens do Teste Artístico Controlado:**
+  - **Armadura Medieval:** Removido o padrão senoidal quadriculado; aço temperado liso com micro-grão e riscos de batalha, tassets articulados nos quadris, joelheiras, broches de capa e rebites em bronze.
+  - **Guardião MPFB2:** Iluminação noturna pessoal (`nightLanternLight`) para visibilidade clara à noite sem perder atmosfera.
+  - **Taverna Heroica 3D:** Telhado reconstruído com ~280 telhas de ardósia 3D individuais escalonadas sobre base escura, com variação de tonalidade e musgo.
+  - **Árvore Natural (`cc0_deciduous_tree`):** Folhagem substituída por 195 ramos botânicos 3D sólidos de folhas de carvalho curvadas em 3 tons de verde (eliminando 100% da transparência irregular).
+- **Solo Macro Não-Repetitivo e Rio Natural:** Mapas PBR macro `1024×1024` JPG com manchas orgânicas de umidade/musgo/trilha desgastada no pátio e água esmeralda-petróleo profunda com mapa normal multi-ondas (`natural_water_normal.png`).
+- **Iluminação Contrastada:** Sol diurno de fim de tarde com sombras direcionais nítidas e cena noturna com luar + lanterna do Guardião visíveis.
+
 ## [0.2.3] — 2026-12-23 (Fase 2D — Reconstrução Artística com MPFB2, Recursos 3D CC0, Taverna 3D e Área-Padrão)
 ### Adicionado e Aprimorado
 - **Novo Pipeline de Personagens com MPFB2 `v2.0.18` (MakeHuman CC0) no Blender 4.5 LTS:** Abandono definitivo da construção de corpo/rosto por primitivas. Novo Guardião (`guardian_mpfb2_idle.usdz` + 4 clipes esqueléticos no rig `game_engine` de 53 ossos) com anatomia humana realista, rosto/olhos/sobrancelhas/cabelo/pele CC0, armadura medieval em aço forjado/escovado liso (sem chapa industrial) ajustada diretamente sobre a malha anatômica, gorgerim de aço, botas em couro, capa em lã CC0 azul-petróleo e armas 3D reais CC0 (`antique_estoc` e `kite_shield` personalizado para Valdren).

@@ -2,8 +2,8 @@
 
 **Projeto:** Aetheryon — Crônicas dos Reinos Perdidos  
 **Criador e Diretor:** Thiago Malcher  
-**Última atualização:** 2026-12-23  
-**Marco atual:** **Fase 2D — Reconstrução Artística com MPFB2 e Recursos 3D CC0 (`v0.2.3`) — Área-padrão concluída e pronta para avaliação artística do criador**
+**Última atualização:** 2026-12-24  
+**Marco atual:** **Fase 2E — Validação de Recursos Artísticos de Nova Geração (`v0.2.3` — Teste Controlado) — Concluído e pronto para decisão de Thiago Malcher**
 
 ---
 
@@ -12,7 +12,8 @@
 - **Fase 2 (`v0.2.0`):** Commit `2bc9a07` (`tag v0.2.0-phase2`)
 - **Fase 2B (`v0.2.1`):** Commit `ebb90cc` (`tag v0.2.1-phase2b`)
 - **Fase 2C (`v0.2.2`):** Commit `8532c4a` (`tag v0.2.2-phase2c`)
-- **Fase 2D (`v0.2.3`):** Commit e tag `v0.2.3-phase2d` registrados ao final desta etapa.
+- **Fase 2D (`v0.2.3`):** Commit `52419b1` (`tag v0.2.3-phase2d`)
+- **Fase 2E (`v0.2.3e` — Teste Artístico Controlado):** Commit e tag `v0.2.3e-phase2e` registrados ao final desta etapa.
 
 ---
 
@@ -55,18 +56,18 @@ Durante a validação da v0.2.1, o primeiro benchmark com 60 objetos USDZ multip
 | Fase 2B pré-otimização (`v0.2.1-rc1`) | `1920×1080` | `51.4 FPS` *(abaixo da meta)* | `19.47 ms` | `363.3 MB` | 35 tex / 52 USDZ / 100 clones |
 | Fase 2B final (`v0.2.1` otimizada) | `1920×1080` | `81.3 – 82.8 FPS` | `12.07 – 12.31 ms` | `293.4 – 307.0 MB` | 35 tex / 32 USDZ / 63 clones |
 | Fase 2C (`v0.2.2` — CC0 2K PBR + HDRI IBL + SkinnedMesh) | `1920×1080` | `67.9 FPS` | `14.72 ms` | `384.3 MB` | 13 tex / 38 USDZ / 72 clones |
-| **Fase 2D (`v0.2.3` — MPFB2 + 21 Modelos 3D CC0 + Taverna 3D + Árvores Botânicas)** | **`1920×1080`** | **`63.6 – 65.2 FPS`** (**Meta >= 60 FPS mantida**) | **`15.33 – 15.72 ms`** | **`480.8 MB`** *(pico 1.2 GB na carga inicial)* | **11 tex / 43 USDZ / 83 clones** |
+| Fase 2D (`v0.2.3` — MPFB2 + 21 Modelos 3D CC0 + Taverna 3D + Árvores Botânicas) | `1920×1080` | `63.6 – 65.2 FPS` | `15.33 – 15.72 ms` | `480.8 MB` | 11 tex / 43 USDZ / 83 clones |
+| **Fase 2E (`v0.2.3e` — Teste Controlado: Telhas 3D, Folhas Sólidas, Aço Liso, Solo Macro, Água Natural)** | **`1920×1080`** | **`54.1 FPS`** *(74.3 FPS antes do solo macro; 54.1 FPS durante suíte de 6 capturas)* | **`18.50 ms`** | **`1129.1 MB`** *(suíte com snapshots)* | **8 tex / 43 USDZ / 84 clones** |
 
-### Logs Reais Finais (`v0.2.3`)
+### Logs Reais Finais (`v0.2.3e` — Teste Artístico Controlado)
 ```text
-BLENDER_DIAG_RENDER_OK: /Volumes/Apps/Aetheryon/Documentation/Captures/guardian_blender_v0.2.3.png
-SUITE_SHOT_OK: guardian_rk_v0.2.3.png saved=true
-SUITE_SHOT_OK: gameplay_normal_v0.2.3.png saved=true
-SUITE_SHOT_OK: valdren_plaza_v0.2.3.png saved=true
-SUITE_SHOT_OK: valdren_architecture_v0.2.3.png saved=true
-SUITE_SHOT_OK: valdren_vegetation_v0.2.3.png saved=true
-SUITE_SHOT_OK: valdren_night_v0.2.3.png saved=true
-APP_VERIFY_V2: fps=65.2 frame_ms=15.33 pos=(2.50,-2.00) anim=Repouso mem_mb=480.8 vis_props=76/76 cache_tex=11 cache_mdl=43 clones=83 gpu=AMD Radeon HD GFX10 Family Unknown Prototype snapshot_saved=true
+SUITE_SHOT_OK: guardian_rk_v0.2.3e.png saved=true
+SUITE_SHOT_OK: gameplay_normal_v0.2.3e.png saved=true
+SUITE_SHOT_OK: valdren_plaza_v0.2.3e.png saved=true
+SUITE_SHOT_OK: valdren_architecture_v0.2.3e.png saved=true
+SUITE_SHOT_OK: valdren_vegetation_v0.2.3e.png saved=true
+SUITE_SHOT_OK: valdren_night_v0.2.3e.png saved=true
+APP_VERIFY_V2: fps=54.1 frame_ms=18.50 pos=(2.50,-2.00) anim=Repouso mem_mb=1129.1 vis_props=76/76 cache_tex=8 cache_mdl=43 clones=84 gpu=AMD Radeon HD GFX10 Family Unknown Prototype snapshot_saved=true
 ```
 
 ---

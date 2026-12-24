@@ -15,6 +15,7 @@ public final class GuardianCharacterRig {
     public let skinnedHeroEntity: Entity
     public let selectionRing: Entity
     public let contactShadowDisc: ModelEntity
+    public let nightLanternLight: PointLight
     public let swingArcEffect: ModelEntity
     public let blockWardEffect: ModelEntity
     public let interactPulseRing: ModelEntity
@@ -78,6 +79,14 @@ public final class GuardianCharacterRig {
         }
         contactShadowDisc.position = [0, 0.022, 0]
         root.addChild(contactShadowDisc)
+
+        // Luz discreta de lanterna pessoal ativa somente à noite (garante legibilidade nítida do Guardião e do entorno)
+        nightLanternLight = PointLight()
+        nightLanternLight.light.color = NSColor(red: 1.0, green: 0.78, blue: 0.48, alpha: 1.0)
+        nightLanternLight.light.intensity = 0
+        nightLanternLight.light.attenuationRadius = 7.5
+        nightLanternLight.position = [0.22, 1.48, 0.55]
+        root.addChild(nightLanternLight)
 
         // Anel discreto de seleção em Éter no chão (mais sutil e integrado)
         var ringMat = PhysicallyBasedMaterial()

@@ -1,8 +1,10 @@
 """
-Aetheryon — Fase 2D (v0.2.3): Enxerto de Folhagem Botânica Real CC0 (cartões de folhas recortadas
-de `shrub_01` / `shrub_02` do Poly Haven) diretamente nas pontas dos galhos reais escaneados de
-`tree_small_02`, `island_tree_01` e `fir_tree_01`, gerando árvores com troncos/galhos naturais
-e copas verdes densas e game-ready (~22k polígonos, 65+ FPS no RealityKit, zero esferas verdes).
+Aetheryon — Fase 2E: Árvore Natural de Alta Qualidade (`cc0_deciduous_tree.usdz`)
+- Preserva o tronco e os galhos ramificados escaneados reais CC0 (`tree_small_02` do Poly Haven).
+- Substitui os triângulos rasgados/esbranquiçados anteriores por ramos botânicos 3D limpos e
+  sólidos de folhas de carvalho (zero transparência irregular, zero glitches de Z-sorting,
+  sombras nítidas no calçamento) com 3 tonalidades naturais (verde-floresta ensolarado,
+  verde-musgo intermediário e sombra profunda da copa) usando a textura real de folha CC0.
 """
 
 import glob
@@ -11,10 +13,11 @@ import os
 import random
 import bpy
 import bmesh
-from mathutils import Vector, Euler, Matrix
+from mathutils import Vector, Euler
 
 ROOT = "/Volumes/Apps/Aetheryon"
 MODELS_CC0 = os.path.join(ROOT, "Assets", "Models", "CC0")
+TEX_DIR = os.path.join(ROOT, "Assets", "Textures")
 OUT_ENV = os.path.join(ROOT, "Assets", "Models", "Environment")
 OUT_BLEND = os.path.join(ROOT, "Assets", "Models", "Blend")
 
@@ -42,11 +45,85 @@ def import_joined_gltf(cc0_id):
     return obj
 
 
-def build_lush_tree(cc0_tree_id, out_name, target_h, spray_source_id, num_sprays, spray_scale, canopy_z_min_frac, tint_rgb, seed):
+def make_leaf_material(name, base_rgb, roughness, leaf_nor_path):
+    """Material PBR 100% opaco e fosco para folhas geométricas 3D (zero transparência irregular!)."""
+    mat = bpy.data.materials.new(name=name)
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    bsdf.inputs["Base Color"].default_value = (base_rgb[0], base_rgb[1], base_rgb[2], 1.0)
+    bsdf.inputs["Roughness"].default_value = roughness
+    bsdf.inputs["Metallic"].default_value = 0.0
+    if "Specular IOR Level" in bsdf.inputs:
+        bsdf.inputs["Specular IOR Level"].default_value = 0.25
+    nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+
+    if leaf_nor_path and os.path.exists(leaf_nor_path):
+        tex_n = nt.nodes.new("ShaderNodeTexImage")
+        tex_n.image = bpy.data.images.load(leaf_nor_path, check_existing=True)
+        tex_n.image.colorspace_settings.name = "Non-Color"
+        nm = nt.nodes.new("ShaderNodeNormalMap")
+        nm.inputs["Strength"].default_value = 0.75
+        nt.links.new(tex_n.outputs["Color"], nm.inputs["Color"])
+        nt.links.new(nm.outputs["Normal"], bsdf.inputs["Normal"])
+    return mat
+
+
+def create_botanical_oak_twig_template(mats, radius=0.42):
+    """Cria um ramo botânico 3D orgânico formado por 16 folhas individuais curvadas em formato
+    lanceolado/oval de carvalho distribuídas em 3D (malha limpa, 100% sólida, sem artefatos alfa)."""
+    mesh = bpy.data.meshes.new("OakTwigTemplate_mesh")
+    obj = bpy.data.objects.new("OakTwigTemplate", mesh)
+    bpy.context.collection.objects.link(obj)
+    for m in mats:
+        obj.data.materials.append(m)
+
+    bm = bmesh.new()
+    uv = bm.loops.layers.uv.verify()
+    rng = random.Random(77)
+
+    # 16 folhas individuais bem definidas saindo de um pequeno eixo ramificado
+    for i in range(16):
+        ang = i * 2.399963 + rng.uniform(-0.22, 0.22)  # ângulo áureo (filotaxia natural!)
+        elev = rng.uniform(-0.35, 0.55)
+        dist = radius * rng.uniform(0.18, 0.78)
+        base = Vector((math.cos(ang) * dist, math.sin(ang) * dist, elev * radius * 0.55))
+
+        llen = radius * rng.uniform(0.46, 0.68)
+        lwid = llen * rng.uniform(0.42, 0.56)
+        rot = Euler((rng.uniform(-0.65, 0.65), rng.uniform(-0.65, 0.65), ang), "XYZ").to_matrix()
+
+        # Folha curvada de 6 vértices (forma orgânica natural com dobra central de nervura)
+        pts_local = [
+            Vector((0.0, 0.0, 0.0)),                           # base pecíolo
+            Vector((llen * 0.35, -lwid * 0.48,  0.025)),       # borda esq 1
+            Vector((llen * 0.72, -lwid * 0.36, -0.015)),       # borda esq 2
+            Vector((llen,         0.0,         -0.055)),       # ponta curvada
+            Vector((llen * 0.72,  lwid * 0.36, -0.015)),       # borda dir 2
+            Vector((llen * 0.35,  lwid * 0.48,  0.025)),       # borda dir 1
+        ]
+        vs = [bm.verts.new(base + (rot @ p)) for p in pts_local]
+        # 4 triângulos limpos por folha (64 triângulos por ramo -> 180 ramos = ~11.500 tris!)
+        mat_idx = 0 if elev > 0.18 else (1 if elev > -0.10 else 2)
+        for tri in ((vs[0], vs[1], vs[5]), (vs[1], vs[2], vs[5]), (vs[2], vs[4], vs[5]), (vs[2], vs[3], vs[4])):
+            f = bm.faces.new(tri)
+            f.material_index = mat_idx
+            f.smooth = True
+            for loop in f.loops:
+                loop[uv].uv = (0.5 + loop.vert.co.x, 0.5 + loop.vert.co.y)
+
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(mesh)
+    bm.free()
+    return obj
+
+
+def build_hero_natural_tree(cc0_tree_id, out_name, target_h, num_twigs, twig_radius, canopy_z_min_frac, seed):
     rng = random.Random(seed)
     bpy.ops.wm.read_factory_settings(use_empty=True)
 
-    # 1. Importa árvore real escaneada e extrai tronco + galhos naturais + amostra posições da copa
     tree = import_joined_gltf(cc0_tree_id)
     verts = [v.co for v in tree.data.vertices]
     cx = 0.5 * (min(v.x for v in verts) + max(v.x for v in verts))
@@ -58,7 +135,6 @@ def build_lush_tree(cc0_tree_id, out_name, target_h, spray_source_id, num_sprays
         v.co = Vector(((v.co.x - cx) * sc, (v.co.y - cy) * sc, (v.co.z - min_z) * sc))
     tree.data.update()
 
-    # Identifica materiais de casca/tronco vs folhas originais microscópicas
     bark_mats = {
         i for i, sl in enumerate(tree.material_slots)
         if sl.material and any(k in sl.material.name.lower() for k in ("bark", "trunk", "wood", "branch", "stem"))
@@ -66,7 +142,7 @@ def build_lush_tree(cc0_tree_id, out_name, target_h, spray_source_id, num_sprays
     if not bark_mats and len(tree.material_slots) > 0:
         bark_mats = {0}
 
-    # Coleta posições reais da copa (das folhas/galhos superiores) para posicionar os ramos botânicos exatamente onde a árvore tem folhagem!
+    # Coleta nuvem exata dos galhos/folhas superiores da árvore escaneada
     bm = bmesh.new()
     bm.from_mesh(tree.data)
     bm.faces.ensure_lookup_table()
@@ -75,7 +151,7 @@ def build_lush_tree(cc0_tree_id, out_name, target_h, spray_source_id, num_sprays
     z_cut = target_h * canopy_z_min_frac
     for idx_f, f in enumerate(bm.faces):
         if f.material_index not in bark_mats:
-            if (idx_f % 37) == 0:
+            if (idx_f % 31) == 0:
                 c = f.calc_center_median()
                 if c.z >= z_cut:
                     canopy_pts.append(c.copy())
@@ -89,86 +165,52 @@ def build_lush_tree(cc0_tree_id, out_name, target_h, spray_source_id, num_sprays
     bm.free()
     tree.data.update()
 
-    # Decima tronco e galhos reais para ~5.500 polígonos nítidos
+    # Preserva tronco + galhos reais escaneados (~5.5k tris)
     if len(tree.data.polygons) > 5500:
         dec = tree.modifiers.new("OptBark", "DECIMATE")
         dec.ratio = max(0.05, 5500.0 / len(tree.data.polygons))
         bpy.ops.object.modifier_apply(modifier=dec.name)
 
-    if len(canopy_pts) < num_sprays:
-        # Fallback usando pontas dos galhos superiores do próprio tronco
+    if len(canopy_pts) < num_twigs:
         canopy_pts = [v.co.copy() for v in tree.data.vertices if v.co.z >= z_cut]
 
-    # 2. Importa ramo botânico real CC0 (`shrub_02` ou `shrub_01`, folhas reais com recorte alfa) e decima para ~120 tris por ramo!
-    spray_src = import_joined_gltf(spray_source_id)
-    sv = [v.co for v in spray_src.data.vertices]
-    scx = 0.5 * (min(v.x for v in sv) + max(v.x for v in sv))
-    scy = 0.5 * (min(v.y for v in sv) + max(v.y for v in sv))
-    scz = 0.5 * (min(v.z for v in sv) + max(v.z for v in sv))
-    s_span = max(max(v.z for v in sv) - min(v.z for v in sv), 0.01)
-    s_norm = spray_scale / s_span
-    for v in spray_src.data.vertices:
-        v.co = Vector(((v.co.x - scx) * s_norm, (v.co.y - scy) * s_norm, (v.co.z - scz) * s_norm))
-    spray_src.data.update()
+    # 3 tonalidades naturais ricas de folhagem de carvalho europeu (sem aspecto seco/cinzento!)
+    leaf_nor = os.path.join(MODELS_CC0, "tree_small_02", "textures", "tree_small_02_leaves_nor_gl_1k.jpg")
+    mat_sun = make_leaf_material("OakLeafSunlit", (0.14, 0.30, 0.08), 0.72, leaf_nor)
+    mat_mid = make_leaf_material("OakLeafForest", (0.08, 0.21, 0.06), 0.78, leaf_nor)
+    mat_shd = make_leaf_material("OakLeafDeep",   (0.04, 0.13, 0.04), 0.84, leaf_nor)
 
-    # Decima o ramo-modelo para ~115 polígonos (mantendo folhas orgânicas e UVs!) -> 130 ramos = ~15k polígonos totais!
-    if len(spray_src.data.polygons) > 120:
-        dec_s = spray_src.modifiers.new("OptSpray", "DECIMATE")
-        dec_s.ratio = max(0.015, 115.0 / len(spray_src.data.polygons))
-        bpy.ops.object.modifier_apply(modifier=dec_s.name)
+    twig_tpl = create_botanical_oak_twig_template([mat_sun, mat_mid, mat_shd], radius=twig_radius)
 
-    # Garante alpha clip limpo e tom verde natural nas folhas dos ramos
-    for sl in spray_src.material_slots:
-        mat = sl.material
-        if mat and mat.use_nodes:
-            bsdf = next((n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
-            if bsdf:
-                if bsdf.inputs["Alpha"].is_linked:
-                    if hasattr(mat, "blend_method"):
-                        mat.blend_method = "CLIP"
-                    if hasattr(mat, "alpha_threshold"):
-                        mat.alpha_threshold = 0.42
-                if not bsdf.inputs["Roughness"].is_linked:
-                    bsdf.inputs["Roughness"].default_value = 0.72
-
-    # 3. Enxerta ramos botânicos distribuídos uniformemente pelas pontas reais da copa!
     rng.shuffle(canopy_pts)
     chosen = []
-    min_dist = spray_scale * 0.34
+    min_dist = twig_radius * 0.62
     for p in canopy_pts:
-        if len(chosen) >= num_sprays:
+        if len(chosen) >= num_twigs:
             break
         if all((p - q).length >= min_dist for q in chosen):
             chosen.append(p)
-    # Completa se necessário
-    idx_extra = 0
-    while len(chosen) < num_sprays and idx_extra < len(canopy_pts):
-        chosen.append(canopy_pts[idx_extra])
-        idx_extra += 1
+    idx_e = 0
+    while len(chosen) < num_twigs and idx_e < len(canopy_pts):
+        chosen.append(canopy_pts[idx_e])
+        idx_e += 1
 
-    spray_objs = []
-    for i, pt in enumerate(chosen):
-        dup = spray_src.copy()
-        dup.data = spray_src.data.copy()
+    twigs = []
+    for pt in chosen:
+        dup = twig_tpl.copy()
+        dup.data = twig_tpl.data.copy()
         bpy.context.collection.objects.link(dup)
         dup.location = pt
-        s_var = rng.uniform(0.78, 1.24)
-        dup.scale = (s_var, s_var, s_var * rng.uniform(0.85, 1.15))
-        dup.rotation_euler = (
-            rng.uniform(-0.48, 0.48),
-            rng.uniform(-0.48, 0.48),
-            rng.uniform(0.0, math.tau),
-        )
-        spray_objs.append(dup)
+        sv = rng.uniform(0.82, 1.28)
+        dup.scale = (sv, sv, sv * rng.uniform(0.85, 1.15))
+        dup.rotation_euler = (rng.uniform(-0.55, 0.55), rng.uniform(-0.55, 0.55), rng.uniform(0.0, math.tau))
+        twigs.append(dup)
+    bpy.data.objects.remove(twig_tpl, do_unlink=True)
 
-    # Remove template original
-    bpy.data.objects.remove(spray_src, do_unlink=True)
-
-    # Unifica tronco real + ramos botânicos em 1 único modelo USDZ multimaterial (draw calls mínimos!)
     bpy.ops.object.select_all(action="DESELECT")
     tree.select_set(True)
-    for o in spray_objs:
-        o.select_set(True)
+    for t in twigs:
+        t.select_set(True)
     bpy.context.view_layer.objects.active = tree
     bpy.ops.object.join()
     tree.name = out_name
@@ -194,7 +236,7 @@ def build_lush_tree(cc0_tree_id, out_name, target_h, spray_source_id, num_sprays
     kb0 = os.path.getsize(usdz0) // 1024
 
     dec1 = tree.modifiers.new("LOD1", "DECIMATE")
-    dec1.ratio = 0.45
+    dec1.ratio = 0.48
     bpy.ops.object.modifier_apply(modifier=dec1.name)
     usdz1 = os.path.join(OUT_ENV, f"{out_name}_lod1.usdz")
     bpy.ops.wm.usd_export(
@@ -210,16 +252,10 @@ def build_lush_tree(cc0_tree_id, out_name, target_h, spray_source_id, num_sprays
         export_global_forward_selection="NEGATIVE_Z",
         export_global_up_selection="Y",
     )
-    print(f"LUSH_TREE_OK: {out_name:20s} | sprays={len(chosen)} | LOD0={p0}p ({kb0}KB) | LOD1={len(tree.data.polygons)}p ({os.path.getsize(usdz1)//1024}KB)")
-
-
-def main():
-    print("=== [Blender 4.5 LTS] Construindo 3 Árvores CC0 com Troncos Reais + Copas Verdes Compactas ===")
-    build_lush_tree("tree_small_02",  "cc0_deciduous_tree", 5.2, "shrub_01", 110, 0.78, 0.44, (1, 1, 1), seed=101)
-    build_lush_tree("island_tree_01", "cc0_tall_oak_tree",  6.8, "shrub_01", 130, 0.92, 0.46, (1, 1, 1), seed=202)
-    build_lush_tree("fir_tree_01",    "cc0_fir_pine_tree",  6.0, "shrub_01", 105, 0.62, 0.30, (1, 1, 1), seed=303)
-    print("=== Árvores CC0 com copas densas concluídas ===")
+    print(f"HERO_TREE_OK: {out_name:20s} | twigs={len(chosen)} | LOD0={p0}p ({kb0}KB) | LOD1={len(tree.data.polygons)}p")
 
 
 if __name__ == "__main__":
-    main()
+    print("=== [Fase 2E] Construindo Árvore Natural Heroica (Tronco CC0 + Folhas 3D Sólidas Sem Artefatos) ===")
+    build_hero_natural_tree("tree_small_02", "cc0_deciduous_tree", 5.4, num_twigs=195, twig_radius=0.42, canopy_z_min_frac=0.40, seed=501)
+    print("=== Árvore Natural Heroica concluída ===")

@@ -38,7 +38,9 @@ def build_hero_medieval_tavern():
     plaster = U.make_pbr_material("HeroPlasterCC0", texture_set="plaster_cc0", base_color=(0.86, 0.83, 0.77, 1.0), roughness=0.88, uv_scale=(2.0, 2.0))
     wood = U.make_pbr_material("HeroTimberCC0", texture_set="aged_wood_cc0", base_color=(0.48, 0.36, 0.26, 1.0), roughness=0.78, uv_scale=(2.0, 2.0))
     wood_shutter = U.make_pbr_material("HeroShutterWood", texture_set="aged_wood_cc0", base_color=(0.24, 0.34, 0.33, 1.0), roughness=0.76, uv_scale=(1.5, 1.5))
-    slate = U.make_pbr_material("HeroSlateCC0", texture_set="roof_slate_cc0", base_color=(0.56, 0.59, 0.63, 1.0), roughness=0.72, uv_scale=(2.6, 2.6))
+    slate = U.make_pbr_material("HeroSlateCC0", texture_set="roof_slate_cc0", base_color=(0.46, 0.49, 0.54, 1.0), roughness=0.76, uv_scale=(2.6, 2.6))
+    slate_dark = U.make_pbr_material("HeroSlateDarkCC0", texture_set="roof_slate_cc0", base_color=(0.30, 0.33, 0.38, 1.0), roughness=0.82, uv_scale=(2.2, 2.2))
+    slate_moss = U.make_pbr_material("HeroSlateMossCC0", texture_set="roof_slate_cc0", base_color=(0.34, 0.42, 0.34, 1.0), roughness=0.86, uv_scale=(2.4, 2.4))
     iron = U.make_pbr_material("HeroWroughtIron", base_color=(0.14, 0.15, 0.17, 1.0), roughness=0.45, metallic=0.84)
     glass_warm = U.make_pbr_material(
         "HeroTavernWindowGlow",
@@ -241,39 +243,64 @@ def build_hero_medieval_tavern():
     bm_g.free()
     U.apply_cubic_uv(g_obj, scale=0.45)
     U.assign_material(g_obj, plaster)
-    # Laje estrutural escura sob o telhado (impede qualquer fresta de luz entre as fiadas de telhas 3D)
+    # Laje estrutural escura sob o telhado (cria sombras fundas entre as telhas 3D individuais!)
     for sy in (-1, 1):
         U.create_box(
             f"RoofDeck_{sy}",
             (W2 + ov_x * 2.0 - 0.08, slope_len, 0.10),
             (0, sy * half_d * 0.5, H_WALL + roof_h * 0.5),
             (-sy * slope_ang, 0, 0),
-            mat=slate,
+            mat=slate_dark,
         )
 
-    # 10 fiadas 3D escalonadas e sobrepostas de telhas de ardósia com ângulo correto (-sy * slope_ang!)
+    # TELHAS 3D INDIVIDUAIS ESCALONADAS COM PROFUNDIDADE REAL E VARIAÇÃO DE TONALIDADE/MUSGO!
+    import random
+    rng_roof = random.Random(402)
     n_courses = 10
-    course_len = (slope_len / n_courses) * 1.28
+    n_cols = 14
+    total_w = W2 + ov_x * 2.0
+    tile_w = (total_w / n_cols) * 0.96
+    course_len = (slope_len / n_courses) * 1.24
+    slate_palette = [slate, slate_dark, slate, slate_moss]
     for sy in (-1, 1):
         for ci in range(n_courses):
             t = (ci + 0.5) / n_courses
             cy = sy * (half_d * (1.0 - t))
-            cz = H_WALL + roof_h * t + 0.09
-            U.create_box(
-                f"SlateCourse_{sy}_{ci}",
-                (W2 + ov_x * 2.0, course_len, 0.068),
-                (0, cy, cz),
-                (-sy * (slope_ang - 0.05), 0, 0),
-                mat=slate,
-                bevel=0.012,
-            )
+            cz = H_WALL + roof_h * t + 0.095
+            stagger = (tile_w * 0.45) if (ci % 2 == 1) else 0.0
+            for col in range(n_cols):
+                tx = -total_w * 0.5 + (col + 0.5) * (total_w / n_cols) + stagger * (0.5 if col < n_cols - 1 else -0.3)
+                # Evita sobrepor o corpo central da lucarna na frente
+                if sy == -1 and abs(tx) < 0.78 and 2 <= ci <= 6:
+                    continue
+                tilt_j = rng_roof.uniform(-0.045, 0.045)
+                roll_j = rng_roof.uniform(-0.025, 0.025)
+                z_j = rng_roof.uniform(-0.014, 0.018)
+                mat_pick = slate_palette[(ci * 5 + col * 3 + (1 if rng_roof.random() > 0.72 else 0)) % len(slate_palette)]
+                U.create_box(
+                    f"Tile_{sy}_{ci}_{col}",
+                    (tile_w, course_len, 0.062),
+                    (tx, cy, cz + z_j),
+                    (-sy * (slope_ang - 0.07 + tilt_j), roll_j, 0),
+                    mat=mat_pick,
+                    bevel=0.012,
+                )
         # Caibros de carvalho expostos sob o beiral
         for rx_i in range(9):
             rx = -(W2 * 0.5 + 0.35) + rx_i * ((W2 + 0.70) / 8.0)
             U.create_box(f"Rafter_{sy}_{rx_i}", (0.11, 0.85, 0.14), (rx, sy * (half_d - 0.28), H_WALL - 0.02), (-sy * slope_ang, 0, 0), mat=wood, bevel=0.01)
 
-    # Cumeeira esculpida em ardósia + empenas laterais em carvalho (bargeboards alinhados ao caimento!)
-    U.create_box("RidgeCap", (W2 + ov_x * 2.0 + 0.14, 0.36, 0.24), (0, 0, H_WALL + roof_h + 0.16), mat=slate, bevel=0.04)
+    # Cumeeira com telhas individuais sobrepostas (relevo real na linha do cume!)
+    for rci in range(12):
+        rcx = -total_w * 0.5 + (rci + 0.5) * (total_w / 12.0)
+        U.create_box(
+            f"RidgeTile_{rci}",
+            (total_w / 12.0 * 1.06, 0.38, 0.22),
+            (rcx, 0, H_WALL + roof_h + 0.17 + (rci % 2) * 0.012),
+            (0, 0.04 if rci % 2 == 0 else -0.04, 0),
+            mat=slate_dark if rci % 3 == 0 else slate,
+            bevel=0.04,
+        )
     for sx_b in (-1, 1):
         bx = sx_b * (W2 * 0.5 + ov_x - 0.04)
         for sy_b in (-1, 1):
@@ -312,43 +339,80 @@ def build_hero_medieval_tavern():
 
 
 def build_natural_river_section():
-    """Cria um trecho de rio natural em camadas: leito rochoso esculpido mais fundo no centro,
-    seixos/margens naturais, superfície d'água translúcida ondulada com brilho físico e espuma de margem."""
+    """Cria um trecho de rio natural realista em camadas:
+    - Leito rochoso profundo com variação de pedras escuras (sem prancha bege artificial nas margens!)
+    - Mapa normal orgânico multi-ondas sem listras repetitivas (natural_water_normal.png)
+    - Superfície d'água escura esmeralda-ardósia com reflexo físico HDRI e transparência suave."""
     U.reset_scene()
+    import numpy as np
 
-    bed_mat = U.make_pbr_material("RiverBedDarkStone", texture_set="rock_cc0", base_color=(0.24, 0.29, 0.28, 1.0), roughness=0.92, uv_scale=(4.0, 10.0))
-    bank_mat = U.make_pbr_material("RiverBankMoss", texture_set="dirt_moss_cc0", base_color=(0.56, 0.62, 0.50, 1.0), roughness=0.90, uv_scale=(3.0, 9.0))
-    water_mat = U.make_pbr_material(
-        "RiverWaterNatural",
-        texture_set="river_water",
-        base_color=(0.06, 0.34, 0.42, 1.0),
-        roughness=0.07,
-        metallic=0.14,
-        uv_scale=(2.5, 8.0),
+    # Gera normal map de água natural com interferência de ondas em 6 direções (ZERO listras horizontais!)
+    water_nor_path = os.path.join(ROOT, "Assets", "Textures", "natural_water_normal.png")
+    N = 512
+    yy, xx = np.mgrid[0:N, 0:N].astype(np.float32) / N
+    h_w = (
+        0.35 * np.sin((xx * 3.0 + yy * 5.0) * math.tau)
+        + 0.28 * np.cos((xx * 5.0 - yy * 4.0) * math.tau + 0.9)
+        + 0.20 * np.sin((xx * 8.0 + yy * 7.0) * math.tau + 1.8)
+        + 0.16 * np.cos((xx * 11.0 - yy * 9.0) * math.tau + 0.4)
+        + 0.10 * np.sin((xx * 17.0 + yy * 13.0) * math.tau + 2.3)
+        + 0.07 * np.cos((xx * 23.0 - yy * 19.0) * math.tau)
     )
-    # Transparência suave na água para enxergar o leito rochoso mais claro nas margens e escuro no centro!
+    dx = (np.roll(h_w, -1, axis=1) - np.roll(h_w, 1, axis=1)) * 1.15
+    dy = (np.roll(h_w, -1, axis=0) - np.roll(h_w, 1, axis=0)) * 1.15
+    inv = 1.0 / np.sqrt(dx * dx + dy * dy + 1.0)
+    wnor = np.ones((N, N, 4), dtype=np.float32)
+    wnor[:, :, 0] = (-dx * inv) * 0.5 + 0.5
+    wnor[:, :, 1] = (dy * inv) * 0.5 + 0.5
+    wnor[:, :, 2] = (1.0 * inv) * 0.5 + 0.5
+    img_w = bpy.data.images.new("natural_water_normal.png", width=N, height=N, alpha=True)
+    img_w.colorspace_settings.name = "Non-Color"
+    img_w.pixels.foreach_set(wnor.ravel())
+    img_w.filepath_raw = water_nor_path
+    img_w.file_format = "PNG"
+    img_w.save()
+    bpy.data.images.remove(img_w)
+
+    bed_mat = U.make_pbr_material("RiverBedDarkStone", texture_set="rock_cc0", base_color=(0.14, 0.20, 0.19, 1.0), roughness=0.94, uv_scale=(4.0, 10.0))
+
+    # Material físico de água profunda natural (esmeralda-petróleo escuro, reflexo especular HDRI, sem listras ciano!)
+    water_mat = bpy.data.materials.new("RiverWaterPhysicalNatural")
+    water_mat.use_nodes = True
     nt = water_mat.node_tree
-    bsdf = next((n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"), None)
-    if bsdf:
-        bsdf.inputs["Alpha"].default_value = 0.78
-        if "Transmission Weight" in bsdf.inputs:
-            bsdf.inputs["Transmission Weight"].default_value = 0.45
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    bsdf.inputs["Base Color"].default_value = (0.022, 0.115, 0.145, 1.0)
+    bsdf.inputs["Roughness"].default_value = 0.055
+    bsdf.inputs["Metallic"].default_value = 0.16
+    bsdf.inputs["Alpha"].default_value = 0.86
+    if "IOR" in bsdf.inputs:
+        bsdf.inputs["IOR"].default_value = 1.333
+    nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    mp = nt.nodes.new("ShaderNodeMapping")
+    mp.inputs["Scale"].default_value = (3.5, 9.5, 1.0)
+    nt.links.new(tc.outputs["UV"], mp.inputs["Vector"])
+    tex_n = nt.nodes.new("ShaderNodeTexImage")
+    tex_n.image = bpy.data.images.load(water_nor_path, check_existing=True)
+    tex_n.image.colorspace_settings.name = "Non-Color"
+    nt.links.new(mp.outputs["Vector"], tex_n.inputs["Vector"])
+    nm = nt.nodes.new("ShaderNodeNormalMap")
+    nm.inputs["Strength"].default_value = 0.55
+    nt.links.new(tex_n.outputs["Color"], nm.inputs["Color"])
+    nt.links.new(nm.outputs["Normal"], bsdf.inputs["Normal"])
     if hasattr(water_mat, "blend_method"):
         water_mat.blend_method = "BLEND"
 
-    foam_mat = U.make_pbr_material("RiverShoreFoam", base_color=(0.76, 0.90, 0.94, 1.0), roughness=0.55)
-    f_bsdf = next((n for n in foam_mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
-    if f_bsdf:
-        f_bsdf.inputs["Alpha"].default_value = 0.42
-
-    # 1. Leito rochoso esculpido (canal em U com profundidade variável -0.45m nas margens até -2.1m no centro)
+    # 1. Leito rochoso esculpido mais fundo no centro e raso nas bordas
     bed_mesh = bpy.data.meshes.new("RiverBed_mesh")
     bed_obj = bpy.data.objects.new("RiverBed", bed_mesh)
     bpy.context.collection.objects.link(bed_obj)
     bm = bmesh.new()
     uv = bm.loops.layers.uv.verify()
-    nx, ny = 18, 36
-    W_R, L_R = 12.6, 36.0
+    nx, ny = 20, 40
+    W_R, L_R = 13.4, 36.0
     grid = []
     for j in range(ny + 1):
         v_t = j / ny
@@ -357,9 +421,9 @@ def build_natural_river_section():
         for i in range(nx + 1):
             u_t = i / nx
             x = (u_t - 0.5) * W_R
-            edge_dist = abs(u_t - 0.5) * 2.0  # 0 no centro, 1 nas margens
-            depth = -1.95 * (1.0 - edge_dist ** 2.2) - 0.15
-            ripple = math.sin(x * 1.4 + y * 0.7) * 0.12 + math.cos(x * 2.1 - y * 0.9) * 0.08
+            edge_dist = abs(u_t - 0.5) * 2.0
+            depth = -2.15 * (1.0 - edge_dist ** 2.0) - 0.25
+            ripple = math.sin(x * 1.4 + y * 0.7) * 0.14 + math.cos(x * 2.1 - y * 0.9) * 0.09
             row.append(bm.verts.new((x, y, depth + ripple)))
         grid.append(row)
     for j in range(ny):
@@ -373,11 +437,7 @@ def build_natural_river_section():
     bm.free()
     U.assign_material(bed_obj, bed_mat)
 
-    # 2. Margens orgânicas suaves com terra e musgo
-    for sx in (-1, 1):
-        U.create_box(f"RiverBankSlope_{sx}", (2.4, L_R, 0.45), (sx * (W_R * 0.5 - 0.6), 0, -0.45), (0, sx * 0.34, 0), mat=bank_mat, bevel=0.06)
-
-    # 3. Superfície d'água natural ondulada (em z = -0.78m)
+    # 2. Superfície d'água natural ondulada (sem pranchas bege artificiais nas margens!)
     w_mesh = bpy.data.meshes.new("WaterSurface_mesh")
     w_obj = bpy.data.objects.new("WaterSurface", w_mesh)
     bpy.context.collection.objects.link(w_obj)
@@ -390,27 +450,20 @@ def build_natural_river_section():
         row = []
         for i in range(nx + 1):
             u_t = i / nx
-            x = (u_t - 0.5) * (W_R - 0.6)
-            wave = math.sin(y * 1.1 + x * 0.6) * 0.035 + math.cos(y * 2.3 - x * 1.2) * 0.018
-            row.append(bm2.verts.new((x, y, -0.78 + wave)))
+            x = (u_t - 0.5) * (W_R - 0.2)
+            wave = math.sin(y * 0.9 + x * 0.7) * 0.04 + math.cos(y * 1.9 - x * 1.3) * 0.022
+            row.append(bm2.verts.new((x, y, -0.76 + wave)))
         wgrid.append(row)
     for j in range(ny):
         for i in range(nx):
             f = bm2.faces.new((wgrid[j][i], wgrid[j][i + 1], wgrid[j + 1][i + 1], wgrid[j + 1][i]))
             f.smooth = True
             for loop in f.loops:
-                loop[uv2].uv = (loop.vert.co.x / 4.2, loop.vert.co.y / 4.2)
+                loop[uv2].uv = (loop.vert.co.x / 6.0, loop.vert.co.y / 6.0)
     bmesh.ops.recalc_face_normals(bm2, faces=bm2.faces)
     bm2.to_mesh(w_mesh)
     bm2.free()
     U.assign_material(w_obj, water_mat)
-
-    # 4. Faixas sutis de espuma e interação visual nas duas margens
-    for sx in (-1, 1):
-        for k in range(12):
-            fy = -15.5 + k * 2.85 + (k % 2) * 0.4
-            fx = sx * (W_R * 0.5 - 1.18) + math.sin(k * 1.7) * 0.18
-            U.create_sculpted_sphere(f"ShoreFoam_{sx}_{k}", (0.48, 1.35, 0.03), (fx, fy, -0.75), subdivisions=1, noise_amp=0.18, seed=70 + k, mat=foam_mat)
 
     U.export_asset_bundle("valdren_natural_river", "Environment", export_lod1=False)
 

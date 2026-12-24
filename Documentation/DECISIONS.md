@@ -47,6 +47,15 @@
 
 ## ADR-009 — Pipeline MPFB2 (MakeHuman CC0) + Modelos 3D Reais CC0 (Poly Haven) + Paridade USDZ (Fase 2D)
 - **Data:** 2026-12-23
-- **Status:** Validado tecnicamente (aguardando aprovação artística da área-padrão)
-- **Decisão:** Substituir definitivamente primitivas geométricas em personagens, vegetação e fachada heroica por: (1) **MPFB2 `v2.0.18`** + MakeHuman System Assets CC0 + armadura esculpida diretamente sobre a malha anatômica humana com esqueleto `game_engine` (53 ossos); (2) **Modelos 3D reais CC0 do Poly Haven** otimizados para jogo (troncos reais + folhagem botânica recortada `CLIP`, samambaias, arbustos, rochas, barris, lanterna, estátua gótica, `large_castle_door`, `antique_estoc`, `kite_shield`); (3) **Pré-assamento de mapas de cor em PNG direto** (evitando nós `RGBToBW+Mix` ignorados pelo exportador USDZ) para paridade 1:1 entre Blender e RealityKit.
-- **Evidência:** Paridade confirmada em `guardian_blender_v0.2.3.png` vs `guardian_rk_v0.2.3.png`, 13/13 testes aprovados e **63.6–65.2 FPS em `1920×1080`** na Radeon RX 6650 XT.
+- **Status:** Evoluído pela ADR-010 (Fase 2E)
+- **Decisão:** Substituir definitivamente primitivas geométricas em personagens, vegetação e fachada heroica por MPFB2 `v2.0.18` + modelos 3D reais CC0 do Poly Haven + pré-assamento de mapas de cor em PNG direto para paridade 1:1 entre Blender e RealityKit (`63.6–65.2 FPS @ 1080p`).
+
+## ADR-010 — Avaliação de Geradores 3D de Nova Geração e Teste Controlado Fase 2E
+- **Data:** 2026-12-24
+- **Status:** Estudo concluído (aguardando autorização do criador antes de contratar qualquer serviço externo)
+- **Plataformas avaliadas (sem criar contas, sem envio de assets e sem contratação):**
+  - **Hyper3D Rodin (Deemos):** Melhor qualidade geométrica/topologia quad + PBR até 8K + exportação GLB/FBX/USDZ. Plano Creator (~US$ 30/mês) ou Business com API (~US$ 120/mês), ou pay-per-asset via `fal.ai` (~US$ 0,40–0,50/modelo, uso comercial). Não possui auto-rigging integrado nativo para humanoides (rigging feito depois no Blender/MPFB2).
+  - **Meshy AI:** Melhor fluxo completo (Image-to-3D + Smart Topology + PBR + Auto-Rigging + GLB/FBX/USDZ). Plano Free é CC-BY 4.0 público; plano Pro (~US$ 20/mês, 1.000 créditos, licença comercial privada e API) libera uso comercial privado completo.
+  - **Tripo3D:** Forte para personagens/criaturas com Auto-Rigging + ciclos de animação + Smart UV/retopologia, ~US$ 20/mês (Pro) ou API pay-as-you-go (frações de dólar por ativo, licença comercial privada).
+  - **Hunyuan3D 2.0/2.1 & Microsoft TRELLIS / TRELLIS.2 (Open-Weight / Local vs Cloud):** TRELLIS tem licença MIT permissiva; Hunyuan3D tem licença comunitária com restrições regionais/escala. **Requisito de hardware local:** ambos exigem **GPUs NVIDIA CUDA com 24–29 GB de VRAM**, sendo inviáveis para aceleração local na **AMD Radeon RX 6650 XT (8 GB VRAM, macOS Intel)** — podendo, porém, ser usados sob demanda via `fal.ai` (US$ 0,02–0,50/geração, licença comercial).
+- **Decisão:** Manter `v0.2.3e` como teste controlado local (armadura temperada lisa, Guardião MPFB2, taverna com telhas 3D individuais, árvore com folhas sólidas sem artefatos alfa, água multi-ondas e solo macro não-repetitivo) e submeter o comparativo + custos para decisão de Thiago Malcher.

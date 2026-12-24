@@ -256,18 +256,18 @@ public final class AetheryonARView: ARView {
         }
 
         let shots: [Shot] = [
-            // 1. Diagnóstico 3/4 FRONTAL do Guardião MPFB2 no RealityKit (comparação direta com guardian_blender_v0.2.3.png!)
-            Shot(file: "guardian_rk_v0.2.3.png", heroPos: Vec2(x: 1.2, z: 0.6), heroFace: 0.28, camTarget: Vec2(x: 1.2, z: 0.6), zoom: 4.5, pitchDeg: 13, yawRad: 0.58, tod: .noon),
-            // 2. Guardião em distância normal de jogo (câmera isométrica 31°)
-            Shot(file: "gameplay_normal_v0.2.3.png", heroPos: Vec2(x: 1.8, z: -0.6), heroFace: 0.85, camTarget: Vec2(x: 1.8, z: -0.6), zoom: 22.5, pitchDeg: 31, yawRad: .pi / 4.0, tod: .noon),
-            // 3. Área-padrão / Praça de Valdren — mesmo enquadramento da v0.2.1 e v0.2.2 para comparação direta
-            Shot(file: "valdren_plaza_v0.2.3.png", heroPos: Vec2(x: 4.3, z: -3.4), heroFace: 0.6, camTarget: Vec2(x: 4.3, z: -3.4), zoom: 25.5, pitchDeg: 31, yawRad: .pi / 4.0, tod: .noon),
-            // 4. Arquitetura Nova vs Anterior: Taverna Heroica 3D (enquadramento limpo sem telhado frontal obstruindo)
-            Shot(file: "valdren_architecture_v0.2.3.png", heroPos: Vec2(x: 2.6, z: -2.2), heroFace: 0.45, camTarget: Vec2(x: 5.5, z: -5.5), zoom: 13.5, pitchDeg: 21, yawRad: 0.24, tod: .noon),
-            // 5. Vegetação Nova vs Anterior + Rio Natural (árvores ramificadas CC0, arbustos, samambaias, flores, rochas e água)
-            Shot(file: "valdren_vegetation_v0.2.3.png", heroPos: Vec2(x: 5.8, z: -1.4), heroFace: 1.05, camTarget: Vec2(x: 10.6, z: -4.4), zoom: 19.5, pitchDeg: 24, yawRad: 0.48, tod: .noon),
-            // 6. Cena Noturna Equilibrada (luar prateado + HDRI noturno + braseiros + lanternas + personagem/ambiente legíveis)
-            Shot(file: "valdren_night_v0.2.3.png", heroPos: Vec2(x: 2.5, z: -2.0), heroFace: 0.72, camTarget: Vec2(x: 2.5, z: -2.0), zoom: 23.0, pitchDeg: 30, yawRad: .pi / 4.0, tod: .etherNight)
+            // 1. Teste Controlado 2E: Guardião + Armadura Medieval Desgastada no RealityKit
+            Shot(file: "guardian_rk_v0.2.3e.png", heroPos: Vec2(x: 1.2, z: 0.6), heroFace: 0.28, camTarget: Vec2(x: 1.2, z: 0.6), zoom: 4.5, pitchDeg: 13, yawRad: 0.58, tod: .noon),
+            // 2. Gameplay distância normal (iluminação diurna contrastada + solo sem repetição)
+            Shot(file: "gameplay_normal_v0.2.3e.png", heroPos: Vec2(x: 1.8, z: -0.6), heroFace: 0.85, camTarget: Vec2(x: 1.8, z: -0.6), zoom: 22.5, pitchDeg: 31, yawRad: .pi / 4.0, tod: .noon),
+            // 3. Área-padrão 2E (Taverna telhas 3D + Árvore folhas sólidas + Rio natural + Solo macro)
+            Shot(file: "valdren_plaza_v0.2.3e.png", heroPos: Vec2(x: 4.3, z: -3.4), heroFace: 0.6, camTarget: Vec2(x: 4.3, z: -3.4), zoom: 25.5, pitchDeg: 31, yawRad: .pi / 4.0, tod: .noon),
+            // 4. Arquitetura Heroica 3D (telhas 3D individuais, venezianas, porta CC0)
+            Shot(file: "valdren_architecture_v0.2.3e.png", heroPos: Vec2(x: 2.6, z: -2.2), heroFace: 0.45, camTarget: Vec2(x: 5.5, z: -5.5), zoom: 13.5, pitchDeg: 21, yawRad: 0.24, tod: .noon),
+            // 5. Árvore Natural + Rio Natural em Camadas
+            Shot(file: "valdren_vegetation_v0.2.3e.png", heroPos: Vec2(x: 5.8, z: -1.4), heroFace: 1.05, camTarget: Vec2(x: 10.6, z: -4.4), zoom: 19.5, pitchDeg: 24, yawRad: 0.48, tod: .noon),
+            // 6. Cena Noturna com Alta Legibilidade (luar frontal + lanterna do herói + HDRI equilibrado)
+            Shot(file: "valdren_night_v0.2.3e.png", heroPos: Vec2(x: 2.5, z: -2.0), heroFace: 0.72, camTarget: Vec2(x: 2.5, z: -2.0), zoom: 23.0, pitchDeg: 30, yawRad: .pi / 4.0, tod: .etherNight)
         ]
 
         func runShot(_ index: Int) {

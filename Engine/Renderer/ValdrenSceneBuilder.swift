@@ -239,35 +239,38 @@ public enum ValdrenSceneBuilder {
         let localLightMultiplier: Float
 
         if isNight {
-            // Noite medieval equilibrada (Fase 2D): atmosfera noturna nítida mantendo Guardião,
-            // fachadas e paralelepípedos perfeitamente legíveis sob luar prateado + lanternas quentes.
-            sunX = -18.0; sunY = 22.0; sunZ = 14.0
-            sunColor = NSColor(red: 0.46, green: 0.66, blue: 0.96, alpha: 1.0)
-            sunIntensity = 840
-            fillColor = NSColor(red: 0.14, green: 0.24, blue: 0.40, alpha: 1.0)
-            fillIntensity = 185
-            fogBackdrop = NSColor(red: 0.03, green: 0.06, blue: 0.12, alpha: 1.0)
-            localLightMultiplier = 3.2
-            arView?.environment.lighting.intensityExponent = -1.45
+            // Cena noturna atmosférica E perfeitamente legível (Fase 2E):
+            // luar prateado frontal iluminando rosto/armadura/fachadas + HDRI azul-crepúsculo equilibrado + lanterna do herói.
+            sunX = -14.0; sunY = 17.0; sunZ = 22.0
+            sunColor = NSColor(red: 0.58, green: 0.76, blue: 1.0, alpha: 1.0)
+            sunIntensity = 1750
+            fillColor = NSColor(red: 0.22, green: 0.34, blue: 0.54, alpha: 1.0)
+            fillIntensity = 280
+            fogBackdrop = NSColor(red: 0.04, green: 0.08, blue: 0.16, alpha: 1.0)
+            localLightMultiplier = 3.8
+            built.guardianRig.nightLanternLight.light.intensity = 2200
+            arView?.environment.lighting.intensityExponent = -0.82
         } else if isWarm {
-            sunX = -28.0; sunY = 12.0; sunZ = 10.0
-            sunColor = NSColor(red: 1.0, green: 0.66, blue: 0.36, alpha: 1.0)
-            sunIntensity = 3100
-            fillColor = NSColor(red: 0.36, green: 0.42, blue: 0.62, alpha: 1.0)
-            fillIntensity = 135
-            fogBackdrop = NSColor(red: 0.14, green: 0.11, blue: 0.15, alpha: 1.0)
-            localLightMultiplier = 1.6
-            arView?.environment.lighting.intensityExponent = -0.95
-        } else {
-            // Iluminação diurna natural com contraste equilibrado entre luz solar e sombras suaves
-            sunX = -24.0; sunY = 19.0; sunZ = 14.0
-            sunColor = NSColor(red: 1.0, green: 0.94, blue: 0.85, alpha: 1.0)
+            sunX = -28.0; sunY = 11.5; sunZ = 12.0
+            sunColor = NSColor(red: 1.0, green: 0.65, blue: 0.34, alpha: 1.0)
             sunIntensity = 3650
-            fillColor = NSColor(red: 0.58, green: 0.72, blue: 0.88, alpha: 1.0)
-            fillIntensity = 165
-            fogBackdrop = NSColor(red: 0.20, green: 0.29, blue: 0.38, alpha: 1.0)
-            localLightMultiplier = 0.95
-            arView?.environment.lighting.intensityExponent = -0.66
+            fillColor = NSColor(red: 0.34, green: 0.42, blue: 0.64, alpha: 1.0)
+            fillIntensity = 95
+            fogBackdrop = NSColor(red: 0.16, green: 0.12, blue: 0.16, alpha: 1.0)
+            localLightMultiplier = 1.65
+            built.guardianRig.nightLanternLight.light.intensity = 220
+            arView?.environment.lighting.intensityExponent = -1.05
+        } else {
+            // Iluminação diurna cinematográfica de fim de tarde (chave solar quente baixa + sombras frias profundas — elimina aspecto plano!)
+            sunX = -30.0; sunY = 12.5; sunZ = 16.0
+            sunColor = NSColor(red: 1.0, green: 0.90, blue: 0.74, alpha: 1.0)
+            sunIntensity = 4650
+            fillColor = NSColor(red: 0.42, green: 0.58, blue: 0.80, alpha: 1.0)
+            fillIntensity = 58
+            fogBackdrop = NSColor(red: 0.18, green: 0.27, blue: 0.38, alpha: 1.0)
+            localLightMultiplier = 0.85
+            built.guardianRig.nightLanternLight.light.intensity = 0
+            arView?.environment.lighting.intensityExponent = -1.12
         }
 
         for item in built.animatedLights {

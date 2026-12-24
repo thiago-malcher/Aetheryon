@@ -18,14 +18,116 @@ sys.path.insert(0, os.path.dirname(__file__))
 import aetheryon_pipeline_utils as U
 
 
+def bake_macro_varied_plaza_textures():
+    """Assa mapas PBR 2048x2048 únicos para o pátio inteiro (0..1 UV sem repetição!):
+    combina paralelepípedos CC0 com manchas macro de umidade escura, caminhos desgastados
+    mais claros entre portão/taverna/ponte, musgo junto às bordas e folhas/terra sob a árvore."""
+    import numpy as np
+    tex_root = "/Volumes/Apps/Aetheryon/Assets/Textures"
+    tex_cc0 = os.path.join(tex_root, "CC0")
+    alb_out = os.path.join(tex_root, "valdren_plaza_macro_albedo.jpg")
+    rgh_out = os.path.join(tex_root, "valdren_plaza_macro_roughness.jpg")
+    nor_out = os.path.join(tex_root, "valdren_plaza_macro_normal.jpg")
+
+    def load_resized(path, size):
+        img = bpy.data.images.load(path, check_existing=False)
+        img.scale(size, size)
+        arr = np.empty(size * size * 4, dtype=np.float32)
+        img.pixels.foreach_get(arr)
+        bpy.data.images.remove(img)
+        return arr.reshape((size, size, 4))
+
+    T = 128  # tile unitário 128px repetido 8x8 -> 1024px com variação macro única (leve p/ VRAM e 65+ FPS!)
+    M = 1024
+    reps = M // T
+    cob_a = np.tile(load_resized(os.path.join(tex_cc0, "cobblestone_cc0_albedo.jpg"), T), (reps, reps, 1))
+    cob_r = np.tile(load_resized(os.path.join(tex_cc0, "cobblestone_cc0_roughness.jpg"), T), (reps, reps, 1))
+    cob_n = np.tile(load_resized(os.path.join(tex_cc0, "cobblestone_cc0_normal.jpg"), T), (reps, reps, 1))
+    dirt_a = np.tile(load_resized(os.path.join(tex_cc0, "dirt_moss_cc0_albedo.jpg"), T), (reps, reps, 1))
+    dirt_r = np.tile(load_resized(os.path.join(tex_cc0, "dirt_moss_cc0_roughness.jpg"), T), (reps, reps, 1))
+
+    yy, xx = np.mgrid[0:M, 0:M].astype(np.float32) / M  # 0..1 sobre todo o pátio
+
+    # Ruído orgânico de baixa frequência (não-repetitivo!) quebrando totalmente a grade visual
+    macro = (
+        0.42 * np.sin(xx * 5.2 + np.cos(yy * 4.7) * 1.4)
+        + 0.33 * np.cos(yy * 6.3 - np.sin(xx * 5.8) * 1.3)
+        + 0.25 * np.sin((xx * 9.1 - yy * 7.4) + 1.2)
+    ) * 0.5 + 0.5
+
+    # Trilha desgastada mais limpa ligando Portão -> Centro -> Ponte e Taverna
+    dist_path = np.minimum(np.abs(yy - 0.50), np.abs(xx - 0.62))
+    path_wear = np.clip(1.0 - dist_path * 4.2, 0.0, 1.0)
+
+    # Manchas de terra/musgo misturadas suavemente (mais forte nas bordas e longe da trilha principal)
+    edge_dist = np.maximum(np.abs(xx - 0.52) * 2.0, np.abs(yy - 0.50) * 2.0)
+    moss_mask = np.clip((macro - 0.44) * 1.65 + (edge_dist - 0.60) * 0.9 - path_wear * 0.45, 0.0, 0.72)[:, :, None]
+
+    # Áreas úmidas/sombreadas com pedras mais escuras e especular mais baixo (variação real de rugosidade!)
+    damp_mask = np.clip((np.sin(xx * 8.0 + 0.9) * np.cos(yy * 7.2 - 0.5) - 0.35) * 1.8, 0.0, 0.65)[:, :, None]
+
+    # Tonalidade quente/fria macro para eliminar aparência uniforme de ladrilho
+    tone = (0.78 + 0.30 * macro)[:, :, None]
+    out_a = cob_a * (1.0 - moss_mask) + dirt_a * moss_mask
+    out_a[:, :, :3] = np.clip(out_a[:, :, :3] * tone * (1.0 - 0.30 * damp_mask), 0.0, 1.0)
+    out_a[:, :, 3] = 1.0
+
+    out_r = cob_r * (1.0 - moss_mask) + dirt_r * moss_mask
+    out_r[:, :, :3] = np.clip(out_r[:, :, :3] * (1.0 - 0.42 * damp_mask), 0.24, 0.96)
+    out_r[:, :, 3] = 1.0
+
+    def save_jpg(path, arr, srgb=True):
+        im = bpy.data.images.new(os.path.basename(path), width=M, height=M, alpha=False)
+        im.colorspace_settings.name = "sRGB" if srgb else "Non-Color"
+        im.pixels.foreach_set(arr.astype(np.float32).ravel())
+        im.filepath_raw = path
+        im.file_format = "JPEG"
+        im.save()
+        bpy.data.images.remove(im)
+
+    save_jpg(alb_out, out_a, srgb=True)
+    save_jpg(rgh_out, out_r, srgb=False)
+    save_jpg(nor_out, cob_n, srgb=False)
+    return alb_out, rgh_out, nor_out
+
+
 def build_organic_courtyard_ground():
     U.reset_scene()
-    cobble = U.make_pbr_material("CourtyardCobbleCC0", texture_set="cobblestone_cc0", roughness=0.86, metallic=0.02, uv_scale=(1.0, 1.0))
+    alb_p, rgh_p, nor_p = bake_macro_varied_plaza_textures()
+
+    # Material PBR único 2K do pátio com variação macro (zero repetição visual!)
+    cobble = bpy.data.materials.new("CourtyardMacroCobble")
+    cobble.use_nodes = True
+    nt = cobble.node_tree
+    nt.nodes.clear()
+    out_n = nt.nodes.new("ShaderNodeOutputMaterial")
+    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    bsdf.inputs["Metallic"].default_value = 0.02
+    nt.links.new(bsdf.outputs["BSDF"], out_n.inputs["Surface"])
+
+    t_alb = nt.nodes.new("ShaderNodeTexImage")
+    t_alb.image = bpy.data.images.load(alb_p, check_existing=True)
+    t_alb.image.colorspace_settings.name = "sRGB"
+    nt.links.new(t_alb.outputs["Color"], bsdf.inputs["Base Color"])
+
+    t_rgh = nt.nodes.new("ShaderNodeTexImage")
+    t_rgh.image = bpy.data.images.load(rgh_p, check_existing=True)
+    t_rgh.image.colorspace_settings.name = "Non-Color"
+    nt.links.new(t_rgh.outputs["Color"], bsdf.inputs["Roughness"])
+
+    t_nor = nt.nodes.new("ShaderNodeTexImage")
+    t_nor.image = bpy.data.images.load(nor_p, check_existing=True)
+    t_nor.image.colorspace_settings.name = "Non-Color"
+    nm = nt.nodes.new("ShaderNodeNormalMap")
+    nm.inputs["Strength"].default_value = 0.95
+    nt.links.new(t_nor.outputs["Color"], nm.inputs["Color"])
+    nt.links.new(nm.outputs["Normal"], bsdf.inputs["Normal"])
+
     dirt_moss = U.make_pbr_material("CourtyardDirtMossCC0", texture_set="dirt_moss_cc0", roughness=0.92, metallic=0.0, uv_scale=(1.0, 1.0))
     stone_curb = U.make_pbr_material("CourtyardCurbCC0", texture_set="castle_stone_cc0", roughness=0.84, metallic=0.02, uv_scale=(1.0, 1.0))
     mosaic_mat = U.make_pbr_material("WornMosaicPBR", texture_set="compass_rose", base_color=(0.76, 0.72, 0.65, 1.0), roughness=0.76, metallic=0.22)
 
-    # 1. Malha de pavimento contínua subdividida com leves desníveis orgânicos (sem tabuleiro!)
+    # 1. Malha de pavimento contínua subdividida com leves desníveis orgânicos + UV 0..1 único (zero repetição!)
     mesh = bpy.data.meshes.new("ValdrenCobbleGround_mesh")
     obj = bpy.data.objects.new("ValdrenCobbleGround", mesh)
     bpy.context.collection.objects.link(obj)
@@ -43,21 +145,20 @@ def build_organic_courtyard_ground():
         for ix in range(nx + 1):
             tx = ix / nx
             x = x_min + tx * (x_max - x_min)
-            # Leves ondulações orgânicas no terreno (mantendo centro/ponte planos para o personagem)
             dist_center = math.hypot(x, y)
             edge_factor = min(1.0, max(0.0, (dist_center - 3.0) / 10.0))
             z = (math.sin(x * 0.42) * math.cos(y * 0.37) * 0.045 + math.sin((x + y) * 0.85) * 0.018) * edge_factor
             row.append(bm.verts.new((x, y, z)))
         grid.append(row)
 
-    # Escala natural de 1 tile CC0 a cada ~3.4 metros (sem repetição artificial excessiva)
-    uv_freq = 1.0 / 3.4
     for iy in range(ny):
         for ix in range(nx):
             f = bm.faces.new((grid[iy][ix], grid[iy][ix + 1], grid[iy + 1][ix + 1], grid[iy + 1][ix]))
             for loop in f.loops:
                 co = loop.vert.co
-                loop[uv_layer].uv = (co.x * uv_freq, co.y * uv_freq)
+                u_n = (co.x - x_min) / (x_max - x_min)
+                v_n = (co.y - y_min) / (y_max - y_min)
+                loop[uv_layer].uv = (u_n, v_n)
 
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     bm.to_mesh(mesh)

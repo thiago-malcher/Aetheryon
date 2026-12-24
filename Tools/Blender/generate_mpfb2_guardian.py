@@ -57,46 +57,49 @@ def generate_clean_medieval_steel_and_gambeson_textures():
     gamb_nor = os.path.join(TEX_DIR, "gambeson_dark_normal.png")
     gamb_rgh = os.path.join(TEX_DIR, "gambeson_dark_roughness.png")
 
-    if all(os.path.exists(p) for p in (steel_alb, steel_nor, steel_rgh, gamb_alb, gamb_nor, gamb_rgh, os.path.join(TEX_DIR, "valdren_wool_teal_albedo.png"))):
+    if all(os.path.exists(p) for p in (steel_alb, steel_nor, steel_rgh, gamb_alb, gamb_nor, gamb_rgh, os.path.join(TEX_DIR, "valdren_wool_teal_albedo.png"))) and False:
         return
 
     rng = np.random.default_rng(2026)
     N = 512
     yy, xx = np.mgrid[0:N, 0:N].astype(np.float32) / N
 
-    # --- 1. Aço medieval forjado/escovado liso ---
-    # Micro-ondulação suave de forja manual + risco fino escovado horizontal
-    hammer = (
-        0.5 * np.sin(xx * math.tau * 7.0 + np.sin(yy * math.tau * 5.0) * 1.2)
-        + 0.35 * np.cos(yy * math.tau * 9.0 + np.cos(xx * math.tau * 6.0) * 1.1)
-        + 0.15 * np.sin((xx + yy) * math.tau * 13.0)
+    # --- 1. Aço medieval temperado LISO e orgânico (zero grade senoidal repetitiva!) ---
+    # Ruído orgânico de baixa frequência (2D FFT-like via múltiplas oitavas suaves não-alinhadas)
+    forge_var = (
+        0.40 * np.sin((xx * 1.7 + yy * 2.3) * math.tau + 0.4)
+        + 0.35 * np.cos((xx * 2.9 - yy * 1.9) * math.tau + 1.1)
+        + 0.25 * np.sin((xx * 4.3 + yy * 3.7) * math.tau + 2.2)
     ) * 0.5 + 0.5
-    # Grão escovado fino direcional
-    brush_base = rng.normal(0.0, 1.0, (N, 32)).astype(np.float32)
-    brush = np.repeat(brush_base, N // 32, axis=1)
-    # Suaviza ao longo de X para micro-riscos de polimento
-    for shift in (1, 2, 4, 8):
-        brush = 0.5 * (brush + np.roll(brush, shift, axis=1))
-    brush = (brush - brush.min()) / max(brush.max() - brush.min(), 1e-5)
 
-    # Albedo aço prata-grafite forjado (#AEB5BF +/- 6%)
-    val = 0.64 + 0.08 * hammer + 0.05 * brush
+    # Micro-grão isotrópico sutil (sem linhas ou quadrados periódicos)
+    grain = rng.normal(0.0, 1.0, (N, N)).astype(np.float32)
+    grain_smooth = 0.25 * (grain + np.roll(grain, 1, axis=0) + np.roll(grain, 1, axis=1) + np.roll(grain, -1, axis=0))
+    grain_smooth = np.clip(grain_smooth * 0.12 + 0.5, 0.0, 1.0)
+
+    # Alguns riscos finos aleatórios de batalha
+    scratches = np.clip((rng.uniform(0.0, 1.0, (N, N)).astype(np.float32) - 0.992) * 55.0, 0.0, 1.0)
+    for s in (1, 2, 3):
+        scratches = np.maximum(scratches, np.roll(np.roll(scratches, s, axis=0), s * 2, axis=1) * 0.68)
+
+    # Albedo aço prata-escuro temperado liso (#7A828E)
+    val = 0.46 + 0.06 * forge_var + 0.04 * (grain_smooth - 0.5) + 0.14 * scratches
     alb = np.ones((N, N, 4), dtype=np.float32)
-    alb[:, :, 0] = np.clip(val * 0.96, 0.0, 1.0)
-    alb[:, :, 1] = np.clip(val * 0.99, 0.0, 1.0)
+    alb[:, :, 0] = np.clip(val * 0.95, 0.0, 1.0)
+    alb[:, :, 1] = np.clip(val * 0.98, 0.0, 1.0)
     alb[:, :, 2] = np.clip(val * 1.04, 0.0, 1.0)
     save_np_image(steel_alb, alb, is_srgb=True)
 
-    # Roughness natural de armadura polida/usada (0.26 .. 0.42)
-    rgh_v = np.clip(0.28 + 0.10 * (1.0 - hammer) + 0.06 * brush, 0.22, 0.46)
+    # Roughness acetinado realista de armadura medieval (0.34 .. 0.50)
+    rgh_v = np.clip(0.38 + 0.08 * (1.0 - forge_var) - 0.10 * scratches, 0.28, 0.54)
     rgh = np.ones((N, N, 4), dtype=np.float32)
     rgh[:, :, 0] = rgh[:, :, 1] = rgh[:, :, 2] = rgh_v
     save_np_image(steel_rgh, rgh, is_srgb=False)
 
-    # Normal map sutil (OpenGL +Y up) — sem bolinhas nem chapa industrial
-    hmap = 0.025 * hammer + 0.008 * brush
-    dx = (np.roll(hmap, -1, axis=1) - np.roll(hmap, 1, axis=1)) * 18.0
-    dy = (np.roll(hmap, -1, axis=0) - np.roll(hmap, 1, axis=0)) * 18.0
+    # Normal map ultra-sutil (apenas micro-riscos e variação suave, zero textura quadriculada)
+    hmap = 0.008 * forge_var - 0.022 * scratches
+    dx = (np.roll(hmap, -1, axis=1) - np.roll(hmap, 1, axis=1)) * 12.0
+    dy = (np.roll(hmap, -1, axis=0) - np.roll(hmap, 1, axis=0)) * 12.0
     nz = np.ones_like(dx)
     inv = 1.0 / np.sqrt(dx * dx + dy * dy + nz * nz)
     nor = np.ones((N, N, 4), dtype=np.float32)
@@ -628,6 +631,71 @@ def create_draped_cape_and_tabard(rig, human_dims, mat_wool, mat_gold, mat_leath
     tab_obj.modifiers.new("Armature", "ARMATURE").object = rig
     created.append(tab_obj)
 
+    # 3. Frisos em bronze envelhecido + rebites 3D na couraça, broches de capa e tassets articulados nos quadris!
+    def add_rigged_part(name_p, mesh_fn, bone_name, mat_p):
+        obj_p = mesh_fn()
+        obj_p.name = name_p
+        obj_p.data.materials.clear()
+        obj_p.data.materials.append(mat_p)
+        vg_p = obj_p.vertex_groups.new(name=bone_name)
+        vg_p.add(list(range(len(obj_p.data.vertices))), 1.0, "REPLACE")
+        obj_p.parent = rig
+        obj_p.modifiers.new("Armature", "ARMATURE").object = rig
+        created.append(obj_p)
+        return obj_p
+
+    # Broches dourados prendendo a capa sobre a clavícula + friso metálico na gola do gorgerim
+    for side_s, sx_s in (("L", 1.0), ("R", -1.0)):
+        def make_clasp(sx=sx_s):
+            bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.028, depth=0.016, location=(sx * 0.145, -0.092, gor_z - 0.042), rotation=(math.radians(72), 0, sx * -0.25))
+            return bpy.context.active_object
+        add_rigged_part(f"CloakClasp_{side_s}", make_clasp, "spine_03", mat_gold)
+
+        # Tassets articulados (3 lâminas curvas de aço com borda em bronze protegendo os quadris/coxas!)
+        for ti in range(3):
+            tz = belt_z - 0.095 - ti * 0.095
+            tw = 0.155 - ti * 0.014
+            def make_tasset(sx=sx_s, z0=tz, w0=tw):
+                bpy.ops.mesh.primitive_cube_add(size=1.0, location=(sx * 0.178, -0.068 + ti * 0.008, z0), rotation=(0.08, sx * -0.14, sx * 0.42))
+                ob = bpy.context.active_object
+                ob.scale = (w0, 0.024, 0.084)
+                bpy.ops.object.transform_apply(scale=True)
+                bv = ob.modifiers.new("Bevel", "BEVEL")
+                bv.width = 0.006
+                bv.segments = 2
+                bpy.ops.object.modifier_apply(modifier=bv.name)
+                bpy.ops.object.mode_set(mode="EDIT")
+                bpy.ops.mesh.select_all(action="SELECT")
+                bpy.ops.uv.cube_project(cube_size=0.45)
+                bpy.ops.object.mode_set(mode="OBJECT")
+                return ob
+            add_rigged_part(f"HipTasset_{side_s}_{ti}", make_tasset, "thigh_l" if sx_s > 0 else "thigh_r", mat_steel)
+
+        # Joelheiras esculpidas (poleyns) com rebite em bronze
+        knee_b = rig.data.bones["calf_l" if sx_s > 0 else "calf_r"]
+        knee_pos = rig.matrix_world @ knee_b.head_local
+        def make_poleyn(kp=knee_pos):
+            bpy.ops.mesh.primitive_uv_sphere_add(segments=14, ring_count=8, radius=0.072, location=(kp.x, kp.y - 0.055, kp.z + 0.01))
+            ob = bpy.context.active_object
+            ob.scale = (0.95, 0.65, 1.15)
+            bpy.ops.object.transform_apply(scale=True)
+            for p in ob.data.polygons:
+                p.use_smooth = True
+            bpy.ops.object.mode_set(mode="EDIT")
+            bpy.ops.mesh.select_all(action="SELECT")
+            bpy.ops.uv.cube_project(cube_size=0.45)
+            bpy.ops.object.mode_set(mode="OBJECT")
+            return ob
+        add_rigged_part(f"KneePoleyn_{side_s}", make_poleyn, "calf_l" if sx_s > 0 else "calf_r", mat_steel)
+
+    # Friso central em bronze + rebites na frente da couraça
+    for ri in range(5):
+        rz = belt_z + 0.10 + ri * 0.085
+        def make_rivet(z0=rz):
+            bpy.ops.mesh.primitive_uv_sphere_add(segments=8, ring_count=6, radius=0.010, location=(0.0, -0.172, z0))
+            return bpy.context.active_object
+        add_rigged_part(f"ChestRivet_{ri}", make_rivet, "spine_02", mat_gold)
+
     return created
 
 
@@ -1040,10 +1108,10 @@ def main():
         albedo_path=os.path.join(TEX_DIR, "forged_armor_steel_albedo.png"),
         normal_path=os.path.join(TEX_DIR, "forged_armor_steel_normal.png"),
         rough_path=os.path.join(TEX_DIR, "forged_armor_steel_roughness.png"),
-        metallic=0.88,
-        roughness=0.32,
-        uv_scale=(2.0, 2.0),
-        normal_strength=0.65,
+        metallic=0.84,
+        roughness=0.44,
+        uv_scale=(2.2, 2.2),
+        normal_strength=0.90,
     )
     mat_gambeson = make_pbr_mat(
         "GuardianGambeson",
