@@ -152,11 +152,14 @@ A 032B foi rejeitada. A 032C continua aberta e depende de aprovação visual de 
   - Blender 4.5.18 LTS headless export: USDZ (`10.137 B`, `106 ms`) e GLB (`10.852 B`, `18 ms`) validados em diretório temporário (removido ao final).
 - **GitHub (`origin`):**
   - O repositório remoto `https://github.com/thiago-malcher/Aetheryon.git` estava vazio (`0` refs).
-  - Enviados commit a commit todos os 6 commits validados de `main` (`6e3e321` até `cc9ba08`) e as 6 tags (`v0.1.0-phase1` até `v0.2.3e-phase2e`), configurando `main` para rastrear `origin/main` e confirmado por `git ls-remote origin`.
-  - **Alterações locais preservadas intactas:** nenhum commit automático foi criado sobre os arquivos em stage/modificados/untracked (fases 029–033 e estudos 032/032B/032C).
-- **Arquivos modificados no repositório:** apenas `Documentation/AI_HANDOFF.md`.
+  - Enviados commit a commit todos os 6 commits históricos de `main` (`6e3e321` até `cc9ba08`) e as 6 tags (`v0.1.0-phase1` até `v0.2.3e-phase2e`), configurando `main` para rastrear `origin/main`.
+  - Após autorização explícita de Thiago Malcher, organizados e enviados 3 commits limpos sobre `main` sem depender de cota Git LFS (`.gitattributes` preservado como referência em `Documentation/gitattributes.lfs.reference`, eliminando 223 falsos diffs de ponteiro LFS; `.gitignore` atualizado para manter `Fase029–033`, `Assets/Models/Art032C`, `Documentation/Captures/F032*` e `xcuserdata/` apenas localmente sem apagar nenhum arquivo):
+    - `222963f`: código nativo (`Apps/`, `Engine/`), 24 testes (`Tests/`), scripts (`Scripts/`), ferramentas (`Tools/`), `AGENTS.md`, `THIRD_PARTY_NOTICES.md` e documentação (`Documentation/`).
+    - `628c5d3`: assets 3D ativos de Valdren (`Concepts`, `Art026`, `Art032`, `Buildings`, `Stylized025`, `Blend`, `WebGLB`).
+    - `7528181`: clipes animados USDZ do Guardião (`025`, `027`, `032B`) e variante com broquel (`Assets/Models/Characters/`).
+  - Projeto `Apps/macOS/Aetheryon.xcodeproj` aberto no Xcode.
 - **Pendências:**
-  - Antes de commitar/enviar as alterações locais atuais (que introduzem `.gitattributes` com Git LFS e somam `3,7 GB` em `.git/lfs`), revisar a cota de Git LFS da conta GitHub e decidir quais fases experimentais (`Fase029`–`Fase033` / `Art032*`) devem entrar no repositório remoto.
-  - Opcional: autenticar o CLI `gh` com `gh auth login` (o `git` já está autenticado via `osxkeychain` para `thiago-malcher`).
+  - `gh auth login` não aceitou o token do Keychain por falta do escopo `read:org` (o `git push` funciona normalmente via Keychain; se desejar usar o CLI `gh`, rodar `gh auth login` no Terminal).
+  - Laboratórios experimentais (`Fase029`–`Fase033`), `Assets/Models/Art032C` e capturas `Documentation/Captures/F032*` permanecem intactos localmente fora do remoto.
   - Segue aberta a decisão artística da Fase 032C conforme registro anterior.
-- **Próximo passo recomendado:** Revisar com Thiago Malcher o escopo do próximo commit (filtrar estudos experimentais vs. código/assets definitivos) ou prosseguir com a avaliação artística da Fase 032C no ambiente já pronto.
+- **Próximo passo recomendado:** Continuar a edição no Xcode/Blender ou realizar a avaliação artística da Fase 032C no ambiente já sincronizado com `origin/main`.
