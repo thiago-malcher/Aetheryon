@@ -52,6 +52,7 @@ public struct MetalGPUInfo: Sendable, Equatable {
 
 /// Telemetria em tempo real da cena 3D (FPS, GPU, animação, memória, cache e culling).
 public struct SceneTelemetry: Sendable, Equatable {
+    public var trainingHits: Int = 0
     public var fps: Double
     public var frameTimeMs: Double
     public var playerPosition: Vec2

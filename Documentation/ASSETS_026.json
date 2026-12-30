@@ -1,0 +1,34 @@
+{
+  "valdren_026_house": {
+    "lod0_triangles": 57618,
+    "lod1_triangles": 29960
+  },
+  "valdren_026_smithy": {
+    "lod0_triangles": 34656,
+    "lod1_triangles": 18020
+  },
+  "valdren_026_market_teal": {
+    "lod0_triangles": 6040,
+    "lod1_triangles": 3140
+  },
+  "valdren_026_market_red": {
+    "lod0_triangles": 6292,
+    "lod1_triangles": 3270
+  },
+  "valdren_026_fountain": {
+    "lod0_triangles": 2820,
+    "lod1_triangles": 1466
+  },
+  "valdren_026_lantern": {
+    "lod0_triangles": 772,
+    "lod1_triangles": 400
+  },
+  "valdren_026_gatehouse": {
+    "lod0_triangles": 67496,
+    "lod1_triangles": 35096
+  },
+  "valdren_026_bridge": {
+    "lod0_triangles": 48816,
+    "lod1_triangles": 25384
+  }
+}

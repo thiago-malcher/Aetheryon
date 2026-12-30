@@ -1,0 +1,650 @@
+[
+  {
+    "source": "Models/Buildings/valdren_castle_tower.usdz",
+    "target": "Models/Stylized025/Buildings/valdren_castle_tower.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "CastleStoneCC0": "stone",
+      "LightStoneCC0": "stone",
+      "SlateRoofCC0": "roof"
+    }
+  },
+  {
+    "source": "Models/Buildings/valdren_castle_tower_lod1.usdz",
+    "target": "Models/Stylized025/Buildings/valdren_castle_tower_lod1.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "CastleStoneCC0": "stone",
+      "LightStoneCC0": "stone",
+      "SlateRoofCC0": "roof"
+    }
+  },
+  {
+    "source": "Models/Buildings/valdren_hero_tavern.usdz",
+    "target": "Models/Stylized025/Buildings/valdren_hero_tavern.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "HeroPlasterCC0": "plaster",
+      "HeroQuoinStoneCC0": "stone",
+      "HeroShutterWood": "wood",
+      "HeroSignEmblem": "stone",
+      "HeroSlateCC0": "roof",
+      "HeroSlateDarkCC0": "roof",
+      "HeroSlateMossCC0": "roof",
+      "HeroStoneCC0": "stone",
+      "HeroTavernWindowGlow": "glass",
+      "HeroTimberCC0": "wood",
+      "HeroWroughtIron": "iron",
+      "large_castle_door": "wood"
+    }
+  },
+  {
+    "source": "Models/Buildings/valdren_hero_tavern_lod1.usdz",
+    "target": "Models/Stylized025/Buildings/valdren_hero_tavern_lod1.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "HeroPlasterCC0": "plaster",
+      "HeroQuoinStoneCC0": "stone",
+      "HeroShutterWood": "wood",
+      "HeroSignEmblem": "stone",
+      "HeroSlateCC0": "roof",
+      "HeroSlateDarkCC0": "roof",
+      "HeroSlateMossCC0": "roof",
+      "HeroStoneCC0": "stone",
+      "HeroTavernWindowGlow": "glass",
+      "HeroTimberCC0": "wood",
+      "HeroWroughtIron": "iron",
+      "large_castle_door": "wood"
+    }
+  },
+  {
+    "source": "Models/Buildings/valdren_smithy.usdz",
+    "target": "Models/Stylized025/Buildings/valdren_smithy.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "AgedWoodCC0": "wood",
+      "BrazierFireGlow": "stone",
+      "CastleStoneCC0": "stone",
+      "ForgedIronCC0": "iron",
+      "ForgedSteelCC0": "iron",
+      "LightStoneCC0": "stone",
+      "MossyStoneCC0": "earth",
+      "SlateRoofCC0": "roof"
+    }
+  },
+  {
+    "source": "Models/Buildings/valdren_smithy_lod1.usdz",
+    "target": "Models/Stylized025/Buildings/valdren_smithy_lod1.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "AgedWoodCC0": "wood",
+      "BrazierFireGlow": "stone",
+      "CastleStoneCC0": "stone",
+      "ForgedIronCC0": "iron",
+      "ForgedSteelCC0": "iron",
+      "LightStoneCC0": "stone",
+      "MossyStoneCC0": "earth",
+      "SlateRoofCC0": "roof"
+    }
+  },
+  {
+    "source": "Models/Buildings/valdren_stylized_tavern.usdz",
+    "target": "Models/Stylized025/Buildings/valdren_stylized_tavern.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "Amber_Glass": "glass",
+      "Antique_Bronze": "gold",
+      "Azure_Slate_0": "roof",
+      "Azure_Slate_1": "roof",
+      "Azure_Slate_2": "roof",
+      "Azure_Slate_3": "roof",
+      "Azure_Slate_4": "roof",
+      "Carved_Oak_0": "wood",
+      "Carved_Oak_1": "wood",
+      "Carved_Oak_2": "wood",
+      "Dark_Recess": "stone",
+      "Forged_Iron": "iron",
+      "Limestone_0": "stone",
+      "Limestone_1": "stone",
+      "Limestone_2": "stone",
+      "Limestone_3": "stone",
+      "Limestone_4": "stone",
+      "Petrol_Enamel": "cloth",
+      "Recessed_Mortar": "stone",
+      "Warm_Limewash": "plaster"
+    }
+  },
+  {
+    "source": "Models/Buildings/valdren_stylized_tavern_lod1.usdz",
+    "target": "Models/Stylized025/Buildings/valdren_stylized_tavern_lod1.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "Amber_Glass": "glass",
+      "Antique_Bronze": "gold",
+      "Azure_Slate_0": "roof",
+      "Azure_Slate_1": "roof",
+      "Azure_Slate_2": "roof",
+      "Azure_Slate_3": "roof",
+      "Azure_Slate_4": "roof",
+      "Carved_Oak_0": "wood",
+      "Carved_Oak_1": "wood",
+      "Carved_Oak_2": "wood",
+      "Dark_Recess": "stone",
+      "Forged_Iron": "iron",
+      "Limestone_0": "stone",
+      "Limestone_1": "stone",
+      "Limestone_2": "stone",
+      "Limestone_3": "stone",
+      "Limestone_4": "stone",
+      "Petrol_Enamel": "cloth",
+      "Recessed_Mortar": "stone",
+      "Warm_Limewash": "plaster"
+    }
+  },
+  {
+    "source": "Models/Buildings/valdren_timber_house.usdz",
+    "target": "Models/Stylized025/Buildings/valdren_timber_house.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "AgedWoodCC0": "wood",
+      "CastleStoneCC0": "stone",
+      "FlowerBoxPurple": "flower",
+      "ForgedIronCC0": "iron",
+      "LightStoneCC0": "stone",
+      "MossyStoneCC0": "earth",
+      "PlasterCC0": "plaster",
+      "SlateRoofCC0": "roof",
+      "WarmWindowGlow": "glass"
+    }
+  },
+  {
+    "source": "Models/Buildings/valdren_timber_house_lod1.usdz",
+    "target": "Models/Stylized025/Buildings/valdren_timber_house_lod1.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "AgedWoodCC0": "wood",
+      "CastleStoneCC0": "stone",
+      "FlowerBoxPurple": "flower",
+      "ForgedIronCC0": "iron",
+      "LightStoneCC0": "stone",
+      "MossyStoneCC0": "earth",
+      "PlasterCC0": "plaster",
+      "SlateRoofCC0": "roof",
+      "WarmWindowGlow": "glass"
+    }
+  },
+  {
+    "source": "Models/Environment/cc0_deciduous_tree.usdz",
+    "target": "Models/Stylized025/Environment/cc0_deciduous_tree.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "OakLeafDeep": "leaf",
+      "OakLeafForest": "leaf",
+      "OakLeafSunlit": "leaf",
+      "tree_small_02_branches": "leaf",
+      "tree_small_02_trunk": "leaf"
+    }
+  },
+  {
+    "source": "Models/Environment/cc0_deciduous_tree_lod1.usdz",
+    "target": "Models/Stylized025/Environment/cc0_deciduous_tree_lod1.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "OakLeafDeep": "leaf",
+      "OakLeafForest": "leaf",
+      "OakLeafSunlit": "leaf",
+      "tree_small_02_branches": "leaf",
+      "tree_small_02_trunk": "leaf"
+    }
+  },
+  {
+    "source": "Models/Environment/cc0_fern.usdz",
+    "target": "Models/Stylized025/Environment/cc0_fern.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "fern_02": "leaf"
+    }
+  },
+  {
+    "source": "Models/Environment/cc0_fir_pine_tree.usdz",
+    "target": "Models/Stylized025/Environment/cc0_fir_pine_tree.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "fir_tree_01_bark": "wood",
+      "fir_tree_01_dead_branches": "wood",
+      "fir_tree_01_trunk_a": "leaf",
+      "fir_tree_01_trunk_b": "leaf",
+      "fir_tree_01_trunk_c": "wood",
+      "shrub_01": "leaf"
+    }
+  },
+  {
+    "source": "Models/Environment/cc0_fir_pine_tree_lod1.usdz",
+    "target": "Models/Stylized025/Environment/cc0_fir_pine_tree_lod1.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "fir_tree_01_bark": "wood",
+      "fir_tree_01_dead_branches": "wood",
+      "fir_tree_01_trunk_a": "leaf",
+      "fir_tree_01_trunk_b": "leaf",
+      "fir_tree_01_trunk_c": "wood",
+      "shrub_01": "leaf"
+    }
+  },
+  {
+    "source": "Models/Environment/cc0_grass_clump.usdz",
+    "target": "Models/Stylized025/Environment/cc0_grass_clump.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "grass_medium_01": "grass"
+    }
+  },
+  {
+    "source": "Models/Environment/cc0_mossy_boulder.usdz",
+    "target": "Models/Stylized025/Environment/cc0_mossy_boulder.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "boulder_01": "stone"
+    }
+  },
+  {
+    "source": "Models/Environment/cc0_mossy_boulder_lod1.usdz",
+    "target": "Models/Stylized025/Environment/cc0_mossy_boulder_lod1.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "boulder_01": "stone"
+    }
+  },
+  {
+    "source": "Models/Environment/cc0_river_rocks.usdz",
+    "target": "Models/Stylized025/Environment/cc0_river_rocks.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "rock_moss_set_01": "earth"
+    }
+  },
+  {
+    "source": "Models/Environment/cc0_river_rocks_lod1.usdz",
+    "target": "Models/Stylized025/Environment/cc0_river_rocks_lod1.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "rock_moss_set_01": "earth"
+    }
+  },
+  {
+    "source": "Models/Environment/cc0_shrub_01.usdz",
+    "target": "Models/Stylized025/Environment/cc0_shrub_01.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "shrub_01": "leaf"
+    }
+  },
+  {
+    "source": "Models/Environment/cc0_shrub_02.usdz",
+    "target": "Models/Stylized025/Environment/cc0_shrub_02.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "shrub_02": "leaf"
+    }
+  },
+  {
+    "source": "Models/Environment/cc0_tall_oak_tree.usdz",
+    "target": "Models/Stylized025/Environment/cc0_tall_oak_tree.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "island_tree_01_branches": "leaf",
+      "shrub_01": "leaf"
+    }
+  },
+  {
+    "source": "Models/Environment/cc0_tall_oak_tree_lod1.usdz",
+    "target": "Models/Stylized025/Environment/cc0_tall_oak_tree_lod1.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "island_tree_01_branches": "leaf",
+      "shrub_01": "leaf"
+    }
+  },
+  {
+    "source": "Models/Environment/cc0_wildflowers.usdz",
+    "target": "Models/Stylized025/Environment/cc0_wildflowers.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "periwinkle_plant": "leaf"
+    }
+  },
+  {
+    "source": "Models/Environment/valdren_gatehouse.usdz",
+    "target": "Models/Stylized025/Environment/valdren_gatehouse.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "CastleStoneCC0": "stone",
+      "ForgedIronCC0": "iron",
+      "LightStoneCC0": "stone",
+      "MossyStoneCC0": "earth"
+    }
+  },
+  {
+    "source": "Models/Environment/valdren_gatehouse_lod1.usdz",
+    "target": "Models/Stylized025/Environment/valdren_gatehouse_lod1.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "CastleStoneCC0": "stone",
+      "ForgedIronCC0": "iron",
+      "LightStoneCC0": "stone",
+      "MossyStoneCC0": "earth"
+    }
+  },
+  {
+    "source": "Models/Environment/valdren_ground.usdz",
+    "target": "Models/Stylized025/Environment/valdren_ground.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "CourtyardCurbCC0": "stone",
+      "CourtyardDirtMossCC0": "earth",
+      "CourtyardMacroCobble": "stone",
+      "WornMosaicPBR": "gold"
+    }
+  },
+  {
+    "source": "Models/Environment/valdren_ivy_vine.usdz",
+    "target": "Models/Stylized025/Environment/valdren_ivy_vine.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "IvyLeafDark": "leaf",
+      "IvyLeafMoss": "leaf",
+      "IvyStemCC0": "wood"
+    }
+  },
+  {
+    "source": "Models/Environment/valdren_mountain_ridge.usdz",
+    "target": "Models/Stylized025/Environment/valdren_mountain_ridge.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "MountainStoneCC0": "stone"
+    }
+  },
+  {
+    "source": "Models/Environment/valdren_mountain_ridge_lod1.usdz",
+    "target": "Models/Stylized025/Environment/valdren_mountain_ridge_lod1.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "MountainStoneCC0": "stone"
+    }
+  },
+  {
+    "source": "Models/Environment/valdren_staircase.usdz",
+    "target": "Models/Stylized025/Environment/valdren_staircase.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "CastleStoneCC0": "stone",
+      "LightStoneCC0": "stone"
+    }
+  },
+  {
+    "source": "Models/Environment/valdren_staircase_lod1.usdz",
+    "target": "Models/Stylized025/Environment/valdren_staircase_lod1.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "CastleStoneCC0": "stone",
+      "LightStoneCC0": "stone"
+    }
+  },
+  {
+    "source": "Models/Environment/valdren_stone_bridge.usdz",
+    "target": "Models/Stylized025/Environment/valdren_stone_bridge.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "BridgeCobbleCC0": "stone",
+      "CastleStoneCC0": "stone",
+      "LightStoneCC0": "stone",
+      "MossyStoneCC0": "earth"
+    }
+  },
+  {
+    "source": "Models/Environment/valdren_stone_bridge_lod1.usdz",
+    "target": "Models/Stylized025/Environment/valdren_stone_bridge_lod1.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "BridgeCobbleCC0": "stone",
+      "CastleStoneCC0": "stone",
+      "LightStoneCC0": "stone",
+      "MossyStoneCC0": "earth"
+    }
+  },
+  {
+    "source": "Models/Environment/valdren_stone_wall.usdz",
+    "target": "Models/Stylized025/Environment/valdren_stone_wall.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "CastleStoneCC0": "stone",
+      "LightStoneCC0": "stone",
+      "MossyStoneCC0": "earth"
+    }
+  },
+  {
+    "source": "Models/Environment/valdren_stone_wall_lod1.usdz",
+    "target": "Models/Stylized025/Environment/valdren_stone_wall_lod1.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "CastleStoneCC0": "stone",
+      "LightStoneCC0": "stone",
+      "MossyStoneCC0": "earth"
+    }
+  },
+  {
+    "source": "Models/Environment/valdren_waterfall_cliff.usdz",
+    "target": "Models/Stylized025/Environment/valdren_waterfall_cliff.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "MossyRockCC0": "earth",
+      "WaterfallWaterPBR": "water"
+    }
+  },
+  {
+    "source": "Models/Environment/valdren_waterfall_cliff_lod1.usdz",
+    "target": "Models/Stylized025/Environment/valdren_waterfall_cliff_lod1.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "MossyRockCC0": "earth",
+      "WaterfallWaterPBR": "water"
+    }
+  },
+  {
+    "source": "Models/Props/cc0_gothic_statue.usdz",
+    "target": "Models/Stylized025/Props/cc0_gothic_statue.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "gothic_statue": "stone"
+    }
+  },
+  {
+    "source": "Models/Props/cc0_gothic_statue_lod1.usdz",
+    "target": "Models/Stylized025/Props/cc0_gothic_statue_lod1.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "gothic_statue": "stone"
+    }
+  },
+  {
+    "source": "Models/Props/cc0_wine_barrel.usdz",
+    "target": "Models/Stylized025/Props/cc0_wine_barrel.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "wine_barrel_01": "wood"
+    }
+  },
+  {
+    "source": "Models/Props/cc0_wine_barrel_lod1.usdz",
+    "target": "Models/Stylized025/Props/cc0_wine_barrel_lod1.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "wine_barrel_01": "wood"
+    }
+  },
+  {
+    "source": "Models/Props/cc0_wooden_bench.usdz",
+    "target": "Models/Stylized025/Props/cc0_wooden_bench.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "painted_wooden_bench": "wood"
+    }
+  },
+  {
+    "source": "Models/Props/cc0_wooden_bucket.usdz",
+    "target": "Models/Stylized025/Props/cc0_wooden_bucket.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "wooden_bucket_01": "wood"
+    }
+  },
+  {
+    "source": "Models/Props/cc0_wooden_crate.usdz",
+    "target": "Models/Stylized025/Props/cc0_wooden_crate.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "wooden_crate_01": "wood"
+    }
+  },
+  {
+    "source": "Models/Props/cc0_wooden_lantern.usdz",
+    "target": "Models/Stylized025/Props/cc0_wooden_lantern.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "wooden_lantern_01": "wood",
+      "wooden_lantern_01_glass": "glass"
+    }
+  },
+  {
+    "source": "Models/Props/valdren_banner.usdz",
+    "target": "Models/Stylized025/Props/valdren_banner.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "BannerEtherPBR": "cloth",
+      "ForgedIronCC0": "iron",
+      "ValdrenAgedGold": "gold"
+    }
+  },
+  {
+    "source": "Models/Props/valdren_brazier.usdz",
+    "target": "Models/Stylized025/Props/valdren_brazier.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "BrazierFireGlow": "stone",
+      "ForgedIronCC0": "iron"
+    }
+  },
+  {
+    "source": "Models/Props/valdren_cart.usdz",
+    "target": "Models/Stylized025/Props/valdren_cart.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "AgedWoodCC0": "wood",
+      "ForgedIronCC0": "iron"
+    }
+  },
+  {
+    "source": "Models/Props/valdren_cart_lod1.usdz",
+    "target": "Models/Stylized025/Props/valdren_cart_lod1.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "AgedWoodCC0": "wood",
+      "ForgedIronCC0": "iron"
+    }
+  },
+  {
+    "source": "Models/Props/valdren_ether_crystal_cluster.usdz",
+    "target": "Models/Stylized025/Props/valdren_ether_crystal_cluster.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "EtherCrystalGlow": "crystal",
+      "MossyStoneCC0": "earth"
+    }
+  },
+  {
+    "source": "Models/Props/valdren_ether_lantern.usdz",
+    "target": "Models/Stylized025/Props/valdren_ether_lantern.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "EtherCrystalGlow": "crystal",
+      "ForgedIronCC0": "iron",
+      "LightStoneCC0": "stone",
+      "MossyStoneCC0": "earth"
+    }
+  },
+  {
+    "source": "Models/Props/valdren_ether_lantern_lod1.usdz",
+    "target": "Models/Stylized025/Props/valdren_ether_lantern_lod1.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "EtherCrystalGlow": "crystal",
+      "ForgedIronCC0": "iron",
+      "LightStoneCC0": "stone",
+      "MossyStoneCC0": "earth"
+    }
+  },
+  {
+    "source": "Models/Props/valdren_fountain.usdz",
+    "target": "Models/Stylized025/Props/valdren_fountain.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "EtherCrystalGlow": "crystal",
+      "FountainWaterPBR": "water",
+      "LightStoneCC0": "stone"
+    }
+  },
+  {
+    "source": "Models/Props/valdren_fountain_lod1.usdz",
+    "target": "Models/Stylized025/Props/valdren_fountain_lod1.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "EtherCrystalGlow": "crystal",
+      "FountainWaterPBR": "water",
+      "LightStoneCC0": "stone"
+    }
+  },
+  {
+    "source": "Models/Props/valdren_market_stall_burgundy.usdz",
+    "target": "Models/Stylized025/Props/valdren_market_stall_burgundy.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "AgedWoodCC0": "wood",
+      "AwningBurgundyPBR": "cloth",
+      "EtherCrystalGlow": "crystal",
+      "ValdrenAgedGold": "gold"
+    }
+  },
+  {
+    "source": "Models/Props/valdren_market_stall_burgundy_lod1.usdz",
+    "target": "Models/Stylized025/Props/valdren_market_stall_burgundy_lod1.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "AgedWoodCC0": "wood",
+      "AwningBurgundyPBR": "cloth",
+      "EtherCrystalGlow": "crystal",
+      "ValdrenAgedGold": "gold"
+    }
+  },
+  {
+    "source": "Models/Props/valdren_market_stall_ivory.usdz",
+    "target": "Models/Stylized025/Props/valdren_market_stall_ivory.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "AgedWoodCC0": "wood",
+      "AwningIvoryPBR": "cloth",
+      "EtherCrystalGlow": "crystal",
+      "ValdrenAgedGold": "gold"
+    }
+  },
+  {
+    "source": "Models/Props/valdren_market_stall_ivory_lod1.usdz",
+    "target": "Models/Stylized025/Props/valdren_market_stall_ivory_lod1.usdz",
+    "mesh_count": 1,
+    "palette": {
+      "AgedWoodCC0": "wood",
+      "AwningIvoryPBR": "cloth",
+      "EtherCrystalGlow": "crystal",
+      "ValdrenAgedGold": "gold"
+    }
+  }
+]

@@ -3,8 +3,8 @@ import XCTest
 @testable import AetheryonAnimation
 
 final class CharacterAnimationTests: XCTestCase {
-    func testAllTwelveGuardianAnimationStatesExist() {
-        XCTAssertEqual(CharacterAnimationState.allCases.count, 12)
+    func testAllThirteenGuardianAnimationStatesExist() {
+        XCTAssertEqual(CharacterAnimationState.allCases.count, 13)
     }
 
     func testIdleWalkRunTransitionsAndZeroFootSlidingStrideSync() {
@@ -64,5 +64,14 @@ final class CharacterAnimationTests: XCTestCase {
         let encoded = try JSONEncoder().encode(profile)
         let decoded = try JSONDecoder().decode(CharacterCustomizationProfile.self, from: encoded)
         XCTAssertEqual(decoded, profile)
+    }
+    func testJumpClipReturnsToLocomotion() {
+        var controller = CharacterAnimationController()
+        controller.trigger(.jump)
+        XCTAssertEqual(controller.currentState, .jump)
+        for _ in 0..<25 {
+            _ = controller.update(horizontalSpeed: 1.75, isRunning: false, angularVelocityRadiansPerSec: 0.0, deltaTime: 0.04)
+        }
+        XCTAssertEqual(controller.currentState, .walk)
     }
 }

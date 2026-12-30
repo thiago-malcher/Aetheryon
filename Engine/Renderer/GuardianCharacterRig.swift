@@ -20,7 +20,17 @@ public final class GuardianCharacterRig {
     public let blockWardEffect: ModelEntity
     public let interactPulseRing: ModelEntity
 
-    private var skeletalClips: [CharacterAnimationState: AnimationResource] = [:]
+    private var skeletalClips: [CharacterAnimationState: (model: Entity, target: Entity, resource: AnimationResource)] = [:]
+    private var visibleModel: Entity?
+    private var previousStateElapsed: Double = 0
+
+    private static func animationTarget(in entity: Entity) -> (Entity, AnimationResource)? {
+        if let clip = entity.availableAnimations.first { return (entity, clip) }
+        for child in entity.children {
+            if let found = animationTarget(in: child) { return found }
+        }
+        return nil
+    }
     private var activeClipKey: CharacterAnimationState? = nil
 
     public init(at spawn: Vec2, assetManager: AetheryonAssetManager) {
@@ -34,36 +44,35 @@ public final class GuardianCharacterRig {
         bodyMotionPivot = Entity()
         facingPivot.addChild(bodyMotionPivot)
 
-        // Carrega Guardião MPFB2 com anatomia humana real, esqueleto game_engine (53 ossos) e armas 3D CC0
-        if let loaded = assetManager.instantiateModel(relativePath: "Models/Characters/guardian_mpfb2_idle.usdz")
-            ?? assetManager.instantiateModel(relativePath: "Models/Characters/guardian_skinned_idle.usdz") {
-            skinnedHeroEntity = loaded
-            if let idleClip = loaded.availableAnimations.first {
-                skeletalClips[.idle] = idleClip
-            }
-        } else {
-            skinnedHeroEntity = Entity()
-        }
+        // Cada USDZ contém o próprio esqueleto, malha, materiais e clipe.
+        // Não reaproveitar AnimationResource de uma hierarquia em outra.
+        skinnedHeroEntity = Entity()
         bodyMotionPivot.addChild(skinnedHeroEntity)
-
-        // Carrega clipes esqueléticos adicionais leves (.usdz sem texturas duplicadas)
-        let clipFiles: [(CharacterAnimationState, String)] = [
-            (.walk, "Models/Characters/guardian_mpfb2_walk.usdz"),
-            (.run, "Models/Characters/guardian_mpfb2_run.usdz"),
-            (.attackDemo, "Models/Characters/guardian_mpfb2_attack.usdz"),
-            (.blockDemo, "Models/Characters/guardian_mpfb2_block.usdz")
-        ]
-        for (state, relPath) in clipFiles {
-            if let clipEntity = assetManager.instantiateModel(relativePath: relPath),
-               let anim = clipEntity.availableAnimations.first {
-                skeletalClips[state] = anim
+        for (state, name) in Self.clipFiles {
+            let path = "Models/Characters/guardian_032b_\(name).usdz"
+            let url = assetManager.assetsRootURL.appendingPathComponent(path)
+            guard let model = assetManager.takePreparedAnimation(relativePath: path) ?? (try? Entity.load(contentsOf: url)) else {
+                print("AETH_ANIM_MISSING: \(name)")
+                continue
             }
+            guard let (target, resource) = Self.animationTarget(in: model) else {
+                print("AETH_ANIM_NO_RESOURCE: \(name)")
+                continue
+            }
+            model.isEnabled = false
+            skinnedHeroEntity.addChild(model)
+            skeletalClips[state] = (model, target, resource)
+            print("AETH_ANIM_READY: \(name) target=\(target.name)")
         }
-
-        // Inicia em Repouso esquelético suave
-        if let idleAnim = skeletalClips[.idle] {
-            skinnedHeroEntity.playAnimation(idleAnim.repeat(), transitionDuration: 0.12)
+        if let idle = skeletalClips[.idle] {
+            idle.model.isEnabled = true
+            visibleModel = idle.model
+            idle.target.playAnimation(idle.resource.repeat(), transitionDuration: 0)
             activeClipKey = .idle
+        } else if let fallback = assetManager.instantiateModel(relativePath: "Models/Characters/guardian_mpfb2_idle.usdz") {
+            skinnedHeroEntity.addChild(fallback)
+            visibleModel = fallback
+            print("AETH_ANIM_FALLBACK: modelo antigo; clipe idle inválido")
         }
 
         // Sombra de contato realista sob as botas do Guardião (grounding visual)
@@ -71,7 +80,7 @@ public final class GuardianCharacterRig {
         shadowMat.baseColor = .init(tint: NSColor(red: 0.02, green: 0.03, blue: 0.04, alpha: 1))
         shadowMat.roughness = .init(floatLiteral: 1.0)
         shadowMat.metallic = .init(floatLiteral: 0.0)
-        shadowMat.blending = .transparent(opacity: .init(floatLiteral: 0.42))
+        shadowMat.blending = .transparent(opacity: .init(floatLiteral: 0.21))
         if #available(macOS 15.0, *) {
             contactShadowDisc = ModelEntity(mesh: .generateCylinder(height: 0.008, radius: 0.44), materials: [shadowMat])
         } else {
@@ -138,34 +147,73 @@ public final class GuardianCharacterRig {
         root.addChild(interactPulseRing)
     }
 
+    private static let clipFiles: [(CharacterAnimationState, String)] = [
+            (.idle, "idle"), (.walk, "walk"), (.run, "run"),
+            (.attackDemo, "attack"), (.blockDemo, "block"), (.jump, "jump"),
+            (.dodgeDemo, "dodge"), (.hitReact, "hit"), (.interact, "interact")
+        ]
+
+    private var changingShield = false
+    private var buckler = false
+
+    /// O importador consolida partes skinned. Trocar todo o conjunto de forma
+    /// atômica evita misturar esqueletos ou perder o equipamento entre poses.
+    @discardableResult
+    public func switchShield(using assets: AetheryonAssetManager) async -> Bool {
+        guard !changingShield else { return false }
+        changingShield = true
+        defer { changingShield = false }
+        let prefix = buckler ? "guardian_032b" : "buckler_032b"
+        var next = skeletalClips
+        for (state, name) in Self.clipFiles {
+            let path = "Models/Characters/\(prefix)_\(name).usdz"
+            guard let model = await assets.loadPreparedEntity(path),
+                  let (target, resource) = Self.animationTarget(in: model),
+                  !Task.isCancelled else { return false }
+            model.isEnabled = false
+            next[state] = (model, target, resource)
+        }
+        visibleModel?.stopAllAnimations(recursive: true)
+        visibleModel?.removeFromParent()
+        for clip in skeletalClips.values { clip.model.removeFromParent() }
+        skeletalClips = next
+        for clip in next.values { skinnedHeroEntity.addChild(clip.model) }
+        visibleModel = nil
+        activeClipKey = nil
+        buckler.toggle()
+        print("SHIELD_READY", prefix, next.count)
+        return true
+    }
+
     /// Atualiza posição, orientação, transição de clipes esqueléticos reais e efeitos de demonstração.
     public func apply(
         state: CharacterAnimationState,
         pose: GuardianSkeletonPose,
         position: Vec2,
         facingRadians: Double,
-        elapsedTime: Float
+        elapsedTime: Float,
+        stateElapsed: Double,
+        elevationY: Double = 0
     ) {
         root.position = [Float(position.x), 0, Float(position.z)]
         facingPivot.orientation = simd_quatf(angle: Float(facingRadians), axis: [0, 1, 0])
 
-        // Seleção e crossfade suave do clipe esquelético real no RealityKit
-        let desiredClipKey: CharacterAnimationState
-        switch state {
-        case .walk: desiredClipKey = .walk
-        case .run: desiredClipKey = .run
-        case .attackDemo: desiredClipKey = .attackDemo
-        case .blockDemo: desiredClipKey = .blockDemo
-        default: desiredClipKey = .idle
-        }
-
-        if desiredClipKey != activeClipKey, let anim = skeletalClips[desiredClipKey] {
+        let desiredClipKey = skeletalClips[state] != nil ? state : .idle
+        let restarted = state.isOneShot && stateElapsed + 0.001 < previousStateElapsed
+        previousStateElapsed = stateElapsed
+        if (desiredClipKey != activeClipKey || restarted),
+           let clip = skeletalClips[desiredClipKey] {
+            visibleModel?.stopAllAnimations(recursive: true)
+            visibleModel?.isEnabled = false
+            clip.model.isEnabled = true
+            visibleModel = clip.model
             activeClipKey = desiredClipKey
             if desiredClipKey.isOneShot {
-                skinnedHeroEntity.playAnimation(anim, transitionDuration: 0.10)
+                clip.target.playAnimation(clip.resource, transitionDuration: 0)
             } else {
-                skinnedHeroEntity.playAnimation(anim.repeat(), transitionDuration: 0.16)
+                clip.target.playAnimation(clip.resource.repeat(), transitionDuration: 0)
             }
+            print("AETH_ANIM_PLAY: \(desiredClipKey.rawValue)")
         }
 
         // Camada sutil de movimento corporal para estados adicionais (Esquiva, Morte, Levantar, Dano, Interação)
@@ -175,15 +223,15 @@ public final class GuardianCharacterRig {
             bodyMotionPivot.orientation =
                 simd_quatf(angle: Float(pose.pelvisRoll), axis: [0, 0, 1]) *
                 simd_quatf(angle: Float(pose.pelvisPitch), axis: [1, 0, 0])
-        case .dodgeDemo:
+        case .dodgeDemo where skeletalClips[.dodgeDemo] == nil:
             bodyMotionPivot.position = [0, Float(pose.pelvisOffsetY * 0.5), 0]
             bodyMotionPivot.orientation =
                 simd_quatf(angle: Float(pose.pelvisRoll * 0.7), axis: [0, 0, 1]) *
                 simd_quatf(angle: Float(pose.spinePitch * 0.5), axis: [1, 0, 0])
-        case .hitReact:
+        case .hitReact where skeletalClips[.hitReact] == nil:
             bodyMotionPivot.position = .zero
             bodyMotionPivot.orientation = simd_quatf(angle: Float(pose.spinePitch * 0.45), axis: [1, 0, 0])
-        case .interact:
+        case .interact where skeletalClips[.interact] == nil:
             bodyMotionPivot.position = .zero
             bodyMotionPivot.orientation = simd_quatf(angle: Float(pose.spinePitch * 0.55), axis: [1, 0, 0])
         default:
@@ -191,7 +239,10 @@ public final class GuardianCharacterRig {
             bodyMotionPivot.orientation = .init()
         }
 
-        swingArcEffect.isEnabled = pose.weaponSwingIntensity > 0.14
+        bodyMotionPivot.position.y += Float(elevationY)
+        // Contato e anel ficam no chão; apenas o corpo acompanha a parábola.
+        contactShadowDisc.scale = SIMD3<Float>(repeating: 1.0 + Float(elevationY) * 0.20)
+        swingArcEffect.isEnabled = pose.weaponSwingIntensity > 0.14 && state != .jump
         if swingArcEffect.isEnabled {
             let s = Float(0.75 + pose.weaponSwingIntensity * 0.40)
             swingArcEffect.scale = [s, 1.0, s]

@@ -54,6 +54,8 @@ public struct DirectionalInput: Sendable, Equatable, Hashable {
 /// Estado simulado do personagem jogável no plano 3D.
 public struct CharacterState: Sendable, Equatable {
     public var position: Vec2
+    public var verticalVelocity: Double = 0
+    public var isGrounded: Bool { elevationY <= 0 && verticalVelocity <= 0 }
     public var elevationY: Double
     public var facingRadians: Double
     public var angularVelocityRadiansPerSec: Double
@@ -204,9 +206,13 @@ public struct CollisionWorld: Sendable, Equatable {
 /// Controlador puro de movimentação e simulação por passo fixo/variável.
 public struct CharacterMovementSimulator: Sendable {
     public let maxDeltaTime: Double
+    public let acceleration: Double
+    public let braking: Double
 
-    public init(maxDeltaTime: Double = 0.05) {
+    public init(maxDeltaTime: Double = 0.05, acceleration: Double = .infinity, braking: Double = .infinity) {
         self.maxDeltaTime = maxDeltaTime
+        self.acceleration = acceleration
+        self.braking = braking
     }
 
     public func step(
@@ -215,15 +221,31 @@ public struct CharacterMovementSimulator: Sendable {
         isRunning: Bool = false,
         cameraYawRadians: Double,
         collisionWorld: CollisionWorld,
-        deltaTime: Double
+        deltaTime: Double,
+        jumpRequested: Bool = false
     ) {
         let clampedDT = min(max(deltaTime, 0.0), maxDeltaTime)
         guard clampedDT > 0 else { return }
 
         let dir = input.worldDirection(cameraYawRadians: cameraYawRadians)
         let activeSpeed = isRunning ? (state.moveSpeed * state.runSpeedMultiplier) : state.moveSpeed
-        if dir.lengthSquared > 1e-9 {
-            let desiredDisplacement = dir * (activeSpeed * clampedDT)
+        if jumpRequested && state.isGrounded {
+            state.verticalVelocity = 4.2
+        }
+        if state.verticalVelocity != 0 || state.elevationY > 0 {
+            state.elevationY += state.verticalVelocity * clampedDT - 6.0 * clampedDT * clampedDT
+            state.verticalVelocity -= 12.0 * clampedDT
+            if state.elevationY <= 0 {
+                state.elevationY = 0
+                state.verticalVelocity = 0
+            }
+        }
+        let desiredVelocity = dir * activeSpeed
+        let limit = (dir.lengthSquared > 1e-9 ? acceleration : braking) * clampedDT
+        let deltaVelocity = desiredVelocity - state.velocity
+        let nextVelocity = deltaVelocity.length <= limit ? desiredVelocity : state.velocity + deltaVelocity.normalized * limit
+        if nextVelocity.lengthSquared > 1e-9 {
+            let desiredDisplacement = nextVelocity * clampedDT
             let newPosition = collisionWorld.resolveMovement(
                 from: state.position,
                 displacement: desiredDisplacement,
@@ -236,7 +258,8 @@ public struct CharacterMovementSimulator: Sendable {
             state.isRunning = state.isMoving && isRunning
 
             // Rotação suave do personagem em direção ao movimento (evita giros instantâneos rígidos)
-            let targetFacing = atan2(dir.x, dir.z)
+            let movementDirection = dir.lengthSquared > 1e-9 ? dir : nextVelocity.normalized
+            let targetFacing = atan2(movementDirection.x, movementDirection.z)
             var angleDiff = targetFacing - state.facingRadians
             while angleDiff > .pi { angleDiff -= 2.0 * .pi }
             while angleDiff < -.pi { angleDiff += 2.0 * .pi }

@@ -35,6 +35,10 @@ final class AetheryonAppState: ObservableObject {
     @Published var activeJourney: LocalJourneySave = LocalJourneySave()
     @Published private(set) var hasValidSave: Bool = false
     @Published var statusToastMessage: String? = nil
+    @Published private(set) var loadingProgress: Double? = nil
+    @Published private(set) var loadingMessage = "Preparando Valdren..."
+    private var entryStartedAt: TimeInterval?
+    private var sceneStartedAt: TimeInterval?
 
     let valdrenZone: WorldZoneDefinition = ValdrenCourtyardBuilder.build()
     let gpuInfo: MetalGPUInfo = MetalGPUInfo.detect()
@@ -88,6 +92,7 @@ final class AetheryonAppState: ObservableObject {
     }
 
     func startNewLocalGame() {
+        guard loadingProgress == nil else { return }
         activeJourney = LocalJourneySave(
             zoneId: valdrenZone.id,
             position: valdrenZone.spawnPoint,
@@ -96,12 +101,11 @@ final class AetheryonAppState: ObservableObject {
         )
         activeModal = .none
         isPaused = false
-        withAnimation(.easeInOut(duration: 0.35)) {
-            screen = .localGameplay
-        }
+        beginJourneyLoading()
     }
 
     func continueSavedJourney() {
+        guard loadingProgress == nil else { return }
         guard hasValidSave, let saved = Self.loadSave(from: saveFileURL) else {
             startNewLocalGame()
             return
@@ -110,9 +114,48 @@ final class AetheryonAppState: ObservableObject {
         rendererSettings.timeOfDay = saved.timeOfDay
         activeModal = .none
         isPaused = false
-        withAnimation(.easeInOut(duration: 0.35)) {
-            screen = .localGameplay
+        beginJourneyLoading()
+    }
+
+    private func beginJourneyLoading() {
+        guard loadingProgress == nil else { return }
+        entryStartedAt = ProcessInfo.processInfo.systemUptime
+        loadingMessage = "Preparando Valdren..."
+        loadingProgress = 0
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            // Permite ao SwiftUI exibir a tela de carregamento antes de preparar recursos.
+            try? await Task.sleep(nanoseconds: 100_000_000)
+            await AetheryonAssetManager.shared.prepareJourney(
+                zone: self.valdrenZone, position: self.activeJourney.position, settings: self.rendererSettings
+            ) { done, total in
+                self.loadingMessage = "Carregando recursos: \(done)/\(total)"
+                self.loadingProgress = total > 0 ? 0.9 * Double(done) / Double(total) : 0.9
+            }
+            self.loadingMessage = "Montando o mundo..."
+            self.loadingProgress = 0.9
+            let sceneStart = ProcessInfo.processInfo.systemUptime
+            self.sceneStartedAt = sceneStart
+            if let entry = self.entryStartedAt {
+                print("AETH_ENTRY_PRELOAD_MS: \(Int((sceneStart - entry)*1000))")
+            }
+            // Mantém a cobertura até o viewport emitir telemetria real.
+            try? await Task.sleep(nanoseconds: 40_000_000)
+            self.screen = .localGameplay
         }
+    }
+
+    func receiveGameplayTelemetry(_ value: SceneTelemetry) {
+        telemetry = value
+        guard loadingProgress != nil, screen == .localGameplay else { return }
+        let now = ProcessInfo.processInfo.systemUptime
+        if let start = entryStartedAt, let sceneStart = sceneStartedAt {
+            print("AETH_ENTRY_READY: total_ms=\(Int((now-start)*1000)) scene_ms=\(Int((now-sceneStart)*1000)) fps=\(value.fps)")
+            fflush(stdout)
+        }
+        entryStartedAt = nil
+        sceneStartedAt = nil
+        withAnimation(.easeOut(duration: 0.25)) { loadingProgress = nil }
     }
 
     func saveCurrentJourney(position: Vec2, facingRadians: Double) {

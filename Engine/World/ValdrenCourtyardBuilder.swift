@@ -48,7 +48,7 @@ public enum ValdrenCourtyardBuilder {
                     occludesPlayer: occludesPlayer,
                     isDetailProp: isDetailProp,
                     swaysInWind: swaysInWind,
-                    isProvisionalPrototype: false
+                    isProvisionalPrototype: path.hasPrefix("Models/Art032/") || id == "valdren_tavern_ne"
                 )
             )
             if let cSize = colliderSize {
@@ -62,6 +62,36 @@ public enum ValdrenCourtyardBuilder {
         }
 
         // ------------------------------------------------------------------
+        // Clareira da Guarda • modelos provisórios das fases 030 e 031.
+        addBlenderModel(id: "training_dummy", name: "Espantalho da Guarda",
+                        path: "Models/Art032/q_Dummy.usdz", center: BridgeTraining.target,
+                        rotationY: -0.45, colliderSize: Vec2(x: 0.85, z: 0.75))
+        addBlenderModel(id: "watch_oak", name: "Carvalho da margem",
+                        path: "Models/Art032/oak.usdz", center: Vec2(x: 9.35, z: -4.85),
+                        colliderSize: Vec2(x: 0.85, z: 0.85), occludesPlayer: true)
+        for (i, bed) in [Vec2(x: 3.6, z: -4.25), Vec2(x: 6.8, z: -4.45),
+                         Vec2(x: 9.15, z: -3.75), Vec2(x: 9.2, z: 3.7)].enumerated() {
+            // Relevo decorativo provisório 032B fora da faixa de treino.
+            if i == 0 || i == 1 {
+                addBlenderModel(id: "bank032b_\(i)", name: "Juncos do carvalho",
+                                path: "Models/Art032/bank032b.usdz",
+                                center: Vec2(x: bed.x + (i == 0 ? -0.28 : 0.36), z: bed.z + 0.26),
+                                rotationY: Double(i), isDetailProp: true)
+            }
+            let side = bed.z < 0 ? 1.0 : -1.0
+            addBlenderModel(id: "watch_bush_\(i)", name: "Moita florida",
+                            path: "Models/Art032/q_Bush_Common_Flowers.usdz", center: bed,
+                            rotationY: Double(i), swaysInWind: true)
+            for j in 0...1 {
+                let scale = 0.85 + Double(j) * 0.35
+                addBlenderModel(id: "watch_bloom_\(i)_\(j)", name: "Flores da margem",
+                                path: "Models/Art032/q_Flower_4_Group.usdz",
+                                center: Vec2(x: bed.x - 0.54 + Double(j)*0.65, z: bed.z + side*0.58),
+                                scale: Vec3(x: scale, y: scale, z: scale),
+                                rotationY: Double(i+j), isDetailProp: true, swaysInWind: true)
+            }
+        }
+
         // 1. PORTÃO MONUMENTAL, MURALHAS, TORRE DEFENSIVA E ESTÁTUAS (-Z)
         // ------------------------------------------------------------------
         addBlenderModel(
@@ -119,7 +149,7 @@ public enum ValdrenCourtyardBuilder {
                 name: "Estandarte Oficial de Valdren",
                 path: "Models/Props/valdren_banner.usdz",
                 center: pos,
-                occludesPlayer: idx == 2,
+                occludesPlayer: false,
                 swaysInWind: true
             )
         }
@@ -158,13 +188,13 @@ public enum ValdrenCourtyardBuilder {
             colliderSize: Vec2(x: 6.2, z: 5.0),
             occludesPlayer: true
         )
-        // Lanterna 3D real CC0 no alpendre da Taverna + balde de carvalho CC0
+        // Lanterna provisória 032B no alpendre e balde de carvalho CC0
         addBlenderModel(
-            id: "tavern_porch_lantern_cc0",
+            id: "tavern_porch_pavio032b",
             name: "Lanterna Medieval da Taverna",
-            path: "Models/Props/cc0_wooden_lantern.usdz",
+            path: "Models/Art032/pavio032b.usdz",
             center: Vec2(x: 5.2, z: -4.25),
-            baseY: 0.92,
+            baseY: 0,
             isDetailProp: true
         )
         addBlenderModel(
@@ -178,7 +208,7 @@ public enum ValdrenCourtyardBuilder {
             WorldPointLightDescriptor(
                 id: "light_tavern_porch",
                 kind: .windowWarm,
-                position: Vec3(x: 6.5, y: 2.5, z: -4.4),
+                position: Vec3(x: 5.2, y: 1.62, z: -4.1),
                 intensity: 850,
                 attenuationRadius: 9.0
             )
@@ -380,8 +410,8 @@ public enum ValdrenCourtyardBuilder {
             addBlenderModel(
                 id: "ether_lantern_\(idx)",
                 name: "Lanterna de Cristal de Éter",
-                path: "Models/Props/valdren_ether_lantern.usdz",
-                lod1Path: "Models/Props/valdren_ether_lantern_lod1.usdz",
+                path: idx == 0 ? "Models/Art032/gota032b.usdz" : "Models/Props/valdren_ether_lantern.usdz",
+                lod1Path: idx == 0 ? nil : "Models/Props/valdren_ether_lantern_lod1.usdz",
                 center: pos,
                 colliderSize: hasCol ? Vec2(x: 0.95, z: 0.95) : nil
             )

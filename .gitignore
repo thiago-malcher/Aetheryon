@@ -4,6 +4,7 @@
 DerivedData/
 build/
 *.xcuserdata
+xcuserdata/
 *.xcscmblueprint
 *.xccheckout
 *.moved-aside
@@ -21,3 +22,46 @@ __pycache__/
 Assets/Models/CC0/*/*.bin
 Assets/Models/CC0/*/*.gltf
 Assets/Models/CC0/*/textures/
+
+# Aetheryon - Local caches
+**/cache/
+**/.godot/
+**/DerivedData/
+**/__pycache__/
+*.blend1
+*.blend2
+*.tmp
+
+# Credentials
+.env
+.env.*
+*.pem
+*.key
+*.p12
+
+# Third-party assets pending license review
+/Fase031/library/
+/Fase031/cache/
+
+# Local development and generated files
+**/.godot/
+**/cache/
+**/.venv/
+**/node_modules/
+*.zip
+*.blend1
+*.blend2
+*.pyc
+*.tmp
+*.log
+.aider*
+
+# Laboratórios experimentais e estudos pesados mantidos apenas localmente
+/Fase029/
+/Fase030/
+/Fase031/
+/Fase033/
+/Assets/Models/Art032C/
+/Documentation/Captures/F032/
+/Documentation/Captures/F032B/
+/Documentation/Captures/F032C/

@@ -7,6 +7,7 @@ import AetheryonWorld
 /// Instância de prop gerenciada com suporte a LOD0/LOD1, culling e vento ambiental.
 @MainActor
 public final class ManagedSceneProp {
+    public let boundingRadius: Double
     public let container: Entity
     public let lod0Entity: Entity
     public var lod1Entity: Entity?
@@ -16,6 +17,7 @@ public final class ManagedSceneProp {
     public let isDetailProp: Bool
     public let swaysInWind: Bool
     public let windPhase: Float
+    var requestedLOD = false
     public var usingLOD1: Bool = false
 
     init(
@@ -29,6 +31,8 @@ public final class ManagedSceneProp {
         swaysInWind: Bool,
         windPhase: Float
     ) {
+        let box = container.visualBounds(relativeTo: container.parent)
+        boundingRadius = Double(simd_length(box.extents) * 0.5 + simd_distance(box.center, container.position))
         self.container = container
         self.lod0Entity = lod0Entity
         self.lod1Entity = lod1Entity
@@ -108,9 +112,24 @@ public enum ValdrenSceneBuilder {
             }
 
             let lod0: Entity
-            if let relPath = prop.modelRelativePath,
-               let loaded = assetManager.instantiateModel(relativePath: relPath) {
+            let originalPath = prop.id == "valdren_tavern_ne"
+                ? "Models/Buildings/tavern032b.usdz" : prop.modelRelativePath
+            let originalLOD = prop.id == "valdren_tavern_ne"
+                ? "Models/Buildings/tavern032b_lod1.usdz" : prop.lod1ModelRelativePath
+            // Fase 026: malhas novas onde disponíveis; manter os materiais originais do restante.
+            // A repaletização 025 apagava brasões, mapas de cor e detalhes de vegetação.
+            var selectedLOD1 = originalLOD
+            if let path = originalPath, let modelName = art026Name(path),
+               let rebuilt = assetManager.instantiateModel(relativePath: "Models/Art026/\(modelName).usdz") {
+                lod0 = rebuilt
+                selectedLOD1 = "Models/Art026/\(modelName)_lod1.usdz"
+            } else if let path = originalPath,
+                      let loaded = assetManager.instantiateModel(relativePath: path) {
                 lod0 = loaded
+            } else if let path = prop.modelRelativePath,
+                      let loaded = assetManager.instantiateModel(relativePath: path) {
+                lod0 = loaded
+                selectedLOD1 = prop.lod1ModelRelativePath
             } else {
                 let fallbackMat = assetManager.material(for: prop.material)
                 lod0 = ModelEntity(mesh: .generateBox(width: 1, height: 1, depth: 1), materials: [fallbackMat])
@@ -124,7 +143,7 @@ public enum ValdrenSceneBuilder {
                     container: container,
                     lod0Entity: lod0,
                     lod1Entity: nil,
-                    lod1ModelRelativePath: prop.lod1ModelRelativePath,
+                    lod1ModelRelativePath: selectedLOD1,
                     position: prop.position.xz,
                     baseRotationY: Float(prop.rotationYRadians),
                     isDetailProp: prop.isDetailProp,
@@ -243,13 +262,13 @@ public enum ValdrenSceneBuilder {
             // luar prateado frontal iluminando rosto/armadura/fachadas + HDRI azul-crepúsculo equilibrado + lanterna do herói.
             sunX = -14.0; sunY = 17.0; sunZ = 22.0
             sunColor = NSColor(red: 0.58, green: 0.76, blue: 1.0, alpha: 1.0)
-            sunIntensity = 1750
+            sunIntensity = 2180
             fillColor = NSColor(red: 0.22, green: 0.34, blue: 0.54, alpha: 1.0)
-            fillIntensity = 280
+            fillIntensity = 380
             fogBackdrop = NSColor(red: 0.04, green: 0.08, blue: 0.16, alpha: 1.0)
             localLightMultiplier = 3.8
             built.guardianRig.nightLanternLight.light.intensity = 2200
-            arView?.environment.lighting.intensityExponent = -0.82
+            arView?.environment.lighting.intensityExponent = -0.55
         } else if isWarm {
             sunX = -28.0; sunY = 11.5; sunZ = 12.0
             sunColor = NSColor(red: 1.0, green: 0.65, blue: 0.34, alpha: 1.0)
@@ -262,15 +281,15 @@ public enum ValdrenSceneBuilder {
             arView?.environment.lighting.intensityExponent = -1.05
         } else {
             // Iluminação diurna cinematográfica de fim de tarde (chave solar quente baixa + sombras frias profundas — elimina aspecto plano!)
-            sunX = -30.0; sunY = 12.5; sunZ = 16.0
+            sunX = -30.0; sunY = 23.5; sunZ = 16.0
             sunColor = NSColor(red: 1.0, green: 0.90, blue: 0.74, alpha: 1.0)
-            sunIntensity = 4650
-            fillColor = NSColor(red: 0.42, green: 0.58, blue: 0.80, alpha: 1.0)
-            fillIntensity = 58
+            sunIntensity = 3900
+            fillColor = NSColor(red: 0.68, green: 0.79, blue: 0.95, alpha: 1.0)
+            fillIntensity = 135
             fogBackdrop = NSColor(red: 0.18, green: 0.27, blue: 0.38, alpha: 1.0)
             localLightMultiplier = 0.85
             built.guardianRig.nightLanternLight.light.intensity = 0
-            arView?.environment.lighting.intensityExponent = -1.12
+            arView?.environment.lighting.intensityExponent = -1.0
         }
 
         for item in built.animatedLights {
@@ -281,8 +300,9 @@ public enum ValdrenSceneBuilder {
         built.sunLight.light.intensity = sunIntensity
         built.sunLight.look(at: [0, 0, 0], from: [sunX, sunY, sunZ], relativeTo: nil)
 
-        if shadowQuality == .off {
+        if shadowQuality == .off || CommandLine.arguments.contains("--no-shadows") {
             built.sunLight.shadow = nil
+            built.sunLight.components.remove(DirectionalLightComponent.Shadow.self)
         } else {
             built.sunLight.shadow = DirectionalLightComponent.Shadow(
                 maximumDistance: shadowQuality.maxShadowDistance,
@@ -327,55 +347,77 @@ public enum ValdrenSceneBuilder {
 
     // MARK: - Terreno Orgânico Contínuo CC0 (Sem Tabuleiro), Mosaico Integrado e Rio de Éter
 
+    private static func art026Name(_ path: String) -> String? {
+        switch path {
+        case "Models/Buildings/valdren_timber_house.usdz": return "valdren_026_house"
+        case "Models/Buildings/valdren_smithy.usdz": return "valdren_026_smithy"
+        case "Models/Props/valdren_market_stall_ivory.usdz": return "valdren_026_market_teal"
+        case "Models/Props/valdren_market_stall_burgundy.usdz": return "valdren_026_market_red"
+        case "Models/Props/valdren_fountain.usdz": return "valdren_026_fountain"
+        case "Models/Props/valdren_ether_lantern.usdz": return "valdren_026_lantern"
+        case "Models/Environment/valdren_gatehouse.usdz": return "valdren_026_gatehouse"
+        case "Models/Environment/valdren_stone_bridge.usdz": return "valdren_026_bridge"
+        default: return nil
+        }
+    }
+
     private static func buildTerrainAndRiver(into root: AnchorEntity, assetManager: AetheryonAssetManager) -> Entity {
-        // 1. Terreno contínuo esculpido no Blender com paralelepípedos irregulares CC0, terra/musgo e mosaico desgastado
-        if let organicGround = assetManager.instantiateModel(relativePath: "Models/Environment/valdren_ground.usdz") {
-            organicGround.name = "ValdrenOrganicGround"
-            root.addChild(organicGround)
+        if let ground = assetManager.instantiateModel(relativePath: "Models/Environment/valdren_ground.usdz") {
+            root.addChild(ground)
         } else {
-            let fallback = ModelEntity(mesh: .generateBox(width: 27.0, height: 1.8, depth: 28.5), materials: [assetManager.material(for: .cobblestonePlaza, uvScale: [6, 6])])
+            let fallback = ModelEntity(mesh: .generateBox(width: 27, height: 1.8, depth: 28.5), materials: [assetManager.material(for: .cobblestonePlaza)])
             fallback.position = [-3.2, -0.92, 0]
             root.addChild(fallback)
         }
-
-        // Parapeitos de pedra chanfrados na margem leste do pátio (pedra CC0 desgastada)
-        let trimMat = assetManager.pbrMaterial(
-            textureSet: "castle_stone_cc0",
-            fallbackTint: NSColor(red: 0.45, green: 0.45, blue: 0.44, alpha: 1),
-            roughnessScalar: 0.84,
-            uvScale: [1, 5]
-        )
-        let parapetN = ModelEntity(mesh: .generateBox(width: 0.95, height: 1.15, depth: 10.6, cornerRadius: 0.04), materials: [trimMat])
-        parapetN.position = [9.5, 0.56, -7.7]
-        root.addChild(parapetN)
-        let parapetS = ModelEntity(mesh: .generateBox(width: 0.95, height: 1.15, depth: 10.6, cornerRadius: 0.04), materials: [trimMat])
-        parapetS.position = [9.5, 0.56, 7.7]
-        root.addChild(parapetS)
-
-        // Margem leste musgosa
-        let mossyMat = assetManager.pbrMaterial(
-            textureSet: "dirt_moss_cc0",
-            fallbackTint: NSColor(red: 0.22, green: 0.26, blue: 0.22, alpha: 1),
-            roughnessScalar: 0.90,
-            uvScale: [4, 6]
-        )
-        let eastBank = ModelEntity(mesh: .generateBox(width: 9.0, height: 1.8, depth: 30.0), materials: [mossyMat])
-        eastBank.position = [24.2, -0.90, 0]
-        root.addChild(eastBank)
-
-        // Rio natural em camadas (leito rochoso esculpido + profundidade + água translúcida + espuma nas margens)
-        if let naturalRiver = assetManager.instantiateModel(relativePath: "Models/Environment/valdren_natural_river.usdz") {
-            naturalRiver.name = "ValdrenNaturalRiver"
-            naturalRiver.position = [15.4, -0.64, -1.0]
-            root.addChild(naturalRiver)
-            return naturalRiver
+        if let surround = assetManager.instantiateModel(relativePath: "Models/Stylized025/Environment/valdren_surround_025.usdz") {
+            root.addChild(surround)
         }
-
-        let waterMat = assetManager.material(for: .riverWater, uvScale: [3.2, 6.5])
-        let riverWater = ModelEntity(mesh: .generateBox(width: 14.8, height: 0.14, depth: 32.0), materials: [waterMat])
-        riverWater.position = [16.4, -1.42, -1.5]
-        root.addChild(riverWater)
-        return riverWater
+        let stone = assetManager.pbrMaterial(textureSet: "castle_stone_cc0", fallbackTint: NSColor(red: 0.52, green: 0.45, blue: 0.35, alpha: 1), roughnessScalar: 0.83, uvScale: [1, 5])
+        for z in [Float(-7.7), Float(7.7)] {
+            let wall = ModelEntity(mesh: .generateBox(width: 0.95, height: 1.02, depth: 10.6, cornerRadius: 0.06), materials: [stone])
+            wall.position = [9.5, 0.51, z]
+            root.addChild(wall)
+            let coping = ModelEntity(mesh: .generateBox(width: 1.10, height: 0.19, depth: 10.65, cornerRadius: 0.05), materials: [stone])
+            coping.position = [9.5, 1.04, z]
+            root.addChild(coping)
+        }
+        // Superfície opaca contínua. Nada de alpha que revela o vazio do canal.
+        var water = PhysicallyBasedMaterial()
+        water.baseColor = .init(tint: NSColor(red: 0.045, green: 0.37, blue: 0.39, alpha: 1))
+        water.roughness = .init(floatLiteral: 0.18)
+        water.metallic = .init(floatLiteral: 0.16)
+        if let normal = assetManager.texture(named: "natural_water_normal.png", semantic: .normal) {
+            water.normal = .init(texture: .init(normal))
+            water.textureCoordinateTransform = .init(scale: [1.7, 12])
+        }
+        // Ondulação de baixa frequência e corrente irregular sob o mapa de normais.
+        var mesh = MeshDescriptor(name: "Corrente de Valdren")
+        var points: [SIMD3<Float>] = []
+        var uv: [SIMD2<Float>] = []
+        var indices: [UInt32] = []
+        for row in 0...240 {
+            for col in 0...26 {
+                let x = Float(col) / 2 - 6.5
+                let z = Float(row) / 2 - 60
+                let h = 0.038 * sin(x * 1.2 + z * 1.7) + 0.024 * cos(z * 2.5 - x)
+                points.append([x, 0.06 + h, z])
+                uv.append([(x + sin(z * 0.72 + x * 0.43) * 0.61) / 13,
+                           (z + cos(x * 0.88 + z * 0.38) * 0.75) / 120])
+                if row < 240 && col < 26 {
+                    let i = UInt32(row * 27 + col)
+                    indices += [i, i+27, i+1, i+1, i+27, i+28]
+                }
+            }
+        }
+        mesh.positions = .init(points)
+        mesh.textureCoordinates = .init(uv)
+        mesh.primitives = .triangles(indices)
+        let river = (try? MeshResource.generate(from: [mesh])) ?? .generatePlane(width: 13, depth: 120)
+        let surface = ModelEntity(mesh: river, materials: [water])
+        surface.name = "ValdrenRiver025"
+        surface.position = [15.4, -1.42, 0]
+        root.addChild(surface)
+        return surface
     }
 
     // MARK: - Partículas Ambientais (Éter, Brasas, Fumaça de Chaminé/Forja e Névoa da Cachoeira)

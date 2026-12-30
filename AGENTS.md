@@ -15,3 +15,13 @@ Antes de iniciar qualquer sessão de trabalho em `/Volumes/Apps/Aetheryon`, cons
 - **Originalidade e Licenciamento:** Não copiar código, assets, mapas, histórias ou UI de outros jogos. Todo asset temporário deve ser claramente identificado em código, UI e `Documentation/ASSET_MANIFEST.md`.
 - **Integridade:** Preservar `Assets/Branding/*` e `Documentation/PROMPT_MESTRE.md` / `DIRETRIZ_3D.md`. Não alterar macOS, EFI, OpenCore, SIP ou arquivos fora de `/Volumes/Apps/Aetheryon`. Não instalar ferramentas globais sem autorização. Não publicar Git nem incluir credenciais.
 - **Honestidade Técnica:** Nunca anunciar funcionalidade planejada como pronta. Nunca declarar sucesso sem compilar, testar e apresentar evidências reais.
+
+## Memoria compartilhada entre agentes
+
+Consultar obrigatoriamente `Documentation/AI_HANDOFF.md`
+no inicio de cada sessao, alem dos documentos oficiais.
+
+Ao finalizar uma tarefa, registrar nesse arquivo os
+resultados comprovados, alteracoes, testes, pendencias
+e o proximo passo.
+

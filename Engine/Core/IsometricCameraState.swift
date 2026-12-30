@@ -38,6 +38,10 @@ public struct IsometricCameraState: Sendable, Equatable {
         zoomDistance = min(max(zoomDistance + delta, minZoomDistance), maxZoomDistance)
     }
 
+    public mutating func tilt(byRadians delta: Double) {
+        pitchRadians = min(max(pitchRadians + delta, 10 * .pi / 180), 65 * .pi / 180)
+    }
+
     /// Rotação orbital opcional da câmera em torno do eixo vertical Y.
     public mutating func rotateYaw(byRadians delta: Double) {
         yawRadians += delta
@@ -49,6 +53,7 @@ public struct IsometricCameraState: Sendable, Equatable {
     /// Restaura a orientação isométrica clássica padrão.
     public mutating func resetOrientation() {
         yawRadians = Self.defaultYawRadians
+        pitchRadians = Self.defaultPitchRadians
         zoomDistance = min(max(22.5, minZoomDistance), maxZoomDistance)
     }
 

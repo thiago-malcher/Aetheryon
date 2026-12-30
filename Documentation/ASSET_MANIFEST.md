@@ -44,3 +44,44 @@ Todos os modelos abaixo possuem arquivo-fonte editável em `Assets/Models/Blend/
 
 ### 5 Criaturas Originais Rigged (`Tools/Blender/generate_nature_and_creatures.py`)
 - `Creatures/` (com Armature e animações base de Repouso, Locomoção, Ataque e Morte): `lobo_cinzento_valdren`, `golem_de_eter`, `aranha_das_ruinas`, `saqueador_das_fronteiras`, `guardiao_corrompido`
+
+## Fase 032 — Clareira da Guarda, avaliação local
+
+Modelos provisórios em `Assets/Models/Art032`. O script `Tools/Blender/valdren032.py` importa GLB, ajusta altura e base e exporta USDZ Y-up com USD Preview Surface pelo Blender 4.5.18. Sem dependência de Godot na execução.
+
+- `oak.usdz` deriva de `Fase030/game/art/oak.glb`, carvalho procedural original de `Fase030/tree.py`. Ver [registro 030](../Fase030/Documentation/ASSET_MANIFEST.md).
+- `q_Dummy.usdz` (Fantasy Props MegaKit), `q_Bush_Common_Flowers.usdz` e `q_Flower_4_Group.usdz` (Stylized Nature MegaKit) derivam dos GLB homônimos em `Fase031/game/art`. Quaternius, CC0 1.0. [Licenças](../Fase031/Documentation/ASSET_MANIFEST.md) e [originais com hashes](../Fase031/Documentation/ativos.csv).
+- O [Guardião experimental 029](../Fase029/ASSET_MANIFEST.md) usa poses derivadas de 027 e clipes GLB. Mantido o rig nativo existente. A correspondência de ossos, contatos e acessórios desse GLB com o cliente permanece sem validação.
+
+### 032B • Guardião e rio provisórios
+
+- `Assets/Models/Characters/guardian_032b_*.usdz` são nove variantes animadas do Guardião MPFB2 local de `guardian_025.blend`. Reutilizam os materiais de pele, olhos, cabelo e espada do projeto. Escultura local, metal azulado, couro, guarnição, dobra da capa e rosa facetada em `Tools/Blender/guardian032b.py`. Gerar na raiz com `AETH_032B=1 /Applications/Blender.app/Contents/MacOS/Blender -b --python-exit-code 1 -P Tools/Blender/rebuild_guardian_027.py -- "$PWD" "$PWD"`. Preservados os clipes 027.
+- Rio provisório em `Engine/Renderer/ValdrenSceneBuilder.swift`, superfície procedural original de 12.480 triângulos com UV variáveis, reutilizando o mapa local natural_water_normal.png. Reflexo ambiental PBR.
+
+### 032B • Alpendre, lanternas e canteiro de referência
+
+Arte provisória original local de Valdren. Usar o Blender 4.5 na raiz com -b --factory-startup --python-exit-code 1 -P e o script indicado.
+
+- `Tools/Blender/riverbank032b.py` gera `Assets/Models/Art032/bank032b.usdz` com terra, xisto, juncos, brotos e flores em uma malha com seis materiais e 26.264 triângulos. Duas instâncias decorativas sem colisão na clareira.
+- `Tools/Blender/lamps032b.py` gera `pavio032b.usdz` e `gota032b.usdz` em Art032. Vidro com alfa e chama estática no alpendre, núcleo emissivo suspenso na entrada norte da ponte. O render de estúdio alinha as luminárias pela altura dos núcleos. No mundo os centros ficam a 1,62 m e 2,95 m.
+- `Tools/Blender/generate_stylized_tavern.py -- "$PWD" --porch032b` deriva do gerador original local os arquivos `Assets/Models/Buildings/tavern032b{,_lod1}.usdz`. Alpendre com mísulas de carvalho, telhas, remates, folhas em bronze e rebites na porta. LOD0 com 56.898 e LOD1 com 27.311 triângulos. Fachada sem interior acessível.
+- `Tools/Blender/review032b.py` reimporta os USDZ para inspeção no Cycles. Capturas em Documentation/Captures/F032B/revisao.
+
+### 032B • Broquel provisório
+
+`Assets/Models/Characters/buckler_032b_*.usdz` reutiliza a base 032B. Broquel de bronze torneado com umbo e anel de aço azulado, criado no gerador local com os mesmos suportes e pesos da mão esquerda. Para gerar, adicionar `AETH_BUCKLER=1` junto de `AETH_032B=1`. A troca por G substitui o conjunto de nove clipes visualmente compatíveis. Os dois conjuntos ocupam cerca de 342 MiB em disco.
+
+### 032C • Lote de avaliação separado
+
+Todos os 27 USDZ em `Assets/Models/Art032C` são estudos provisórios. [Inventário e hashes dos derivados](Captures/F032C/usdz.json) e [fontes catalogadas](../Fase031/Documentation/ativos.csv). Autor das bibliotecas originais abaixo, Quaternius. Usadas somente as edições Standard locais com CC0 1.0. Não houve compras ou extração de jogos.
+
+| Fontes | Derivados e alterações locais |
+|---|---|
+| [Universal Base Characters](../Fase031/library/base/License_Standard.txt) | Superhero Male e Female, sobrancelhas, olhos, cabelo Buzzed, Beard, Long e SimpleParted. Máscara anatômica e material para mãos. |
+| [Modular Character Outfits Fantasy](../Fase031/library/outfit/License_Standard.txt) | Ranger masculino e feminino e partes de Peasant masculino. A, B, C, marcha, componentes avulsos de vestuário. |
+| [Universal Animation Library 2](../Fase031/library/ual2/License.txt) | Idle_Shield_Loop e Walk_Carry_Loop de UAL2_Standard. Adaptações de postura, transferência de rotações e amostras de apoio. |
+| [Fantasy Props MegaKit](../Fase031/library/fantasy/License_Standard.txt) | Chest_Wood, Barrel e Sword_Bronze. Alteração de material da lâmina e fixação ao esqueleto. |
+| [Medieval Village MegaKit](../Fase031/library/medieval/License_Standard.txt) | Módulos de fachada, janela, porta, telhado, chaminé e piso em casa e piso. Adições locais de oitão, madeiramento e vidro. |
+| [Stylized Nature MegaKit](../Fase031/library/stylized/License_Standard.txt) | CommonTree, Fern, Bush, Grass, Flower e Rock em bosque, jardim e margem. |
+
+Desenvolvimento procedural local de capa, escudo, broquel, lanternas, braseiro, fonte, água do rio, efeitos de fogo, suportes e ornamentos em Tools/Art032C. Iluminação do trecho com os HDRI existentes valdren_day_cc0.hdr e valdren_night_cc0.hdr. A bancada sinaliza arte provisória no título da janela. Os USDZ de inspeção duplicam atlas e representam cerca de 561 MiB no lote. Não aprovados para distribuição. [Processo e limitações](../Tools/Art032C/README.md).

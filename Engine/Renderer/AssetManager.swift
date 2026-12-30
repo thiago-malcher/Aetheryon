@@ -42,6 +42,105 @@ public final class AetheryonAssetManager {
     private var materialCache: [String: PhysicallyBasedMaterial] = [:]
     private var modelTemplateCache: [String: Entity] = [:]
     private var totalInstancedClones: Int = 0
+    // Modelos animados são consumidos pelo rig diretamente, sem clonar nem manter duplicata.
+    private var preparedAnimationModels: [String: Entity] = [:]
+
+    public func takePreparedAnimation(relativePath: String) -> Entity? {
+        preparedAnimationModels.removeValue(forKey: relativePath)
+    }
+
+    // Carrega os recursos da fase 026 ou posterior, sem transferir Entity para outra thread.
+    public func prepareJourney(zone: WorldZoneDefinition, position: Vec2, settings: RendererSettings,
+                               progress: @MainActor (Int, Int) -> Void) async {
+        let art: [String: String] = [
+            "valdren_timber_house": "valdren_026_house",
+            "valdren_smithy": "valdren_026_smithy",
+            "valdren_market_stall_ivory": "valdren_026_market_teal",
+            "valdren_market_stall_burgundy": "valdren_026_market_red",
+            "valdren_fountain": "valdren_026_fountain",
+            "valdren_ether_lantern": "valdren_026_lantern",
+            "valdren_gatehouse": "valdren_026_gatehouse",
+            "valdren_stone_bridge": "valdren_026_bridge"
+        ]
+        func exists(_ path: String) -> Bool {
+            FileManager.default.fileExists(atPath: assetsRootURL.appendingPathComponent(path).path)
+        }
+        var paths: [String] = []
+        var seen = Set<String>()
+        func append(_ path: String) {
+            if exists(path), seen.insert(path).inserted { paths.append(path) }
+        }
+        append("Models/Environment/valdren_ground.usdz")
+        append("Models/Stylized025/Environment/valdren_surround_025.usdz")
+        let lodDistance: Double = settings.qualityPreset == .low ? 14 : (settings.qualityPreset == .medium ? 22 : 30)
+        for prop in zone.props {
+            guard let path = prop.modelRelativePath else { continue }
+            let base = URL(fileURLWithPath: path).deletingPathExtension().lastPathComponent
+            var main = path
+            var lod = prop.lod1ModelRelativePath
+            if prop.id == "valdren_tavern_ne" && exists("Models/Buildings/tavern032b.usdz") {
+                main = "Models/Buildings/tavern032b.usdz"
+                lod = "Models/Buildings/tavern032b_lod1.usdz"
+            } else if let replacement = art[base], exists("Models/Art026/\(replacement).usdz") {
+                main = "Models/Art026/\(replacement).usdz"
+                lod = "Models/Art026/\(replacement)_lod1.usdz"
+            }
+            append(main)
+            // Só antecipa LODs que poderão ser necessários já na primeira visão.
+            if let lod, prop.position.xz.distance(to: position) > lodDistance,
+               prop.position.xz.distance(to: position) <= settings.renderDistance { append(lod) }
+        }
+        // A fase 027 adiciona salto; a 026 utiliza os clipes 025.
+        let prefix = exists("Models/Characters/guardian_032b_idle.usdz") ? "guardian_032b" : "guardian_025"
+        let clips = ["idle", "walk", "run", "attack", "block", "dodge", "hit", "interact", "jump"]
+            .map { "Models/Characters/\(prefix)_\($0).usdz" }.filter { exists($0) }
+        preparedAnimationModels.removeAll()
+        let total = paths.count + clips.count
+        var done = 0
+        progress(done, total)
+        for path in paths {
+            if Task.isCancelled { return }
+            if modelTemplateCache[path] == nil {
+                let start = ProcessInfo.processInfo.systemUptime
+                if let loaded = await loadPreparedEntity(path) {
+                    modelTemplateCache[path] = loaded
+                }
+                print("AETH_PRELOAD_MODEL: \(path) ms=\(Int((ProcessInfo.processInfo.systemUptime-start)*1000))")
+            }
+            done += 1
+            progress(done, total)
+            await Task.yield()
+        }
+        for path in clips {
+            if Task.isCancelled { return }
+            if let loaded = await loadPreparedEntity(path) { preparedAnimationModels[path] = loaded }
+            done += 1
+            progress(done, total)
+            await Task.yield()
+        }
+    }
+
+    func loadLOD(_ path: String) async -> Entity? {
+        if modelTemplateCache[path] == nil {
+            guard let entity = await loadPreparedEntity(path) else { return nil }
+            modelTemplateCache[path] = entity
+        }
+        return instantiateModel(relativePath: path)
+    }
+
+    func loadPreparedEntity(_ path: String) async -> Entity? {
+        let url = assetsRootURL.appendingPathComponent(path)
+        do {
+            if #available(macOS 15.0, *) {
+                return try await Entity(contentsOf: url)
+            } else {
+                return try Entity.load(contentsOf: url)
+            }
+        } catch {
+            print("AETH_PRELOAD_FAILED: \(path) \(error)")
+            return nil
+        }
+    }
 
     public let assetsRootURL: URL
 
@@ -221,6 +320,11 @@ public final class AetheryonAssetManager {
             return nil
         }
 
+        if CommandLine.arguments.contains("--verify-scene"),
+           ProcessInfo.processInfo.environment["AETH_PROBE"] == "reload",
+           relativePath.hasPrefix("Models/Art032/") {
+            return try? Entity.load(contentsOf: assetsRootURL.appendingPathComponent(relativePath))
+        }
         if let template = modelTemplateCache[relativePath] {
             totalInstancedClones += 1
             return template.clone(recursive: true)

@@ -8,6 +8,7 @@ public enum CharacterAnimationState: String, Sendable, Equatable, CaseIterable {
     case walk = "Caminhada"
     case run = "Corrida"
     case turn = "Rotação"
+    case jump = "Salto"
     case attackDemo = "Ataque (Demo)"
     case blockDemo = "Defesa (Demo)"
     case dodgeDemo = "Esquiva (Demo)"
@@ -19,7 +20,7 @@ public enum CharacterAnimationState: String, Sendable, Equatable, CaseIterable {
 
     public var isOneShot: Bool {
         switch self {
-        case .attackDemo, .blockDemo, .dodgeDemo, .hitReact, .interact, .standUpDemo, .equipWeaponDemo:
+        case .attackDemo, .blockDemo, .dodgeDemo, .hitReact, .interact, .standUpDemo, .equipWeaponDemo, .jump:
             return true
         case .idle, .walk, .run, .turn, .deathDemo:
             return false
@@ -28,7 +29,8 @@ public enum CharacterAnimationState: String, Sendable, Equatable, CaseIterable {
 
     public var oneShotDuration: Double {
         switch self {
-        case .attackDemo: return 0.56
+        case .jump: return 0.80
+        case .attackDemo: return 0.66
         case .blockDemo: return 0.72
         case .dodgeDemo: return 0.52
         case .hitReact: return 0.42
@@ -298,6 +300,16 @@ public struct CharacterAnimationController: Sendable {
             p.rightElbowPitch = -0.32
             p.capeUpperPitch = 0.16
             p.capeLowerPitch = 0.14
+
+        case .jump:
+            let t = min(1.0, stateElapsed / state.oneShotDuration)
+            let tuck = sin(t * .pi)
+            p.leftHipPitch = 0.45 * tuck
+            p.rightHipPitch = 0.35 * tuck
+            p.leftKneePitch = 0.65 * tuck
+            p.rightKneePitch = 0.70 * tuck
+            p.spinePitch = 0.12 * tuck
+            p.capeUpperPitch = 0.30 * tuck
 
         case .attackDemo:
             let t = min(1.0, stateElapsed / max(state.oneShotDuration, 0.01))

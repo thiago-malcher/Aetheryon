@@ -101,4 +101,38 @@ final class MovementAndCollisionTests: XCTestCase {
         XCTAssertLessThan(cam.targetPosition.z, 0.0)
         XCTAssertGreaterThan(cam.worldPosition.y, 10.0, "Câmera isométrica deve permanecer elevada")
     }
+    func testJumpRisesAndLandsWithoutDoubleJump() {
+        let world = CollisionWorld(playableBounds: AABB2D(minX: -20, maxX: 20, minZ: -20, maxZ: 20), colliders: [])
+        let sim = CharacterMovementSimulator()
+        var state = CharacterState(position: .zero)
+        sim.step(state: &state, input: .idle, cameraYawRadians: 0, collisionWorld: world, deltaTime: 0.02, jumpRequested: true)
+        XCTAssertGreaterThan(state.elevationY, 0)
+        var maxHeight = state.elevationY
+        for i in 0..<40 {
+            sim.step(state: &state, input: .idle, cameraYawRadians: 0, collisionWorld: world, deltaTime: 0.02, jumpRequested: i == 5)
+            maxHeight = max(maxHeight, state.elevationY)
+        }
+        XCTAssertTrue(state.isGrounded)
+        XCTAssertEqual(state.elevationY, 0, accuracy: 1e-6)
+        XCTAssertEqual(maxHeight, 0.735, accuracy: 0.02)
+    }
+
+    func testCameraTiltLimits() {
+        var cam = IsometricCameraState()
+        cam.tilt(byRadians: 10)
+        XCTAssertEqual(cam.pitchRadians, 65 * .pi / 180, accuracy: 1e-6)
+        cam.tilt(byRadians: -10)
+        XCTAssertEqual(cam.pitchRadians, 10 * .pi / 180, accuracy: 1e-6)
+        cam.resetOrientation()
+        XCTAssertEqual(cam.pitchRadians, IsometricCameraState.defaultPitchRadians)
+    }
+    func testAccelerationAndBraking() {
+        let world = CollisionWorld(playableBounds: AABB2D(minX: -20, maxX: 20, minZ: -20, maxZ: 20), colliders: [])
+        let sim = CharacterMovementSimulator(acceleration: 12, braking: 18)
+        var state = CharacterState(position: .zero, moveSpeed: 1.75)
+        sim.step(state: &state, input: DirectionalInput(up: true), cameraYawRadians: 0, collisionWorld: world, deltaTime: 0.05)
+        XCTAssertEqual(state.velocity.length, 0.6, accuracy: 1e-6)
+        sim.step(state: &state, input: .idle, cameraYawRadians: 0, collisionWorld: world, deltaTime: 0.05)
+        XCTAssertEqual(state.velocity.length, 0, accuracy: 1e-6)
+    }
 }

@@ -152,7 +152,7 @@ struct SettingsView: View {
                             .font(AetheryonTheme.titleFont(size: 14))
                             .foregroundColor(AetheryonTheme.goldAccent)
                         Text("• Mover (8 direções): WASD ou Setas  •  Correr: segurar Shift")
-                        Text("• Animações Demo: Espaço (Ataque) • B (Defesa) • V (Esquiva) • F (Interagir) • H (Dano) • X (Arma) • K (Morte/Levantar)")
+                        Text("• Animações Demo: J / clique esquerdo (Ataque) • Espaço (Salto) • C (Câmera próxima) • botão direito + arrastar (Órbita) • B (Defesa) • V (Esquiva) • F (Interagir) • H (Dano) • X (Arma) • K (Morte/Levantar)")
                         Text("• Zoom: Scroll / + / -  •  Girar câmera: Q / E  •  Resetar câmera: R  •  Equip.: I  •  FPS: F3  •  Pausa: Esc")
                     }
                     .font(AetheryonTheme.bodyFont(size: 11.8))

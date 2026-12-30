@@ -9,6 +9,12 @@ struct GamePlayView: View {
     @ObservedObject var appState: AetheryonAppState
     @StateObject private var commandBridge = ViewportCommandBridge()
 
+    private var benchmark1080: Bool {
+        if case .fullComparativeSuite = appState.verifyMode { return true }
+        if case .fullScene1080p = appState.verifyMode { return true }
+        return false
+    }
+
     var body: some View {
         ZStack {
             // Viewport 3D Isométrico Nativo (RealityKit + Metal)
@@ -23,7 +29,7 @@ struct GamePlayView: View {
                 onToggleFPSRequested: { appState.toggleFPSOverlay() },
                 onToggleInventoryRequested: { appState.toggleInventoryPreview() },
                 onTelemetryUpdate: { telemetry in
-                    appState.telemetry = telemetry
+                    appState.receiveGameplayTelemetry(telemetry)
                 },
                 onVerificationCompleted: { telemetry, saved in
                     print(String(
@@ -46,13 +52,31 @@ struct GamePlayView: View {
                     NSApp.terminate(nil)
                 }
             )
+            .frame(width: benchmark1080 ? 1920 : nil, height: benchmark1080 ? 1080 : nil)
             .ignoresSafeArea()
 
             // HUD Comercial Limpa (Cantos e barra inferior compacta — centro 100% livre)
             VStack {
                 HStack(alignment: .top) {
                     // Canto Superior Esquerdo: Retrato, Nome, Nível, Vida e Mana/Éter
-                    CharacterUnitFrameView(journey: appState.activeJourney)
+                    VStack(alignment: .leading, spacing: 8) {
+                        CharacterUnitFrameView(journey: appState.activeJourney)
+                        let hits = appState.telemetry.trainingHits
+                        let distance = appState.telemetry.playerPosition.distance(to: BridgeTraining.target)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Clareira da Guarda  ·  Arte provisória 032B").font(.caption)
+                            if hits == BridgeTraining.goal {
+                                Text("Treino concluído • Ponte de Valdren").bold()
+                            } else {
+                                Text("Treino da ponte   \(hits)/\(BridgeTraining.goal)").bold()
+                                Text(distance > 2
+                                     ? "Alvo junto à taverna • \(Int(distance.rounded(.up))) m"
+                                     : "Olhe para o alvo e ataque com J")
+                            }
+                        }
+                        .font(.callout).foregroundStyle(.white)
+                        .padding(12).background(.black.opacity(0.68), in: RoundedRectangle(cornerRadius: 9))
+                    }
 
                     Spacer()
 
@@ -114,7 +138,7 @@ struct GamePlayView: View {
 
                     // Barra Central de Habilidades (honesta: demonstrações das 12 animações do Guardião + slots futuros da Fase 3)
                     HStack(spacing: 7) {
-                        skillSlotButton(key: "Esp.", icon: "bolt.horizontal.fill", label: "Ataque", isAvailable: true, isAccent: true) {
+                        skillSlotButton(key: "J", icon: "bolt.horizontal.fill", label: "Ataque", isAvailable: true, isAccent: true) {
                             commandBridge.onTriggerAnimation?(.attackDemo)
                             commandBridge.onFocusViewport?()
                         }
@@ -144,8 +168,11 @@ struct GamePlayView: View {
                         }
                         .help("Equipar ou guardar a espada separável nas costas (X).")
 
-                        skillSlotButton(key: "4", icon: "lock.fill", label: "Fase 3", isAvailable: false) {}
-                            .help("Habilidade de classe ainda indisponível (planejada para Fase 3).")
+                        skillSlotButton(key: "Esp.", icon: "arrow.up.circle.fill", label: "Salto", isAvailable: true) {
+                            commandBridge.onTriggerAnimation?(.jump)
+                            commandBridge.onFocusViewport?()
+                        }
+                        .help("Saltar (Espaço). Alternar câmera com C; orbitar arrastando com o botão direito.")
 
                         Divider()
                             .frame(height: 36)

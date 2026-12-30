@@ -14,10 +14,18 @@ struct AetheryonApp: App {
             ZStack {
                 switch appState.screen {
                 case .mainMenu:
-                    MainMenuView(appState: appState)
-                        .transition(.opacity)
+                    if appState.loadingProgress == nil {
+                        MainMenuView(appState: appState)
+                            .transition(.opacity)
+                    }
                 case .localGameplay:
                     GamePlayView(appState: appState)
+                        .transition(.opacity)
+                }
+
+                if let progress = appState.loadingProgress {
+                    JourneyLoadingOverlay(progress: progress, message: appState.loadingMessage)
+                        .zIndex(10)
                         .transition(.opacity)
                 }
 
@@ -82,5 +90,40 @@ struct AetheryonApp: App {
             fflush(stdout)
             NSApp.terminate(nil)
         }
+    }
+}
+
+/// Tela estática, sem o TimelineView animado do menu durante a preparação da cena.
+@MainActor
+private struct JourneyLoadingOverlay: View {
+    let progress: Double
+    let message: String
+    private static let artwork = AetheryonTheme.loadMenuBackgroundArt()
+    var body: some View {
+        ZStack {
+            Color(red: 0.025, green: 0.045, blue: 0.06).ignoresSafeArea()
+            if let artwork = Self.artwork {
+                GeometryReader { geo in
+                    Image(nsImage: artwork).resizable().scaledToFill()
+                        .frame(width: geo.size.width, height: geo.size.height).clipped()
+                }.ignoresSafeArea()
+                Color.black.opacity(0.68).ignoresSafeArea()
+            }
+            VStack(spacing: 16) {
+                Spacer()
+                Text("Pátio de Valdren")
+                    .font(AetheryonTheme.titleFont(size: 30))
+                    .foregroundStyle(AetheryonTheme.ivory)
+                ProgressView(value: progress, total: 1)
+                    .tint(AetheryonTheme.etherGlow)
+                    .frame(width: 340)
+                Text(message)
+                    .font(AetheryonTheme.bodyFont(size: 14))
+                    .foregroundStyle(AetheryonTheme.silver)
+                Spacer().frame(height: 64)
+            }.padding(30)
+        }.frame(maxWidth: .infinity, maxHeight: .infinity)
+         .contentShape(Rectangle())
+         .onTapGesture {}
     }
 }
